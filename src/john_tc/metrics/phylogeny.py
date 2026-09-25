@@ -21,7 +21,7 @@ from pathlib import Path
 
 from john_tc.config import load_config
 from john_tc.metrics.families import assign_families
-from john_tc.metrics.genealogy import coherence_distance, informative_mask, reading_matrix
+from john_tc.metrics.genealogy import informative_mask, reading_matrix
 
 FAMILY_COLORS = {
     "f1": "#d62728", "f13": "#ff7f0e", "Alexandrian": "#1f77b4",
@@ -32,9 +32,9 @@ _SYMBOLS = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz"
 
 
 def _distance(db_path: Path | None = None):
-    wits, codes = reading_matrix(db_path)
-    dist = coherence_distance(wits, codes[informative_mask(codes)])
-    return wits, dist
+    from john_tc.metrics.genealogy import bundle
+    b = bundle(db_path)   # the one shared coherence matrix (computed once per store)
+    return b["witnesses"], b["dist"]
 
 
 def export_nexus(path: Path | None = None, db_path: Path | None = None) -> Path:

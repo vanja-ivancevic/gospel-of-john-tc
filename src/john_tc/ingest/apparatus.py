@@ -31,6 +31,9 @@ from john_tc.config import Config, load_config
 NS = {"t": "http://www.tei-c.org/ns/1.0"}
 _VERSE_RE = re.compile(r"B(\d+)K(\d+)V(\d+)")
 _BASE_GA_RE = re.compile(r"^(P\d+|L\d+|\d+)")
+# The editorial NA28 text is cited inside reading witness lists (always as this token). It is the
+# lemma's identity, not a manuscript, so it never enters the attestation table.
+_BASETEXT_TOKEN = "basetext"
 
 
 def parse_verse_id(verse_id: str) -> tuple[str, int, int]:
@@ -41,19 +44,28 @@ def parse_verse_id(verse_id: str) -> tuple[str, int, int]:
     return (f"B{m.group(1)}", int(m.group(2)), int(m.group(3)))
 
 
-def normalize_siglum(raw: str) -> tuple[str, str]:
-    """Collapse a raw apparatus siglum to (base_ga, hand).
+def normalize_siglum(raw: str, wc: dict | None = None) -> tuple[str, str]:
+    """Collapse a raw apparatus siglum to (base_ga, hand), classified from config.yaml.
 
     '01'->('01','firsthand')  '01*'->('01','firsthand')  '01Cca'->('01','corrector')
-    '01S1'->('01','corrector')  '050-1'->('050','instance')  'L252-S1W1D1a'->('L252','lection')
+    '01S1'->('01','corrector')  '05S'->('05','supplement')  '346V'->('346','vid')
+    '050-1'->('050','instance')
     """
+    w = wc if wc is not None else load_config()["witness"]
     m = _BASE_GA_RE.match(raw)
     base = m.group(1) if m else raw
     suffix = raw[len(base):]
-    if suffix == "" or suffix == "*" or suffix == "V":  # plain text / firsthand / videtur
-        hand = "firsthand"
-    elif "C" in suffix or suffix.startswith("S") or "corr" in suffix or suffix.startswith("Z"):
+    # Corrector markers: 'C' matches anywhere (01Cca, 01C*); the rest anywhere in the suffix
+    # (01S1, 05S2, 032Z, 01corr, L252-S1W1D1a).
+    corr = w["corrector_markers"]
+    if suffix == "" or suffix in w["firsthand_markers"]:
+        hand = "firsthand"                                       # plain text / firsthand mark
+    elif any(("C" in suffix) if mk == "C" else (mk in suffix) for mk in corr):
         hand = "corrector"
+    elif suffix in w["supplement_markers"]:
+        hand = "supplement"          # IGNTP supplementum: a distinct portion, not a corrector
+    elif suffix in w["videtur_markers"]:
+        hand = "vid"                 # videtur: attributed with uncertainty
     elif raw.startswith("L"):
         hand = "lection"
     elif "-" in suffix:
@@ -98,16 +110,28 @@ def parse_apparatus_file(path: Path) -> tuple[list[dict], list[dict], list[dict]
                 lemma_text=lemma_text, lemma_wit=lemma_wit, n_readings=len(rdgs),
             )
         )
+        seen_rids: set[str] = set()
         for rdg in rdgs:
-            rid = rdg.get("n") or ""
+            label = rdg.get("n") or ""
+            vseq = rdg.get("varSeq")
+            # The ECM reuses reading labels across <varSeq> within one apparatus point (and omits
+            # them on some readings), so (app_id, label) is NOT a unique key. Key by label + varSeq
+            # and, failing that, by position — a collation store with a colliding key would silently
+            # misattribute witnesses at every join.
+            rid = f"{label}@{vseq}" if vseq else label
+            if rid in seen_rids:
+                rid = f"{rid}#{len(seen_rids)}"
+            seen_rids.add(rid)
             rtext = _reading_text(rdg)
             rtype = rdg.get("type")  # None for substantive; 'om'/'lac'/'subreading' otherwise
-            wit_raw = (rdg.get("wit") or "").split()
+            # 'basetext' inside a reading's witness list is the editorial NA28 text of the lemma,
+            # not a manuscript citing that reading.
+            wit_raw = [w for w in (rdg.get("wit") or "").split() if w != _BASETEXT_TOKEN]
             is_lemma = bool(rtext) and rtext == lemma_text and rtype not in ("om", "lac")
             readings.append(
                 dict(
-                    app_id=app_id, reading_id=rid, reading_type=rtype, var_seq=rdg.get("varSeq"),
-                    reading_text=rtext, is_lemma=is_lemma, n_wit_raw=len(wit_raw),
+                    app_id=app_id, reading_id=rid, reading_label=label, reading_type=rtype,
+                    var_seq=vseq, reading_text=rtext, is_lemma=is_lemma, n_wit_raw=len(wit_raw),
                 )
             )
             for w in wit_raw:
@@ -143,6 +167,19 @@ def build_db(config: Config | None = None, polarity: str | None = None,
     readings = pd.DataFrame(all_r)  # noqa: F841 — referenced by name in DuckDB SQL below
     attest = pd.DataFrame(all_a)  # noqa: F841 — referenced by name in DuckDB SQL below
     units["polarity"] = polarity
+
+    # Key integrity: every consumer joins on (app_id, reading_id); a collision here would
+    # misattribute witnesses silently. Fail the build instead.
+    if readings.duplicated(subset=["app_id", "reading_id"]).any():
+        dups = readings.loc[readings.duplicated(subset=["app_id", "reading_id"], keep=False),
+                            "app_id"].unique()[:5]
+        raise ValueError(f"Duplicate (app_id, reading_id) keys after parsing, e.g. {dups}")
+    if attest.duplicated(subset=["app_id", "reading_id", "witness_raw"]).any():
+        raise ValueError("Duplicate (app_id, reading_id, witness_raw) rows after parsing")
+    if polarity != "positive":
+        print("WARNING: negative-polarity ECM files record only divergent witnesses, so "
+              "lemma-agreeing readings have no denominators; density/instability metrics "
+              "require the positive apparatus (corpus.density_polarity).")
 
     if db_path.exists():
         db_path.unlink()

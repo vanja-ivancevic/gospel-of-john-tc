@@ -22,7 +22,11 @@ def test_ga_to_docid(ga, doc):
     ("948", 948, 948),
     ("948.0", 948, 948),
     ("X/XI", 900, 1099),
+    ("X-XII", 900, 1199),      # the Liste's hyphen range form
+    ("VI-VII", 500, 699),
+    ("VI?", 500, 599),         # trailing uncertainty mark
     ("", None, None),
+    ("?", None, None),
 ])
 def test_parse_orig(orig, early, late):
     assert parse_orig(orig) == (early, late)

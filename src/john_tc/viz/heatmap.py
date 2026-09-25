@@ -45,7 +45,7 @@ agrees; red = the text is fluid. Built from the IGNTP/INTF ECM apparatus ({nwit}
 <div class="legend"><span>fluid ≤ {smin:.2f}</span><div class="bar"></div><span>{smax:.2f} firm</span></div>
 <div class="wrap"><div id="grid" class="grid"></div></div>
 <p class="meta">{nverses} verses · mean consensus {smean:.3f} · hover a cell for detail.<br>
-Colour floor = 2nd percentile ({smin:.2f}) for contrast; {nbelow} extreme-fluid verse(s) clamp
+Colour floor = {floor_pct}th percentile ({smin:.2f}) for contrast; {nbelow} extreme-fluid verse(s) clamp
 to deepest red (lowest: John {truemin_verse} = {truemin:.2f}).</p>
 <div id="tip"></div>
 <script>
@@ -67,7 +67,7 @@ for (let v = 1; v <= MAXV; v++) {{
   if (v % 5 === 0) h.textContent = v; grid.appendChild(h);
 }}
 // chapter rows
-for (let c = 1; c <= 21; c++) {{
+for (let c = 1; c <= {nch}; c++) {{
   const lbl = document.createElement('div'); lbl.className = 'rowlbl'; lbl.textContent = c;
   grid.appendChild(lbl);
   for (let v = 1; v <= MAXV; v++) {{
@@ -105,17 +105,19 @@ def build_heatmap(path: Path | None = None, db_path: Path | None = None) -> Path
     data = {f"{c}:{v}": [round(s, 4), round(af * 100), int(n)]
             for c, v, _vid, s, af, n in rows}
     stabs = [r[3] for r in rows]
-    # Floor the colour scale at a robust percentile so one extreme outlier (John 10:42 = 0.33)
-    # doesn't flatten the whole gradient. Values below the floor clamp to deepest red in JS.
-    smin = float(np.percentile(stabs, 2))
+    # Floor the colour scale at a robust percentile (config stability.colour_floor_pct) so one
+    # extreme outlier doesn't flatten the whole gradient. Values below the floor clamp to red.
+    floor_pct = load_config()["stability"]["colour_floor_pct"]
+    smin = float(np.percentile(stabs, floor_pct))
     smax = float(max(stabs))
     smean = float(np.mean(stabs))
     truemin_row = min(rows, key=lambda r: r[3])
     nbelow = sum(1 for x in stabs if x < smin)
+    nch = load_config()["corpus"]["n_chapters"]
     html = _TEMPLATE.format(
         data=json.dumps(data, separators=(",", ":")),
         maxv=max(r[1] for r in rows), smin=smin, smax=smax, smean=smean,
-        nverses=len(rows), nwit=nwit, nbelow=nbelow,
+        nverses=len(rows), nwit=nwit, nbelow=nbelow, nch=nch, floor_pct=floor_pct,
         truemin=truemin_row[3], truemin_verse=f"{truemin_row[0]}:{truemin_row[1]}",
     )
     path.write_text(html, encoding="utf-8")

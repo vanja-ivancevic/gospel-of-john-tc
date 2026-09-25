@@ -26,36 +26,31 @@ import duckdb
 import pandas as pd
 
 from john_tc.config import load_config
-from john_tc.metrics.genealogy import cluster_families, coherence_distance, informative_mask, reading_matrix
-
-# Family 1: published IGNTP "iohannes" family collation (https://itseeweb.cal.bham.ac.uk/iohannes/);
-# Welsby 2014 (ANTF 45) is the definitive study and refines the core to 1+1582 and 565+884+2193.
-#   (Welsby's core sub-groups within f1: the 1+1582 primary pair and the 565+884+2193 rival group.)
-# Listed are only the f1 members actually collated in our ECM apparatus set. The published f1 is
-# larger (Welsby 2014 / IGNTP iohannes also include GA 131, 205, 872), but those three carry no
-# attestation in the apparatus we ingest, so naming them here would assert a member that cannot vote.
-OFFICIAL_F1 = ["1", "22", "118", "138", "209", "357", "565", "884", "994", "1192",
-               "1210", "1278", "1582", "2193", "2372", "2575", "2713", "2886"]
-# Family 13: matches Perrin 2018 (NTTSD 58) continuous-text membership for John exactly.
-OFFICIAL_F13 = ["13", "69", "124", "346", "543", "788", "826", "828", "983", "1689"]
-# Early "Alexandrian" group — loose in John (consensus, not a tight clade): primary witnesses.
-ALEXANDRIAN_CORE = ["P66", "P75", "01", "03", "019", "04", "032"]
+from john_tc.metrics.family_lists import (  # noqa: F401 — re-exported for compatibility
+    ALEXANDRIAN_CORE, OFFICIAL_F1, OFFICIAL_F13,
+)
+from john_tc.metrics.genealogy import bundle, cluster_families
 
 
 def assign_families(db_path: Path | None = None) -> pd.DataFrame:
     """One row per witness: base_ga, family, family_source."""
     geneal = load_config()["genealogy"]
-    wits, codes = reading_matrix(db_path)
-    dist = coherence_distance(wits, codes[informative_mask(codes)])
-    assign, _ = cluster_families(wits, dist, n_clusters=geneal["n_clusters"])
+    b = bundle(db_path)
+    assign, _ = cluster_families(b["witnesses"], b["dist"], n_clusters=geneal["n_clusters"])
     # Dominant mass = Byzantine-and-allies. Total-ordered tie-break (largest, then smallest cluster
     # id) so the label is deterministic when cluster sizes tie -> no more +/-1 family flips.
     sizes = assign.cluster.value_counts().to_dict()
     byz_cluster = sorted(sizes.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
     in_byz = set(assign.loc[assign.cluster == byz_cluster, "base_ga"])
+    # Non-Byz computed clusters -> 'other'. At the deployed cut these are singletons (each its own
+    # cluster); witness_weights asserts that, because a multi-member cluster labelled 'other' would
+    # vote as one bloc while carrying unrelated manuscripts.
+    other_clusters = assign[assign.cluster != byz_cluster]
+    cluster_of = dict(zip(other_clusters.base_ga, other_clusters.cluster))
+    multi = [c for c in cluster_of.values() if sizes[c] > 1]
 
     rows = []
-    for w in wits:
+    for w in b["witnesses"]:
         if w in OFFICIAL_F1:
             fam, src = "f1", "iohannes_list"
         elif w in OFFICIAL_F13:
@@ -67,26 +62,33 @@ def assign_families(db_path: Path | None = None) -> pd.DataFrame:
         else:
             fam, src = "other", "computed"
         rows.append(dict(base_ga=w, family=fam, family_source=src))
-    return pd.DataFrame(rows)
+    fam_df = pd.DataFrame(rows)
+    fam_df.attrs["other_multi_member_clusters"] = sorted(set(multi))
+    return fam_df
 
 
 def witness_weights(fam: pd.DataFrame) -> pd.DataFrame:
-    """weight = 1 / family_size, so each family contributes ~one effective vote.
+    """weight = 1 / family_size, so each family contributes exactly one effective vote.
 
-    'other' witnesses are genealogically isolated -> weight 1 each (full voice).
+    Applies to EVERY family including the residual 'other': its members vote as one bloc in the
+    family-vote metrics, so together they carry one voice here too (the previous full-weight rule
+    contradicted the vote layer and, for a multi-member 'other', would have re-imported the
+    intra-family double counting this weighting exists to remove).
     """
     sizes = fam.family.value_counts().to_dict()
     fam = fam.copy()
-    fam["weight"] = fam.apply(
-        lambda r: 1.0 if r.family == "other" else 1.0 / sizes[r.family], axis=1
-    )
+    fam["weight"] = 1.0 / fam.family.map(sizes)
     return fam
 
 
 def build(db_path: Path | None = None) -> dict:
     cfg = load_config()
     db_path = db_path or cfg.path("collation_db")
-    fam = witness_weights(assign_families(db_path))
+    assign = assign_families(db_path)
+    if multi := assign.attrs.get("other_multi_member_clusters"):
+        print(f"WARNING: 'other' contains witnesses from {len(multi)} multi-member computed "
+              f"cluster(s) {multi}; they vote as one bloc. Inspect the clustering.")
+    fam = witness_weights(assign)
     con = duckdb.connect(str(db_path))
     con.execute("CREATE OR REPLACE TABLE witness_metadata AS SELECT * FROM fam")
     con.close()
@@ -108,7 +110,7 @@ def family_support(verse_id: str, db_path: Path | None = None) -> pd.DataFrame:
                substr(r.reading_text,1,24) AS txt,
                count(DISTINCT a.base_ga) AS n_wit,
                count(DISTINCT m.family) FILTER (WHERE m.family IS NOT NULL) AS n_families,
-               string_agg(DISTINCT m.family, ',') AS families
+               string_agg(DISTINCT m.family, ',' ORDER BY m.family) AS families
         FROM units u
         JOIN readings r ON r.app_id=u.app_id
         JOIN attestation a ON a.app_id=r.app_id AND a.reading_id=r.reading_id

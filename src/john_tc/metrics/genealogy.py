@@ -14,6 +14,7 @@ omission was missed). Family structure lets us weight/stratify by text-type inst
 """
 from __future__ import annotations
 
+from functools import lru_cache
 from pathlib import Path
 
 import duckdb
@@ -23,16 +24,10 @@ from scipy.cluster.hierarchy import fcluster, linkage
 from scipy.spatial.distance import squareform
 
 from john_tc.config import load_config
-
-# Core membership of the two genuinely TIGHT families (for validation only — not used to
-# build the clusters). These are the textbook benchmark groups a correct method must recover.
-# Note: in John the "Alexandrian" witnesses (P75 03 019 ...) are a LOOSE group, not a tight
-# clade (01 is famously idiosyncratic, P75-03 only ~0.18 apart), so they are reported
-# descriptively, not used as a monophyly benchmark.
-KNOWN_FAMILIES = {
-    "f1": ["1", "1582", "118", "209"],
-    "f13": ["13", "69", "124", "346", "543", "788", "826", "828", "983"],
-}
+from john_tc.metrics import _sql
+# Benchmark cores (single source of truth in family_lists): subsets of the published lists used
+# ONLY by the clade-level tests, so gate and labels cannot drift apart.
+from john_tc.metrics.family_lists import KNOWN_FAMILIES  # noqa: F401 (re-exported)
 
 
 def reading_matrix(db_path: Path | None = None, min_units: int | None = None):
@@ -42,17 +37,9 @@ def reading_matrix(db_path: Path | None = None, min_units: int | None = None):
         min_units = cfg["genealogy"]["min_units"]
     con = duckdb.connect(str(db_path or cfg.path("collation_db")), read_only=True)
     df = con.execute(
-        """
-        WITH a AS (
-          SELECT r.app_id, a.base_ga, r.reading_id,
-                 row_number() OVER (PARTITION BY r.app_id, a.base_ga
-                    ORDER BY CASE WHEN a.hand='firsthand' THEN 0 ELSE 1 END, r.reading_id) rn
-          FROM readings r
-          JOIN attestation a ON a.app_id=r.app_id AND a.reading_id=r.reading_id
-          JOIN units u ON u.app_id=r.app_id
-          WHERE u.app_type='main' AND r.reading_type IS DISTINCT FROM 'lac'
-                AND a.base_ga <> 'basetext')   -- NA28 editorial text is not a manuscript
-        SELECT app_id, base_ga, reading_id FROM a WHERE rn=1
+        f"""
+        WITH {_sql.PICK_CTE}
+        SELECT app_id, base_ga, reading_id FROM pick WHERE rn=1
         ORDER BY app_id, base_ga
         """
     ).df()
@@ -99,26 +86,61 @@ def informative_mask(codes: np.ndarray, min_extant: int | None = None,
     return keep
 
 
-def coherence_distance(witnesses: list[str], codes: np.ndarray, min_overlap: int | None = None):
-    """Pairwise distance = 1 - (agreement over co-extant units). Returns (W x W) array."""
+def coherence_with_overlap(witnesses: list[str], codes: np.ndarray,
+                           min_overlap: int | None = None):
+    """Pairwise distance = 1 - (agreement over co-extant units), plus the co-extant counts.
+
+    Returns (dist, overlap). Pairs with overlap < min_overlap keep the initialization value 1.0
+    in `dist` — indistinguishable from maximal divergence BY DESIGN for tree export, where a
+    finite value is required — so consumers that must not confuse 'no data' with 'maximally
+    distant' (e.g. within-family homogeneity means) use `overlap` to mask those pairs.
+    """
     if min_overlap is None:
         min_overlap = load_config()["genealogy"]["min_overlap"]
     W = len(witnesses)
     dist = np.ones((W, W), dtype=float)
+    overlap = np.zeros((W, W), dtype=int)
     np.fill_diagonal(dist, 0.0)
+    np.fill_diagonal(overlap, codes.shape[0])
     present = codes >= 0  # units x W boolean
     for i in range(W):
         ai = codes[:, i]
         pi = present[:, i]
         for j in range(i + 1, W):
             both = pi & present[:, j]
-            n = both.sum()
+            n = int(both.sum())
+            overlap[i, j] = overlap[j, i] = n
             if n < min_overlap:
                 continue
             agree = (ai[both] == codes[both, j]).mean()
             d = 1.0 - agree
             dist[i, j] = dist[j, i] = d
-    return dist
+    return dist, overlap
+
+
+def coherence_distance(witnesses: list[str], codes: np.ndarray, min_overlap: int | None = None):
+    """Pairwise distance = 1 - (agreement over co-extant units). Returns (W x W) array.
+
+    Pairs with insufficient co-extant overlap stay at 1.0 (see coherence_with_overlap)."""
+    return coherence_with_overlap(witnesses, codes, min_overlap)[0]
+
+
+@lru_cache(maxsize=2)
+def _bundle_cached(db_path: str, min_units: int | None):
+    wits, codes = reading_matrix(db_path, min_units=min_units)
+    mask = informative_mask(codes)
+    dist, overlap = coherence_with_overlap(wits, codes[mask])
+    return wits, codes, mask, dist, overlap
+
+
+def bundle(db_path: Path | None = None) -> dict:
+    """The coherence pipeline computed ONCE per store (it is ~O(W^2 x units) in pure Python and
+    was previously recomputed ~5x per run by families/stability/phylogeny/genealogy). All
+    consumers must take their matrix from here so they can never see different distances.
+    Treat the returned arrays as read-only (they are shared)."""
+    p = str(db_path or load_config().path("collation_db"))
+    wits, codes, mask, dist, overlap = _bundle_cached(p, None)
+    return {"witnesses": wits, "codes": codes, "mask": mask, "dist": dist, "overlap": overlap}
 
 
 def cluster_families(witnesses, dist, n_clusters: int | None = None):
@@ -188,18 +210,13 @@ def family_monophyly(witnesses: list[str], Z: np.ndarray) -> dict:
 def build(db_path: Path | None = None, n_clusters: int | None = None) -> dict:
     cfg = load_config()
     db_path = db_path or cfg.path("collation_db")
-    wits, codes = reading_matrix(db_path)
-    mask = informative_mask(codes)
-    dist = coherence_distance(wits, codes[mask])
+    b = bundle(db_path)
+    wits, dist = b["witnesses"], b["dist"]
     assign, Z = cluster_families(wits, dist, n_clusters=n_clusters)
-    con = duckdb.connect(str(db_path))
-    con.execute("CREATE OR REPLACE TABLE witness_family AS SELECT * FROM assign")
-    dist_df = pd.DataFrame(dist, index=wits, columns=wits).reset_index(names="base_ga")  # noqa: F841 — used by name in DuckDB SQL
-    con.execute("CREATE OR REPLACE TABLE witness_distance AS SELECT * FROM dist_df")
-    con.close()
     sizes = assign.cluster.value_counts().sort_index()
     return {
-        "witnesses": len(wits), "informative_units": int(mask.sum()), "total_units": len(mask),
+        "witnesses": len(wits), "informative_units": int(b["mask"].sum()),
+        "total_units": len(b["mask"]),
         "cluster_sizes": sizes.to_dict(), "validation": family_monophyly(wits, Z),
     }
 

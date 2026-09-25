@@ -18,6 +18,7 @@ import duckdb
 import numpy as np
 
 from john_tc.config import load_config
+from john_tc.ingest.apparatus import parse_verse_id
 
 _ROMAN = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
 
@@ -66,10 +67,12 @@ def _int_to_roman(n: int) -> str:
 
 
 def parse_orig(orig: str) -> tuple[int | None, int | None]:
-    """'XII'->(1100,1199); 'VI/VII'->(500,699); 'III (A)'->(200,299); '948'->(948,948)."""
+    """'XII'->(1100,1199); 'VI/VII'->(500,699); 'X-XII'->(900,1199); 'III (A)'->(200,299);
+    'VI?'->(500,599); '948'->(948,948)."""
     if orig is None:
         return None, None
     s = re.sub(r"\(.*?\)", "", str(orig)).strip()  # drop qualifiers like "(A)"
+    s = s.rstrip("?").strip()                      # drop a trailing uncertainty mark
     if not s:
         return None, None
     # explicit year (possibly "948.0")
@@ -77,7 +80,7 @@ def parse_orig(orig: str) -> tuple[int | None, int | None]:
     if m:
         y = int(m.group(1))
         return y, y
-    parts = [p.strip() for p in s.split("/")]
+    parts = [p.strip() for p in re.split(r"[/\-]", s)]   # 'VI/VII' and the Liste's 'X-XII' ranges
     cents = [_roman_to_int(p) for p in parts]
     cents = [c for c in cents if c]
     if not cents:
@@ -147,16 +150,21 @@ def five_four_date_signal(db_path: Path | None = None) -> dict:
     cfg = load_config()
     con = duckdb.connect(str(db_path or cfg.path("collation_db")), read_only=True)
 
-    def _wits(verse_id, where):
+    # The tested verse (+ its immediate neighbourhood) comes from config validation, not literals.
+    vid = cfg["validation"]["known_interpolations"][0]
+    _book, ch, v = parse_verse_id(vid)
+    neighbours = [f"B04K{ch}V{v - 1}", f"B04K{ch}V{v + 1}"]
+
+    def _wits(verse_ids, where):
+        placeholders = ", ".join(f"'{x}'" for x in verse_ids)
         return set(r[0] for r in con.execute(
             f"""SELECT DISTINCT a.base_ga FROM units u JOIN readings r ON r.app_id=u.app_id
                 JOIN attestation a ON a.app_id=r.app_id AND a.reading_id=r.reading_id
-                WHERE u.verse_id='{verse_id}' AND u.app_type='main' AND a.base_ga<>'basetext'
+                WHERE u.verse_id IN ({placeholders}) AND u.app_type='main'
                       AND {where}""").fetchall())
-    substantive = _wits("B04K5V4", "r.reading_type IS NULL")        # transmits genuine 5:4 text
-    lac_54 = _wits("B04K5V4", "r.reading_type='lac'")               # damaged here -> exclude
-    neighbourhood = (_wits("B04K5V3", "r.reading_type IS DISTINCT FROM 'lac'")
-                     | _wits("B04K5V5", "r.reading_type IS DISTINCT FROM 'lac'"))
+    substantive = _wits([vid], "r.reading_type IS NULL")       # transmits genuine 5:4 text
+    lac_54 = _wits([vid], "r.reading_type='lac'")              # damaged here -> exclude
+    neighbourhood = _wits(neighbours, "r.reading_type IS DISTINCT FROM 'lac'")
     # Includers transmit the interpolation (incl. those tagged `om` at one sub-unit but substantive
     # elsewhere); omitters lack it entirely while extant in the surrounding text.
     includers = substantive
@@ -170,8 +178,11 @@ def five_four_date_signal(db_path: Path | None = None) -> dict:
     n_perm = cfg["stats"]["n_permutations"]
 
     def _signal(field_idx):  # 0 = midpoint, 1 = latest-possible (censoring sensitivity)
-        inc = np.array([meta[g][field_idx] for g in includers if g in meta], dtype=float)
-        omt = np.array([meta[g][field_idx] for g in omitters if g in meta], dtype=float)
+        # sorted() over the witness sets: the pooled array's element order must not depend on
+        # Python's per-process string-hash order (set iteration), or the positional permutation
+        # shuffle — and with it the p-value — would vary between runs.
+        inc = np.array([meta[g][field_idx] for g in sorted(includers) if g in meta], dtype=float)
+        omt = np.array([meta[g][field_idx] for g in sorted(omitters) if g in meta], dtype=float)
         if len(omt) < 3 or len(inc) < 3:
             return None, inc, omt
         obs = np.median(omt) - np.median(inc)
@@ -198,6 +209,20 @@ def five_four_date_signal(db_path: Path | None = None) -> dict:
         "p_value": p, "mannwhitney_p": mw_p,
         "p_value_latest_date": (res_late[1] if res_late else None),
     }
+
+
+def five_four_passed(signal: dict | None = None, alpha: float | None = None) -> bool:
+    """THE 5:4 gate boolean, defined once: omitters earlier AND significant at alpha.
+
+    report.py, site/export_data.py, and the pipeline gate all consume this so the artifacts can
+    never disagree about what 'PASS' means (direction alone was previously displayed while the
+    pipeline enforced direction + p)."""
+    cfg = load_config()
+    alpha = alpha if alpha is not None else cfg["stats"]["fdr_alpha"]
+    s = signal if signal is not None else five_four_date_signal()
+    if s.get("skipped"):
+        return False
+    return bool(s.get("omitters_earlier") and (s.get("p_value") or 1) < alpha)
 
 
 def main() -> None:

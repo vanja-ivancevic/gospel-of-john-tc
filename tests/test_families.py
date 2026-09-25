@@ -33,8 +33,11 @@ def test_byzantine_is_the_block(fam):
 
 
 def test_weights_downweight_byzantine(fam):
-    # a Byzantine witness must weigh far less than a genealogically isolated 'other' one
+    # a Byzantine witness must weigh far less than any single-member family
     byz_w = fam.loc[fam.family == "Byz", "weight"].iloc[0]
     assert byz_w < 0.05  # ~1/124
-    if (fam.family == "other").any():
-        assert fam.loc[fam.family == "other", "weight"].iloc[0] == 1.0
+    # the weight layer must agree with the vote layer: EVERY family carries exactly one
+    # collective voice, including the residual 'other' (full-weight members would re-import
+    # the intra-family double counting the weighing exists to remove)
+    sums = fam.groupby("family")["weight"].sum()
+    assert ((sums - 1.0).abs() < 1e-9).all(), sums

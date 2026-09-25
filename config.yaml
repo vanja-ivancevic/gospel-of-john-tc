@@ -7,6 +7,7 @@ paths:
   ecm_negative: data/raw/ecm/negative   # records only divergent witnesses (compact)
   ecm_positive: data/raw/ecm/positive   # every witness cited at every reading -> real denominators
   transcriptions: data/raw/IGNTP_greek_john_transcriptions   # KEEP: per-MS, same B04KxVy IDs
+  morphgnt: data/raw/morphgnt           # lemmatised Greek NT (stylometry control corpus)
   derived: data/derived                 # DuckDB + Parquet (gitignored, regenerable)
   collation_db: data/derived/collation.duckdb
   reports: reports
@@ -22,9 +23,15 @@ witness:
   # Collapse hand/corrector/lection suffixes to a base Gregory-Aland number for denominators.
   # Raw siglum is always retained; base_ga is the normalized manuscript identity.
   base_ga_regex: '^(P\d+|L\d+|\d+)'
-  # Hand classification (coarse) by siglum pattern.
-  corrector_markers: ['C', 'S1', 'S2', 'Z', 'corr']
+  # Hand classification (coarse) by siglum suffix. Checked in this order: a corrector marker
+  # anywhere in the suffix wins; an exact match on the other lists classifies the hand.
+  corrector_markers: ['C', 'S1', 'S2', 'Z', 'corr']   # substring/startswith match
+  supplement_markers: ['S']     # exact match; IGNTP supplementum = a distinct (usually later)
+                                # portion of the codex, cited as its own text — NOT a corrector
+  videtur_markers: ['V']        # exact match; videtur = support attributed with uncertainty
   firsthand_markers: ['*']
+  # Total pick order when one codex attests several hands at one unit (a codex must count once).
+  hand_precedence: [firsthand, vid, supplement, corrector, lection, instance, other]
 
 metrics:
   # A variation unit counts toward "substantive variation" only if app type == main.
@@ -33,7 +40,9 @@ metrics:
   # Reading types that are NOT substantive textual variation (spelling/sub-variants).
   nonsubstantive_reading_types: ['subreading']
   lacuna_reading_types: ['lac']
-  omission_reading_types: ['om']
+  # 'om_verse' = the ECM's whole-verse omission marker (5 rows, all in lac apps today, but kept
+  # here so the substantive-divergence rule stays total if it ever appears in a main app).
+  omission_reading_types: ['om', 'om_verse']
 
 validation:
   # Known textual phenomena the presence/absence method MUST recover in the correct direction.
@@ -52,7 +61,6 @@ stats:
   genealogy_bootstrap: 100      # clade-support bootstrap in validate/genealogy
   robustness_bootstrap: 500     # leave-one-family / chapter-bootstrap in validate/robustness
   stylometry_permutations: 5000 # size-matched section permutation in analysis/stylometry
-  gate_export_permutations: 2000  # PA badge recomputed for the dashboard (full gate uses n_permutations)
 
 genealogy:
   # family recovery from our own collation (no magic constants in code)
@@ -69,6 +77,22 @@ stylometry:
   n_mfw: 100              # most-frequent lemmas for Burrows's Delta (literature: 100-500)
   window: 200            # fixed token window so Delta is not a sample-size artifact
   separation_ratio: 1.3  # large-sample diff/same Δ ratio required for the power check
+  books:                 # control corpus: MorphGNT lemma files (data/raw/morphgnt)
+    Mt: 61-Mt-morphgnt.txt
+    Lk: 63-Lk-morphgnt.txt
+    Jn: 64-Jn-morphgnt.txt
+    Ro: 66-Ro-morphgnt.txt
+    1Jn: 83-1Jn-morphgnt.txt
+
+# John pericopes with Synoptic parallels, as (chapter, verse_from, verse_to). Source: Aland,
+# Synopsis Quattuor Evangeliorum; includes the empty-tomb narrative (20:1-10). Drives the
+# 'synoptic' harmonisation control in analysis/confounds.
+synoptic_ranges: [[1, 19, 34], [2, 13, 22], [6, 1, 21], [12, 1, 8], [12, 12, 19],
+                  [13, 21, 30], [18, 1, 40], [19, 1, 42], [20, 1, 10]]
+
+stability:
+  anchor_consensus: 0.99   # a unit is an "anchor" when flat consensus reaches this share
+  colour_floor_pct: 2      # heatmap colour scale floored at this percentile for contrast
 
 dashboard:
   # "Low confidence" combines EARLY-witness depth with FAMILY breadth, because raw head-count is
