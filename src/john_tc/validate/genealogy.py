@@ -20,6 +20,7 @@ from collections import Counter
 from pathlib import Path
 
 import numpy as np
+import duckdb
 from scipy.cluster.hierarchy import fcluster, linkage, to_tree
 from scipy.spatial.distance import squareform
 
@@ -202,6 +203,62 @@ def sensitivity(db_path=None) -> list[dict]:
     return rows
 
 
+def edmondson_anchors(db_path=None) -> dict:
+    """Unit-level difference counts for the pairs Edmondson 2019 publishes for John 18
+    (his Bayesian input was the John 18 collation: 1<->1582 = 7, 69<->124 = 17, outsider
+    1654 vs 69 = 33; max pairwise within f13 = 27). Ours are counted over the same
+    firsthand-picked readings, (a) restricted to chapter 18 main units and (b) full gospel.
+    Scales differ (his chapter-18 input differs from our informative-unit set), so the check
+    is directional: core pairs should differ far less than outsider pairs."""
+    from john_tc.metrics import _sql
+
+    con = duckdb.connect(str(db_path or load_config().path("collation_db")), read_only=True)
+    pairs = {"1<->1582": ("1", "1582"), "69<->124": ("69", "124"), "1654<->69": ("1654", "69")}
+    out = {}
+    for label, (ga, gb) in pairs.items():
+        rows = con.execute(f"""
+            WITH {_sql.PICK_CTE}
+            SELECT sum(CASE WHEN chapter=18 THEN 1 ELSE 0 END) AS ch18_diff,
+                   sum(CASE WHEN chapter=18 THEN 0 ELSE 1 END) AS rest_diff
+            FROM (
+              SELECT u.chapter, pa.reading_id AS ra, pb.reading_id AS rb
+              FROM pick pa
+              JOIN pick pb ON pa.app_id=pb.app_id AND pa.base_ga='{ga}' AND pb.base_ga='{gb}'
+              JOIN units u ON u.app_id=pa.app_id
+              WHERE pa.rn=1 AND pb.rn=1 AND pa.reading_id <> pb.reading_id)
+        """).fetchone()
+        coextant = con.execute(f"""
+            WITH {_sql.PICK_CTE}
+            SELECT count(*) FROM pick pa
+            JOIN pick pb ON pa.app_id=pb.app_id AND pa.base_ga='{ga}' AND pb.base_ga='{gb}'
+            JOIN units u ON u.app_id=pa.app_id
+            WHERE pa.rn=1 AND pb.rn=1
+        """).fetchone()[0]
+        out[label] = {"ch18_diff": int(rows[0] or 0), "rest_diff": int(rows[1] or 0),
+                      "coextant_units": int(coextant)}
+    # max pairwise difference within f13 (same firsthand-picked readings; ch18 split kept for
+    # comparability with Edmondson's chapter-18 counts)
+    from john_tc.metrics.family_lists import OFFICIAL_F13
+    mem = [m for m in OFFICIAL_F13]
+    max_pair, max_diff, max_diff_ch18 = None, -1, 0
+    for i, ga in enumerate(mem):
+        for gb in mem[i + 1:]:
+            d, d18 = con.execute(f"""
+                WITH {_sql.PICK_CTE}
+                SELECT count(*) FILTER (WHERE pa.reading_id <> pb.reading_id),
+                       count(*) FILTER (WHERE u.chapter=18 AND pa.reading_id <> pb.reading_id)
+                FROM pick pa
+                JOIN pick pb ON pa.app_id=pb.app_id AND pa.base_ga='{ga}' AND pb.base_ga='{gb}'
+                JOIN units u ON u.app_id=pa.app_id
+                WHERE pa.rn=1 AND pb.rn=1
+            """).fetchone()
+            if d > max_diff:
+                max_diff, max_pair, max_diff_ch18 = int(d), f"{ga}<->{gb}", int(d18)
+    con.close()
+    out["f13_max_pairwise"] = {"pair": max_pair, "diff": max_diff, "ch18_diff": max_diff_ch18}
+    return out
+
+
 def run(B: int = 100, db_path: Path | None = None) -> dict:
     cfg = load_config()
     b = bundle(db_path)
@@ -210,7 +267,6 @@ def run(B: int = 100, db_path: Path | None = None) -> dict:
     labels = ground_truth(wits)
 
     sil = silhouette_by_family(wits, dist, labels)
-    # Clade-level bootstrap on the genuinely tight families; Byz/full-f1 reported descriptively.
     fam_members = {
         "f1_core": [w for w in F1_CORE if w in wits],
         "f13": [w for w in OFFICIAL_F13 if w in wits],
@@ -249,12 +305,38 @@ def run(B: int = 100, db_path: Path | None = None) -> dict:
         and support.get("f1_core", 0) >= 0.7 and support.get("f13", 0) >= 0.7
         and all(r["f1"] and r["f13"] for r in sens)
     )
+    # Collation-independence check (Edmondson 2019's proposal): agreement weighted by
+    # Levenshtein similarity of the chosen readings' texts. Does the deployed structure
+    # survive when 'different reading' stops being a binary judgement? Reported, not gated.
+    from john_tc.metrics.genealogy import coherence_distance_weighted
+    texts_inf = [t for t, keep in zip(b["unit_texts"], mask) if keep]
+    dist_w, _ov_w = coherence_distance_weighted(wits, codes_inf, texts_inf)
+    tri = np.triu_indices(len(wits), 1)
+    rho_weighted = float(np.corrcoef(dist[tri], dist_w[tri])[0, 1])
+    Z_w = linkage(squareform(dist_w, checks=False), method="average")
+    weighted_recovery = {
+        "f1_core": _recovered(wits, Z_w, [w for w in F1_CORE if w in wits]),
+        "f13": _recovered(wits, Z_w, [w for w in OFFICIAL_F13 if w in wits]),
+    }
+    weighted_pairs = {
+        "P75->nearest": nearest_neighbour(wits, dist_w, "P75", 2),
+        "1->nearest": nearest_neighbour(wits, dist_w, "1", 1),
+        "13->nearest": nearest_neighbour(wits, dist_w, "13", 1),
+    }
+    med_agree = float(1.0 - np.median(dist[tri]))
+    anchors = edmondson_anchors(db_path)
     return {
         "B": B,
         "n_witnesses": len(wits), "n_informative_units": int(mask.sum()),
         "n_labeled": len(labels), "silhouette": sil, "bootstrap_support": support,
         "known_pairs": pairs, "cluster_match": match, "sensitivity": sens,
         "cluster_lump": cluster_lump, "witnesses_present": list(wits), "passed": bool(passed),
+        "median_pairwise_agreement": round(med_agree, 4),
+        "weighted_distance": {
+            "pearson_r_binary": round(rho_weighted, 4),
+            "recovery": weighted_recovery, "known_pairs": weighted_pairs,
+        },
+        "edmondson_anchors": anchors,
     }
 
 
@@ -267,8 +349,14 @@ def write_report(res: dict, path: Path | None = None) -> Path:
     welsby_missing = [w for w in WELSBY_F1_JOHN if w not in wits_present]
     L = ["# Genealogy validation", "",
          f"Witnesses: {res['n_witnesses']} | informative units: {res['n_informative_units']} "
-         f"| labelled (ground truth): {res['n_labeled']} | bootstrap B = {res.get('B', '?')}", "",
+         f"| labelled (ground truth): {res['n_labeled']} | bootstrap B = {res.get('B', '?')} "
+         f"| median pairwise agreement over informative units: "
+         f"{res['median_pairwise_agreement']:.1%}", "",
          f"**VERDICT: {'PASSED' if res['passed'] else 'FAILED'}**", "",
+         "> Note on the agreement figure: by construction the distance matrix lives entirely in "
+         "the below-baseline tail — units where nearly everyone agrees are filtered out — so the "
+         "raw baselines quoted in the CBGM literature (83-97% over all variant places) are not "
+         "comparable to it.", "",
          "## 0. Where the method sits in the literature",
          "- Pairwise agreement over shared units is the CBGM's **pre-genealogical coherence** "
          "(Mink, INTF): 'negative genealogical statements with a high degree of objectivity' — "
@@ -346,6 +434,37 @@ def write_report(res: dict, path: Path | None = None) -> Path:
           "not an artifact of our coherence metric. Method and tooling: open-cbgm and teiphy "
           "(McCollum & Turnbull); our own NJ tree and NEXUS matrices are exported alongside this report "
           "for anyone wanting to rerun NeighborNet or a Bayesian analysis."]
+    wd = res["weighted_distance"]
+    L += ["", "## 7. Collation-independence check (Levenshtein-weighted agreement; Edmondson 2019)",
+          "Edmondson's critique: pre-genealogical coherence is 'entirely at the mercy of the "
+          "collation' — the binary same-reading/different-reading judgement. Here agreement is "
+          "reweighted by normalized Levenshtein similarity between the chosen readings' texts "
+          "(same reading = 1; different readings = their textual similarity), so near-identical "
+          "readings count as near-agreements. Reported, not gated — the deployed metrics use the "
+          "binary distance:",
+          f"- Pearson r (binary vs weighted distances, upper triangle): "
+          f"**{wd['pearson_r_binary']}**.",
+          f"- Clade recovery under the weighted distance: "
+          f"{wd['recovery']}.",
+          f"- Known pairs under the weighted distance: {wd['known_pairs']}."]
+    anchors = res["edmondson_anchors"]
+    L += ["", "## 8. Unit-level anchor comparison (Edmondson's published John 18 counts)",
+          "Edmondson (ch. 5) reports, for his John 18 Bayesian input: 1<->1582 differ in 7 "
+          "variant units; 69<->124 in 17; the outsider 1654 vs 69 in 33 ('a remote cousin at "
+          "best'); max pairwise within f13 = 27. Our counts use the same firsthand-picked "
+          "readings over our units (different input set, so compare ORDERINGS, not values):", "",
+          "| pair | ours ch18 diff | ours full-gospel diff | co-extant units |",
+          "|--|--|--|--|"]
+    for label, d in anchors.items():
+        if label == "f13_max_pairwise":
+            continue
+        L.append(f"| {label} | {d['ch18_diff']} | {d['ch18_diff'] + d['rest_diff']} "
+                 f"| {d['coextant_units']} |")
+    mp = anchors["f13_max_pairwise"]
+    L.append(f"| f13 max pairwise ({mp['pair']}) | {mp['ch18_diff']} | {mp['diff']} | |")
+    L += ["", "The directional claim survives if the core pairs differ far less than the "
+          "outsider pair and if our f13 max stays modest, mirroring Edmondson's published "
+          "pattern."]
     path.write_text("\n".join(L), encoding="utf-8")
     return path
 

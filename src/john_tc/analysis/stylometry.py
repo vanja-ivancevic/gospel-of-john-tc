@@ -67,12 +67,24 @@ def _john_sections(feature: str = "lemma") -> dict[str, list[str]]:
 
 def build_windows(feature: str = "lemma", window: int = WINDOW
                   ) -> tuple[dict[str, list[str]], dict[str, str], dict[str, str]]:
-    """Size-matched windows. Returns (samples, author_of, role_of)."""
+    """Size-matched windows. Returns (samples, author_of, role_of).
+
+    Control-book windows from the config's discourse_chapters get role 'control_discourse'
+    (register-matched pool for the Farewell verification); the rest 'control_narrative'."""
+    cfg = load_config()["stylometry"].get("discourse_chapters", {})
+    spans = {b: [tuple(s) for s in spans] for b, spans in cfg.items()}
     samples, author, role = {}, {}, {}
     for b in ("Mt", "Lk", "Ro"):  # known-author control books
-        for i, win in enumerate(_windows(load_book(b, feature).tok.tolist(), window)):
+        df = load_book(b, feature)
+        for i, win in enumerate(_windows(df.tok.tolist(), window)):
             n = f"{b}#{i}"
-            samples[n], author[n], role[n] = win, AUTHOR[b], "control"
+            # register tag from the window's first token's chapter (windows are consecutive
+            # slices starting at i*w; straddling windows tag by their start — coarse by design)
+            win_no = i * window
+            first_chapter = int(df.iloc[min(win_no, len(df) - 1)].chapter)
+            is_disc = any(c1 <= first_chapter <= c2 for c1, c2 in spans.get(b, []))
+            samples[n], author[n] = win, AUTHOR[b]
+            role[n] = ("control_discourse" if is_disc else "control_narrative")
     for sec, toks in _john_sections(feature).items():
         for i, win in enumerate(_windows(toks, window)):
             n = f"Jn:{sec}#{i}"
@@ -185,6 +197,67 @@ def null_calibration(D, names, role, n_perm: int, seed: int, n_draws: int) -> di
     }
 
 
+def register_verification(D, names, role, author, n_perm: int, seed: int) -> dict:
+    """Register-matched verification of the Farewell seam (what the section permutation alone
+    cannot decide).
+
+      (a) Is the within-John narrative->discourse gap a GENERIC register effect? Compare it to
+          the same gap inside the control gospels (Matthew, Luke, from the config's coarse
+          discourse spans). If gap_Jn ≈ gap_Mt ≈ gap_Lk, the seam reads as register; if gap_Jn
+          is far larger, something Johannine-specific. Permutation: shuffle the
+          discourse/narrative tags WITHIN John, recompute gap_Jn.
+      (b) Imposter score (Kestemont et al. 2016): for each Farewell window, does its nearest
+          neighbour among Johannine-body windows lie closer than its nearest neighbour among
+          OUT-BOOK discourse windows (Mt/Lk, register-matched)? Chance-level means the Farewell
+          behaves like generic discourse; a high score means it clings to its own book even
+          against register-matched imposters. Permutation: reassign which pooled candidates
+          count as 'own-book' vs 'imposter'.
+    """
+    rng = np.random.default_rng(seed)
+    idx = {n: i for i, n in enumerate(names)}
+    jn_disc = [idx[n] for n in names if role[n] == "john_farewell"]
+    jn_narr = [idx[n] for n in names if role[n] == "john_body"]
+    mt_disc = [idx[n] for n in names if role[n] == "control_discourse" and author[n] == "Matthew"]
+    lk_disc = [idx[n] for n in names if role[n] == "control_discourse" and author[n] == "Luke"]
+    mt_narr = [idx[n] for n in names if role[n] == "control_narrative" and author[n] == "Matthew"]
+    lk_narr = [idx[n] for n in names if role[n] == "control_narrative" and author[n] == "Luke"]
+
+    def gap(a, b):
+        return float(np.mean([D[i][j] for i in a for j in b])) if a and b else float("nan")
+
+    gaps = {"Jn(farewell|body)": gap(jn_disc, jn_narr), "Mt(disc|narr)": gap(mt_disc, mt_narr),
+            "Lk(disc|narr)": gap(lk_disc, lk_narr)}
+    count_a = 0
+    for _ in range(n_perm):
+        perm_jn = list(rng.permutation(jn_disc + jn_narr))
+        k = len(jn_disc)
+        count_a += (gap(perm_jn[:k], perm_jn[k:]) >= gaps["Jn(farewell|body)"])
+    p_gap = (count_a + 1) / (n_perm + 1)
+
+    imposters = mt_disc + lk_disc
+    if not imposters or not jn_narr:
+        return {"register_gaps": {k: round(v, 3) for k, v in gaps.items()},
+                "p_register_gap": round(p_gap, 4), "skipped_imposter": "no discourse pool"}
+    score = float(np.mean([min(D[w][j] for j in jn_narr) < min(D[w][m] for m in imposters)
+                           for w in jn_disc]))
+    pool = jn_narr + imposters
+    k_own = len(jn_narr)
+    count_b = 0
+    for _ in range(n_perm):
+        perm = list(rng.permutation(pool))
+        s = float(np.mean([min(D[w][j] for j in perm[:k_own])
+                           < min(D[w][m] for m in perm[k_own:]) for w in jn_disc]))
+        count_b += (s >= score)
+    return {
+        "register_gaps": {k: round(v, 3) for k, v in gaps.items()},
+        "p_register_gap": round(p_gap, 4),
+        "n_discourse_windows": {"Mt": len(mt_disc), "Lk": len(lk_disc)},
+        "imposter_score": round(score, 3),
+        "p_imposter": round((count_b + 1) / (n_perm + 1), 4),
+        "n_farewell_windows": len(jn_disc),
+    }
+
+
 def run() -> dict:
     cfg = load_config()
     samples, author, role = build_windows()
@@ -195,7 +268,7 @@ def run() -> dict:
         vals = [D[i][k] for i in range(n) for k in range(i + 1, n) if pred(names[i], names[k])]
         return float(np.mean(vals)) if vals else float("nan"), len(vals)
 
-    ctrl = lambda x: role[x] == "control"  # noqa: E731
+    ctrl = lambda x: role[x].startswith("control")  # noqa: E731
     same_author, n_sa = mean_pairs(lambda a, b: ctrl(a) and ctrl(b) and author[a] == author[b])
     diff_author, n_da = mean_pairs(lambda a, b: ctrl(a) and ctrl(b) and author[a] != author[b])
     # gold baseline: John body windows vs each other (same author, same book, size-matched)
@@ -235,9 +308,13 @@ def run() -> dict:
     # 3. null calibration: pseudo-sections drawn from the body itself -> p should be ~uniform.
     calib = null_calibration(D, names, role, n_perm=cfg["stylometry"]["null_calibration_permutations"],
                              seed=cfg["seed"], n_draws=cfg["stylometry"]["null_calibration_draws"])
+    # 4. register-matched verification: is the Farewell seam a generic register effect?
+    reg = register_verification(D, names, role, author,
+                                n_perm=cfg["stylometry"]["register_verification"]["permutations"],
+                                seed=cfg["seed"])
     return {
         "n_mfw": N_MFW, "window": WINDOW,
-        "n_control_windows": sum(1 for x in names if role[x] == "control"),
+        "n_control_windows": sum(1 for x in names if role[x].startswith("control")),
         "section_tokens": sec_tokens,
         "large_sample": large,
         "large_sample_separates": bool(large["diff_author"]
@@ -254,6 +331,7 @@ def run() -> dict:
         "section_tests_window_sensitivity": sec_tests_w2,
         "section_tests_form_features": sec_tests_form,
         "null_calibration": calib,
+        "register_verification": reg,
     }
 
 
@@ -344,7 +422,26 @@ def write_report(path: Path | None = None) -> Path:
           f"{r['null_calibration'].get('share_below_05', 'n/a')} (expected ~0.05), share p<0.10 "
           f"= {r['null_calibration'].get('share_below_10', 'n/a')}. A pile-up of small p-values "
           "here would expose the permutation null as anti-conservative (window "
-          "autocorrelation).", "",
+          "autocorrelation)."]
+    reg = r["register_verification"]
+    L += ["", "## Register-matched verification of the Farewell seam",
+          "The section permutation shows the Farewell is distinct; it cannot say distinct AS "
+          "REGISTER or distinct AS AUTHOR. Two register-matched checks decide which reading the "
+          "evidence supports (Kestemont et al. 2016; Kilgarriff 2001):",
+          "- **Within-author register gaps** (mean Δ discourse vs narrative, same window size): "
+          + "; ".join(f"{k} = {v}" for k, v in reg["register_gaps"].items())
+          + f". Permutation p that the John gap exceeds its label-shuffled null: "
+          f"{reg['p_register_gap']}.",
+          f"- **Imposter score** (share of Farewell windows whose nearest Johannine-narrative "
+          f"neighbour beats their nearest out-book discourse neighbour; "
+          f"{reg.get('n_discourse_windows', {}).get('Mt', 0)} Mt + "
+          f"{reg.get('n_discourse_windows', {}).get('Lk', 0)} Lk discourse imposters): "
+          f"**{reg.get('imposter_score', 'n/a')}** "
+          f"(permutation p = {reg.get('p_imposter', 'n/a')}).",
+          "- Reading: a register-generic effect puts the John gap in the same band as the control "
+          "gaps and the imposter score near chance; an author- or work-specific signal puts the "
+          "John gap far above and the score high. The control discourse spans are coarse (config), "
+          "so the control gaps are approximate.", "",
           "_Scope: stylometry cannot establish authorship of hypothesised ancient sources._",
           "_This is an internal-consistency probe with explicit controls, reported as such._"]
     path.write_text("\n".join(L), encoding="utf-8")

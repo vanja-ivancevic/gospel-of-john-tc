@@ -39,7 +39,7 @@ committed ECM apparatus via the pipeline; nothing is hand-entered.
 ## RQ4 — stylometry (function-word Burrows's Delta; register/genre only, not authorship)
 - Method validated: large-sample same-author Δ=0.75 vs different-author Δ=1.30 (separates authors).
 - Size-matched **permutation test** (BH-corrected over 3 sections): prologue p_fdr=0.1038; farewell p_fdr=0.0006**(seam)**; ch21 p_fdr=0.7399.
-- Register-distinct sections (size-matched permutation, BH-corrected): farewell. A register signal consistent with genre; no authorship or source claim.
+- Register-distinct sections (size-matched permutation, BH-corrected): farewell. Register-matched verification: the within-John narrative-to-discourse gap (0.918) sits in the same band as the control gospels' own gaps (Mt 0.847, Lk 0.778), consistent with a generic register effect; the imposter score (0.786, p=0.1099) leans toward clinging to its own book without reaching significance. Register reading retained; no authorship claim.
 
 ## Notable findings
 - Chapter 21, often read as a late appendix, shows no distinctive textual instability: it was copied about as faithfully as the rest of John (mid-pack on the family-vote metric, high on the raw count), and after confound controls it is not distinctive at all.

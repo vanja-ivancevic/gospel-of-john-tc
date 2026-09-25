@@ -34,5 +34,11 @@ Undetermined for lack of power: prologue, ch21 (1-2 windows each; too few for a 
 - **Surface forms instead of lemmas** (Greek morphology as feature; Gorman & Gorman 2024): prologue p=0.0504; farewell p=0.0002; ch21 p=0.454.
 - **Null calibration** (pseudo-sections drawn from the body itself): median p = 0.483, share p<0.05 = 0.0 (expected ~0.05), share p<0.10 = 0.025. A pile-up of small p-values here would expose the permutation null as anti-conservative (window autocorrelation).
 
+## Register-matched verification of the Farewell seam
+The section permutation shows the Farewell is distinct; it cannot say distinct AS REGISTER or distinct AS AUTHOR. Two register-matched checks decide which reading the evidence supports (Kestemont et al. 2016; Kilgarriff 2001):
+- **Within-author register gaps** (mean Δ discourse vs narrative, same window size): Jn(farewell|body) = 0.918; Mt(disc|narr) = 0.847; Lk(disc|narr) = 0.778. Permutation p that the John gap exceeds its label-shuffled null: 0.002.
+- **Imposter score** (share of Farewell windows whose nearest Johannine-narrative neighbour beats their nearest out-book discourse neighbour; 27 Mt + 23 Lk discourse imposters): **0.786** (permutation p = 0.1099).
+- Reading: a register-generic effect puts the John gap in the same band as the control gaps and the imposter score near chance; an author- or work-specific signal puts the John gap far above and the score high. The control discourse spans are coarse (config), so the control gaps are approximate.
+
 _Scope: stylometry cannot establish authorship of hypothesised ancient sources._
 _This is an internal-consistency probe with explicit controls, reported as such._

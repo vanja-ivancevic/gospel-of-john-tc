@@ -62,11 +62,20 @@ def build_report(path: Path | None = None, fast: bool = False) -> Path:
     pro_q = focal.get(("between_family_split", "C(section, Treatment('body'))[T.prologue]"), {})\
         .get("q", float("nan"))
 
-    seams = [k for k, v in sty["section_tests"].items() if v.get("seam")]
+    seams = [k for k, v in sty["section_tests"].items()
+             if v.get("seam") and v["n_windows"] >= 3]
+    reg = sty["register_verification"]
+    gaps = reg["register_gaps"]
     if seams:
-        sty_line = (f"- Register-distinct sections (size-matched permutation, BH-corrected): "
-                    f"{', '.join(seams)}. A register signal consistent with genre; no authorship "
-                    f"or source claim.")
+        sty_line = (
+            f"- Register-distinct sections (size-matched permutation, BH-corrected): "
+            f"{', '.join(seams)}. Register-matched verification: the within-John "
+            f"narrative-to-discourse gap ({gaps['Jn(farewell|body)']}) sits in the same band as "
+            f"the control gospels' own gaps (Mt {gaps['Mt(disc|narr)']}, Lk "
+            f"{gaps['Lk(disc|narr)']}), consistent with a generic register effect; the imposter "
+            f"score ({reg['imposter_score']}, p={reg['p_imposter']}) leans toward clinging to "
+            "its own book without reaching significance. Register reading retained; no "
+            "authorship claim.")
     else:
         sty_line = ("- Once size is controlled, no section is stylometrically distinct. The "
                     "Pericope-size sections track genre, not authorship.")

@@ -1,8 +1,10 @@
 # Genealogy validation
 
-Witnesses: 169 | informative units: 1310 | labelled (ground truth): 67 | bootstrap B = 100
+Witnesses: 169 | informative units: 1310 | labelled (ground truth): 67 | bootstrap B = 100 | median pairwise agreement over informative units: 58.6%
 
 **VERDICT: PASSED**
+
+> Note on the agreement figure: by construction the distance matrix lives entirely in the below-baseline tail — units where nearly everyone agrees are filtered out — so the raw baselines quoted in the CBGM literature (83-97% over all variant places) are not comparable to it.
 
 ## 0. Where the method sits in the literature
 - Pairwise agreement over shared units is the CBGM's **pre-genealogical coherence** (Mink, INTF): 'negative genealogical statements with a high degree of objectivity' — it excludes relations rather than establishing them. Typical agreement baselines run 83–97% (Edmondson 2019, tables on John), and values are collation-dependent (Jongkind 2010; Edmondson 2019 ch. 9). The contested-unit filters here (≥30 extant, <90% modal, ≥100 shared units) are a baseline correction; the CBGM's own fragment exclusion (witnesses below ~50% shared places) is looser in one direction, stricter in another.
@@ -57,3 +59,21 @@ Edmondson, *An Analysis of the CBGM Using Phylogenetics* (Birmingham PhD, 2019),
 - **Family 13** likewise: he finds a strong f13 clade (his data even has an f13 sub-tree); here 100% bootstrap support.
 - **P75 with the Alexandrian witnesses** (the classic P75–Vaticanus affinity): our nearest neighbours for P75 are [('03', 0.183), ('029', 0.209)].
 An independent method recovering the same families is evidence the groupings are real and not an artifact of our coherence metric. Method and tooling: open-cbgm and teiphy (McCollum & Turnbull); our own NJ tree and NEXUS matrices are exported alongside this report for anyone wanting to rerun NeighborNet or a Bayesian analysis.
+
+## 7. Collation-independence check (Levenshtein-weighted agreement; Edmondson 2019)
+Edmondson's critique: pre-genealogical coherence is 'entirely at the mercy of the collation' — the binary same-reading/different-reading judgement. Here agreement is reweighted by normalized Levenshtein similarity between the chosen readings' texts (same reading = 1; different readings = their textual similarity), so near-identical readings count as near-agreements. Reported, not gated — the deployed metrics use the binary distance:
+- Pearson r (binary vs weighted distances, upper triangle): **0.9651**.
+- Clade recovery under the weighted distance: {'f1_core': True, 'f13': True}.
+- Known pairs under the weighted distance: {'P75->nearest': [('03', 0.072), ('029', 0.097)], '1->nearest': [('1582', 0.013)], '13->nearest': [('826', 0.015)]}.
+
+## 8. Unit-level anchor comparison (Edmondson's published John 18 counts)
+Edmondson (ch. 5) reports, for his John 18 Bayesian input: 1<->1582 differ in 7 variant units; 69<->124 in 17; the outsider 1654 vs 69 in 33 ('a remote cousin at best'); max pairwise within f13 = 27. Our counts use the same firsthand-picked readings over our units (different input set, so compare ORDERINGS, not values):
+
+| pair | ours ch18 diff | ours full-gospel diff | co-extant units |
+|--|--|--|--|
+| 1<->1582 | 2 | 62 | 9849 |
+| 69<->124 | 19 | 563 | 9751 |
+| 1654<->69 | 40 | 888 | 9711 |
+| f13 max pairwise (69<->1689) | 28 | 591 | |
+
+The directional claim survives if the core pairs differ far less than the outsider pair and if our f13 max stays modest, mirroring Edmondson's published pattern.

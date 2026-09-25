@@ -83,6 +83,15 @@ stylometry:
   separation_ratio: 1.3  # large-sample diff/same Δ ratio required for the power check
   null_calibration_draws: 40        # pseudo-sections drawn from the body for the uniform-p check
   null_calibration_permutations: 1000  # cheaper permutation budget for the calibration null
+  # Approximate DISCOURSE spans in the control gospels, for register-matched verification:
+  # windows from these chapters carry role 'control_discourse', the rest 'control_narrative'.
+  # Coarse by design (Matthew's sermons/parables-teaching; Luke's parable discourses) and only
+  # used as a register pool, never as an authorship control on their own.
+  discourse_chapters:
+    Mt: [[5, 7], [13, 13], [23, 25]]
+    Lk: [[6, 6], [12, 16]]
+  register_verification:
+    permutations: 1000   # label-permutation budget for the register-gap and imposter tests
   books:                 # control corpus: MorphGNT lemma files (data/raw/morphgnt)
     Mt: 61-Mt-morphgnt.txt
     Lk: 63-Lk-morphgnt.txt

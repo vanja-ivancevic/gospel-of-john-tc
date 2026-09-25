@@ -32,6 +32,14 @@ from john_tc.metrics.family_lists import KNOWN_FAMILIES  # noqa: F401 (re-export
 
 def reading_matrix(db_path: Path | None = None, min_units: int | None = None):
     """(witnesses, units x witnesses int matrix). One firsthand reading per (unit, witness)."""
+    wits, codes, _texts = _reading_matrix_internal(db_path, min_units)
+    return wits, codes
+
+
+def _reading_matrix_internal(db_path: Path | None = None, min_units: int | None = None):
+    """As reading_matrix, but also returns per-unit reading texts: a list (one entry per matrix
+    row, BEFORE the informative mask) of {code: reading_text}. Needed for the
+    Levenshtein-weighted agreement variant (Edmondson 2019)."""
     cfg = load_config()
     if min_units is None:
         min_units = cfg["genealogy"]["min_units"]
@@ -39,8 +47,11 @@ def reading_matrix(db_path: Path | None = None, min_units: int | None = None):
     df = con.execute(
         f"""
         WITH {_sql.PICK_CTE}
-        SELECT app_id, base_ga, reading_id FROM pick WHERE rn=1
-        ORDER BY app_id, base_ga
+        SELECT pick.app_id, pick.base_ga, pick.reading_id, r.reading_text
+        FROM pick JOIN readings r
+          ON r.app_id=pick.app_id AND r.reading_id=pick.reading_id
+        WHERE rn=1
+        ORDER BY pick.app_id, pick.base_ga
         """
     ).df()
     con.close()
@@ -58,7 +69,10 @@ def reading_matrix(db_path: Path | None = None, min_units: int | None = None):
     mat = mat.sort_index().reindex(sorted(mat.columns), axis=1)
     arr = mat.to_numpy(dtype=float)
     codes = np.where(np.isnan(arr), -1, arr).astype(np.int32)  # missing -> -1
-    return list(mat.columns), codes
+    # per-unit {code -> reading text}, aligned with the matrix row order (sorted app_id)
+    texts = [dict(zip(g.code, g.reading_text))
+             for _, g in df.groupby("app_id", sort=True)]
+    return list(mat.columns), codes, texts
 
 
 def informative_mask(codes: np.ndarray, min_extant: int | None = None,
@@ -125,12 +139,78 @@ def coherence_distance(witnesses: list[str], codes: np.ndarray, min_overlap: int
     return coherence_with_overlap(witnesses, codes, min_overlap)[0]
 
 
+def _lev_sim(a: str, b: str) -> float:
+    """Normalized Levenshtein similarity in [0,1] (1 = identical). Short texts, plain DP."""
+    if a == b:
+        return 1.0
+    la, lb = len(a), len(b)
+    if la == 0 or lb == 0:
+        return 0.0
+    prev = list(range(lb + 1))
+    for i in range(1, la + 1):
+        cur = [i] + [0] * lb
+        ca = a[i - 1]
+        for j in range(1, lb + 1):
+            cur[j] = min(prev[j] + 1, cur[j - 1] + 1,
+                         prev[j - 1] + (ca != b[j - 1]))
+        prev = cur
+    return 1.0 - prev[lb] / max(la, lb)
+
+
+def coherence_distance_weighted(witnesses: list[str], codes: np.ndarray,
+                                unit_texts: list[dict], min_overlap: int | None = None):
+    """Agreement weighted by READING SIMILARITY (Edmondson 2019's collation-independence
+    proposal): two witnesses choosing the same reading agree fully; different readings agree
+    partially, by normalized Levenshtein similarity of the two readings' texts. Reduces the
+    arbitrary gulf between 'same reading' and 'different reading' when readings are near-identical
+    (orthographic variants, subreadings that escaped the type filter).
+
+    Similarity between two specific readings is computed once per (unit, code-pair) and reused
+    across witness pairs. Returns (dist, overlap) as in coherence_with_overlap."""
+    if min_overlap is None:
+        min_overlap = load_config()["genealogy"]["min_overlap"]
+    W = len(witnesses)
+    dist = np.ones((W, W), dtype=float)
+    overlap = np.zeros((W, W), dtype=int)
+    np.fill_diagonal(dist, 0.0)
+    np.fill_diagonal(overlap, codes.shape[0])
+    present = codes >= 0
+    # Levenshtein similarities keyed by (unit, code-pair): codes are unit-local, so the unit
+    # index MUST be in the key. Each distinct differing pair is computed once and reused.
+    pair_sim_cache: dict[tuple[int, int, int], float] = {}
+    for i in range(W):
+        ai = codes[:, i]
+        pi = present[:, i]
+        for j in range(i + 1, W):
+            both = pi & present[:, j]
+            n = int(both.sum())
+            overlap[i, j] = overlap[j, i] = n
+            if n < min_overlap:
+                continue
+            bi = codes[:, j]
+            agree = 0.0
+            for u in np.flatnonzero(both):
+                ci, cj = int(ai[u]), int(bi[u])
+                if ci == cj:
+                    agree += 1.0
+                    continue
+                key = (u, ci, cj) if ci < cj else (u, cj, ci)
+                s = pair_sim_cache.get(key)
+                if s is None:
+                    s = _lev_sim(unit_texts[u].get(ci, ""), unit_texts[u].get(cj, ""))
+                    pair_sim_cache[key] = s
+                agree += s
+            d = 1.0 - agree / n
+            dist[i, j] = dist[j, i] = d
+    return dist, overlap
+
+
 @lru_cache(maxsize=2)
 def _bundle_cached(db_path: str, min_units: int | None):
-    wits, codes = reading_matrix(db_path, min_units=min_units)
+    wits, codes, texts = _reading_matrix_internal(db_path, min_units=min_units)
     mask = informative_mask(codes)
     dist, overlap = coherence_with_overlap(wits, codes[mask])
-    return wits, codes, mask, dist, overlap
+    return wits, codes, mask, dist, overlap, texts
 
 
 def bundle(db_path: Path | None = None) -> dict:
@@ -139,8 +219,20 @@ def bundle(db_path: Path | None = None) -> dict:
     consumers must take their matrix from here so they can never see different distances.
     Treat the returned arrays as read-only (they are shared)."""
     p = str(db_path or load_config().path("collation_db"))
-    wits, codes, mask, dist, overlap = _bundle_cached(p, None)
-    return {"witnesses": wits, "codes": codes, "mask": mask, "dist": dist, "overlap": overlap}
+    wits, codes, mask, dist, overlap, texts = _bundle_cached(p, None)
+    return {"witnesses": wits, "codes": codes, "mask": mask, "dist": dist, "overlap": overlap,
+            "unit_texts": texts}
+
+
+def median_pairwise_agreement(db_path: Path | None = None) -> float:
+    """The agreement BASELINE the informative signal lives below: pre-genealogical coherence
+    values run high (83-97% in Edmondson's John tables), so report the median alongside the
+    metric (Mink's framing: coherence makes NEGATIVE genealogical statements with high
+    objectivity)."""
+    b = bundle(db_path)
+    W = len(b["witnesses"])
+    tri = b["dist"][np.triu_indices(W, 1)]
+    return float(1.0 - np.median(tri))
 
 
 def cluster_families(witnesses, dist, n_clusters: int | None = None):

@@ -53,3 +53,15 @@ def test_power_and_sensitivities_reported(res):
     assert w2 and form and set(w2) == {"prologue", "farewell", "ch21"}
     calib = res["null_calibration"]
     assert calib["share_below_05"] <= 0.15, "null anti-conservative: too many small p-values"
+
+
+def test_register_verification_structure(res):
+    """Register-matched verification: control-gospel register gaps exist, the imposter score is
+    a fraction, and both permutation p-values are in the valid add-one range."""
+    reg = res["register_verification"]
+    gaps = reg["register_gaps"]
+    assert {"Jn(farewell|body)", "Mt(disc|narr)", "Lk(disc|narr)"} == set(gaps)
+    assert all(0 < v < 2 for v in gaps.values())
+    assert reg["n_discourse_windows"]["Mt"] > 5 and reg["n_discourse_windows"]["Lk"] > 5
+    assert 0 <= reg["imposter_score"] <= 1
+    assert 0 < reg["p_imposter"] <= 1 and 0 < reg["p_register_gap"] <= 1
