@@ -24,13 +24,9 @@ from scipy.cluster.hierarchy import fcluster, linkage, to_tree
 from scipy.spatial.distance import squareform
 
 from john_tc.config import load_config
-from john_tc.metrics.families import ALEXANDRIAN_CORE, OFFICIAL_F1, OFFICIAL_F13
-from john_tc.metrics.genealogy import coherence_distance, informative_mask, reading_matrix
-
-# The tight, verified core of Family 1 (Welsby Core + Venice). The full 21-member Welsby list
-# is internally heterogeneous in John (565/1192/1210 have Byzantine affinities), so clade-level
-# tests use the core; silhouette/ARI still validate the full family as a real cluster.
-F1_CORE = ["1", "1582", "118", "209"]
+from john_tc.metrics.family_lists import F1_CORE, OFFICIAL_F1, OFFICIAL_F13, ALEXANDRIAN_CORE
+from john_tc.metrics.genealogy import (
+    bundle, coherence_distance, informative_mask, reading_matrix)
 
 
 # ---------- independent ground truth ----------
@@ -206,10 +202,9 @@ def sensitivity(db_path=None) -> list[dict]:
 
 def run(B: int = 100, db_path: Path | None = None) -> dict:
     cfg = load_config()
-    wits, codes = reading_matrix(db_path)
-    mask = informative_mask(codes)
+    b = bundle(db_path)
+    wits, codes, mask, dist = b["witnesses"], b["codes"], b["mask"], b["dist"]
     codes_inf = codes[mask]
-    dist = coherence_distance(wits, codes_inf)
     labels = ground_truth(wits)
 
     sil = silhouette_by_family(wits, dist, labels)
@@ -232,18 +227,32 @@ def run(B: int = 100, db_path: Path | None = None) -> dict:
     # Defensible, non-circular criteria: every official family (incl. the INDEPENDENT Byzantine
     # ground truth) is a real cluster in our distance space (silhouette>0); the tight families
     # recover with high bootstrap clade support; and recovery is robust across parameters. ARI is
-    # reported, NOT gated: the deployed cut (k=n_clusters) exists to find the Byzantine mass, not to
-    # carve f1/f13 (which are asserted from the published lists), so ARI-at-k is the wrong gate and
-    # best-of-sweep ARI would be a multiple-comparisons artifact.
+    # reported, NOT gated: the deployed cut (k=n_clusters) isolates the Byzantine mass for
+    # labelling and is NOT a family-recovery claim. Empirically it lumps the labelled families
+    # into one dominant cluster (see cluster_lump below), so gate the clade-level evidence instead;
+    # a best-of-sweep ARI gate would be a multiple-comparisons artifact.
+    from scipy.cluster.hierarchy import fcluster, linkage
+    from scipy.spatial.distance import squareform
+    Z = linkage(squareform(dist, checks=False), method="average")
+    deploy = fcluster(Z, t=cfg["genealogy"]["n_clusters"], criterion="maxclust")
+    labelled_clusters = [int(deploy[wits.index(w)]) for w in labels]
+    lump = max(Counter(labelled_clusters).values()) if labelled_clusters else 0
+    cluster_lump = {
+        "labelled_in_largest_cluster": int(lump), "n_labelled": len(labels),
+        "note": "the deployed cut is used only to isolate the Byzantine mass for labelling; "
+                "family recovery is asserted at the CLADE level (checks 2, 3, 5), not by ARI",
+    }
     passed = (
         all(s > 0 for s in sil["by_family"].values())
         and support.get("f1_core", 0) >= 0.7 and support.get("f13", 0) >= 0.7
         and all(r["f1"] and r["f13"] for r in sens)
     )
     return {
+        "B": B,
         "n_witnesses": len(wits), "n_informative_units": int(mask.sum()),
         "n_labeled": len(labels), "silhouette": sil, "bootstrap_support": support,
-        "known_pairs": pairs, "cluster_match": match, "sensitivity": sens, "passed": bool(passed),
+        "known_pairs": pairs, "cluster_match": match, "sensitivity": sens,
+        "cluster_lump": cluster_lump, "passed": bool(passed),
     }
 
 
@@ -253,7 +262,7 @@ def write_report(res: dict, path: Path | None = None) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     L = ["# Genealogy validation", "",
          f"Witnesses: {res['n_witnesses']} | informative units: {res['n_informative_units']} "
-         f"| labelled (ground truth): {res['n_labeled']}", "",
+         f"| labelled (ground truth): {res['n_labeled']} | bootstrap B = {res.get('B', '?')}", "",
          f"**VERDICT: {'PASSED' if res['passed'] else 'FAILED'}**", "",
          "> **What this validates (and what it does not).** The f1/f13 ground-truth labels are the "
          "published IGNTP lists that we also use to *assign* those families, so silhouette/ARI test "
@@ -262,6 +271,15 @@ def write_report(res: dict, path: Path | None = None) -> Path:
          "Byzantine ground truth is independent (the IGNTP Byzantine bundle) and is gated via "
          "silhouette. ARI is reported at the **deployed** cut (k = genealogy.n_clusters), not the "
          "best-of-sweep, to avoid a multiple-comparisons artifact.", "",
+         f"> **About the deployed cut.** At k = {res['cluster_match']['k']}, "
+         f"{res['cluster_lump']['labelled_in_largest_cluster']} of "
+         f"{res['cluster_lump']['n_labelled']} labelled witnesses fall in ONE cluster "
+         f"(ARI = {res['cluster_match']['ari']}, V-measure = {res['cluster_match']['v_measure']}). "
+         "The deployed cut isolates the Byzantine mass for labelling ('Byz' is a proxy label: "
+         "non-outlier mass, only partly verified); it is NOT a recovered family structure. The "
+         "family-recovery evidence is the clade-level material: monophyly, bootstrap support, "
+         "known pairs, and parameter sensitivity. "
+         + res["cluster_lump"]["note"], "",
          "## 1. Silhouette of official families (>0 = real cluster in our distances)"]
     for f, s in res["silhouette"]["by_family"].items():
         L.append(f"- {f}: {s:+.3f}")

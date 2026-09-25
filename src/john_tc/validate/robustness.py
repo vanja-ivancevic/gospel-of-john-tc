@@ -19,7 +19,7 @@ import numpy as np
 import pandas as pd
 
 from john_tc.config import load_config
-from john_tc.metrics.weighted_instability import _LONG_SQL
+from john_tc.metrics.weighted_instability import _LONG_SQL, family_plurality
 
 
 def _rng():
@@ -27,11 +27,11 @@ def _rng():
 
 
 def _chapter_family_instability(long: pd.DataFrame) -> pd.Series:
-    """Per-chapter family-vote instability from a (possibly family-filtered) long table."""
-    grp = (long.groupby(["app_id", "chapter", "family", "reading_id"])
-               .agg(n=("base_ga", "count"), is_lemma=("is_lemma", "max")).reset_index())
-    grp = grp.sort_values(["app_id", "family", "n"], ascending=[True, True, False])
-    plur = grp.drop_duplicates(["app_id", "family"])
+    """Per-chapter family-vote instability from a (possibly family-filtered) long table.
+
+    Uses the SAME plurality rule as the headline metric (shared family_plurality), so a
+    leave-one-family-out run can never re-pick family readings under different tie rules."""
+    plur = family_plurality(long)
     unit = plur.groupby(["app_id", "chapter"]).agg(
         n_fam=("family", "count"),
         n_div=("is_lemma", lambda s: int((~s.astype(bool)).sum()))).reset_index()
@@ -40,7 +40,9 @@ def _chapter_family_instability(long: pd.DataFrame) -> pd.Series:
 
 
 def bootstrap_chapter_ci(B: int | None = None, db_path: Path | None = None) -> pd.DataFrame:
-    """Resample units; 95% CI of chapter family-instability + between-family split."""
+    """Resample units WITHIN each chapter; 95% CI of chapter family-instability + between-family
+    split. The resample stays inside the chapter, preserving its identity (the quantity being
+    intervalled is that chapter's mean)."""
     B = B or load_config()["stats"]["n_bootstrap"]
     con = duckdb.connect(str(db_path or load_config().path("collation_db")), read_only=True)
     u = con.execute("""SELECT chapter, family_instability,
@@ -49,18 +51,17 @@ def bootstrap_chapter_ci(B: int | None = None, db_path: Path | None = None) -> p
     con.close()
     rng = _rng()
     chapters = sorted(u.chapter.unique())
-    fi_boot = {c: [] for c in chapters}
-    bfs_boot = {c: [] for c in chapters}
-    for _ in range(B):
-        samp = u.iloc[rng.integers(0, len(u), len(u))]
-        g = samp.groupby("chapter").agg(fi=("family_instability", "mean"), bfs=("bfs", "mean"))
-        for c in chapters:
-            if c in g.index:
-                fi_boot[c].append(g.loc[c, "fi"])
-                bfs_boot[c].append(g.loc[c, "bfs"])
+    by_chapter = {c: g.reset_index(drop=True) for c, g in u.groupby("chapter")}
     rows = []
     for c in chapters:
-        fi, bfs = np.array(fi_boot[c]), np.array(bfs_boot[c])
+        g = by_chapter[c]
+        n = len(g)
+        fi_b, bfs_b = [], []
+        for _ in range(B):
+            samp = g.iloc[rng.integers(0, n, n)]
+            fi_b.append(samp.family_instability.mean())
+            bfs_b.append(samp.bfs.mean())
+        fi, bfs = np.array(fi_b), np.array(bfs_b)
         rows.append(dict(chapter=c,
                          fi_lo=np.percentile(fi, 2.5), fi_med=np.median(fi), fi_hi=np.percentile(fi, 97.5),
                          bfs_lo=np.percentile(bfs, 2.5), bfs_med=np.median(bfs), bfs_hi=np.percentile(bfs, 97.5)))
@@ -108,12 +109,14 @@ def bootstrap_confounds(B: int | None = None, dv: str = "between_family_split",
     chapters = list(by_chapter)
     rng = _rng()
     pro, syn = [], []
+    n_failed = 0
     for _ in range(B):
         pick = rng.choice(chapters, size=len(chapters), replace=True)
         s = pd.concat([by_chapter[c] for c in pick], ignore_index=True)
         try:
             fit = smf.ols(formula, data=s).fit()
         except Exception:
+            n_failed += 1
             continue
         pcol = [c for c in fit.params.index if "prologue" in c]
         if pcol:
@@ -127,6 +130,9 @@ def bootstrap_confounds(B: int | None = None, dv: str = "between_family_split",
     return {
         "prologue_ci": pro_ci, "prologue_robust_negative": bool(pro_ci[1] < 0),
         "synoptic_ci": syn_ci, "synoptic_robust_positive": bool(syn_ci[0] > 0),
+        # A dropped resample means a degenerate refit; if many fail, the CI rests on a selected
+        # subset and must not be read at face value, so both counts are published.
+        "n_success": int(len(pro)), "n_failed_refits": int(n_failed),
     }
 
 
@@ -154,21 +160,25 @@ def write_report(path: Path | None = None, B: int | None = None, db_path: Path |
     path.parent.mkdir(parents=True, exist_ok=True)
     r = run(B, db_path)
     loo, conf = r["leave_one_family_out"], r["confounds"]
+    ch21_note = ("the 'ch21 not elevated' claim is stable" if r["ch21_below_median_robust"]
+                 else "the 'ch21 not elevated' claim does NOT hold under resampling")
     L = ["# Robustness / stability of the findings", "",
          f"Bootstrap B={r['B']} (seeded). **Overall robust: {r['all_robust']}**", "",
          "## 1. Bootstrap CIs on chapter instability",
          f"- Ch21 family-instability 95% CI upper bound below gospel median? "
-         f"**{r['ch21_below_median_robust']}** (the 'ch21 not elevated' claim is stable).", "",
+         f"**{r['ch21_below_median_robust']}** ({ch21_note}).", "",
          "## 2. Leave-one-family-out (Spearman of chapter map vs full)"]
     for fam in ("Byz", "f1", "f13", "Alexandrian", "other"):
         L.append(f"- drop {fam}: ρ={loo[fam]}")
     L += [f"- min ρ = {loo['min_spearman']} (≥0.8 ⇒ not driven by any single family); "
           f"ch21 stays low: {loo['ch21_stays_low']}; ch19 stays high: {loo['ch19_stays_high']}", "",
-          "## 3. Confound coefficients (bootstrap 95% CI)",
+          "## 3. Confound coefficients (cluster bootstrap by chapter, 95% CI)",
           f"- Prologue (between-family): CI {conf['prologue_ci']} — robustly negative: "
           f"{conf['prologue_robust_negative']}",
           f"- Synoptic parallels: CI {conf['synoptic_ci']} — robustly positive: "
-          f"{conf['synoptic_robust_positive']}"]
+          f"{conf['synoptic_robust_positive']}",
+          f"- refits: {conf['n_success']} succeeded, {conf['n_failed_refits']} failed and were "
+          f"dropped from the CI (a high failure count would make the CI a selected subset)."]
     path.write_text("\n".join(L), encoding="utf-8")
     return path
 

@@ -20,21 +20,22 @@ def _step(label, fn):
     return out
 
 
-def _enforce_gates(genealogy_passed: bool) -> None:
+def _enforce_gates(genealogy_monophyly: bool, genealogy_validation: dict) -> None:
     """Hard stop: the dashboard does not ship unless the documented gates pass in the right
-    direction. A failed gate raises SystemExit so a regression cannot silently publish."""
-    from john_tc.config import load_config
-    from john_tc.metrics.dates import five_four_date_signal
+    direction. A failed gate raises SystemExit so a regression cannot silently publish.
+
+    The family-recovery gate is the FULL documented validation (silhouette > 0 per family,
+    bootstrap clade support >= 0.7, parameter sensitivity all-pass — validate/genealogy.run),
+    with the cheaper clade-monophyly tripwire from step 5 kept as an additional early check."""
+    from john_tc.metrics.dates import five_four_date_signal, five_four_passed
     from john_tc.validate.interpolations import run_gate as interp_gate
 
-    alpha = load_config()["stats"]["fdr_alpha"]
     pa = interp_gate()
-    s = five_four_date_signal()
-    five_four_ok = bool(s.get("omitters_earlier") and (s.get("p_value") or 1) < alpha)
+    five4 = five_four_date_signal()
     gates = {
         "pericope_adulterae_omitted": bool(pa.get("gate_passed")),
-        "john_5_4_omitters_earlier": five_four_ok,
-        "family_recovery": bool(genealogy_passed),
+        "john_5_4_omitters_earlier": five_four_passed(five4),
+        "family_recovery": bool(genealogy_monophyly and genealogy_validation.get("passed")),
     }
     for name, ok in gates.items():
         print(f"[{'x' if ok else '!'}] GATE {name}: {'PASS' if ok else 'FAIL'}", flush=True)
@@ -60,8 +61,8 @@ def run(fast: bool = False) -> None:
     _step("2/14 instability + coverage metrics", lambda: str(instability.build_metric_tables()))
     _step("3/14 family labels + weights", lambda: str(families.build()["family_counts"]))
     _step("4/14 witness dates (NTVMR)", lambda: str(dates.enrich_metadata()))
-    geneal_passed = _step("5/14 genealogy clustering",
-                          lambda: genealogy.build()["validation"]["all_passed"])
+    geneal_mono = _step("5/14 genealogy clustering",
+                        lambda: genealogy.build()["validation"]["all_passed"])
     _step("6/14 genealogy-aware instability", lambda: f"{len(weighted_instability.build())} chapters")
     _step("7/14 textual-stability map", lambda: str(stability.build()["anchor_units"]) + " anchors")
     _step("8/14 phylogeny: NEXUS (distance+character), Newick, NJ tree",
@@ -75,10 +76,14 @@ def run(fast: bool = False) -> None:
     _step("12b/14 stability heatmap (HTML)", lambda: str(build_heatmap()))
     B = 8 if fast else cfg["stats"]["genealogy_bootstrap"]
     Bb = 80 if fast else cfg["stats"]["robustness_bootstrap"]
-    _step(f"13/14 genealogy validation (B={B})", lambda: str(geneal_report(geneal_validate(B=B))))
+    geneal_val = _step(f"13/14 genealogy validation (B={B})", lambda: geneal_validate(B=B))
+    _step("13a/14 genealogy validation report", lambda: str(geneal_report(geneal_val)))
     _step(f"13b/14 robustness stress-test (B={Bb})", lambda: str(robustness_report(B=Bb)))
-    _step("14/14 master report", lambda: str(build_report()))
-    _step("14a/14 enforce validation gates", lambda: _enforce_gates(geneal_passed))
+    # Gates run BEFORE the master report and the dashboard export are (re)written: a failed gate
+    # aborts with the previously shipped REPORT.md/site data still on disk, not a half-updated set.
+    _step("13c/14 enforce validation gates",
+          lambda: _enforce_gates(geneal_mono, geneal_val))
+    _step("14/14 master report", lambda: str(build_report(fast=fast)))
     from john_tc.site.export_data import export
     _step("14b/14 export dashboard data (site/)", lambda: str(export()))
     print("\nDone. See reports/REPORT.md and the dashboard in site/ "

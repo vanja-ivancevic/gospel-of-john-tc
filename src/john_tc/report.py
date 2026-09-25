@@ -19,11 +19,11 @@ def _genealogy_verdict() -> str:
     return "unknown"
 
 
-def build_report(path: Path | None = None) -> Path:
-    from john_tc.analysis.confounds import run as confound_run
+def build_report(path: Path | None = None, fast: bool = False) -> Path:
+    from john_tc.analysis.confounds import focal_fdr, run as confound_run
     from john_tc.analysis.stylometry import run as stylometry_run
     from john_tc.ingest.apparatus import summary
-    from john_tc.metrics.dates import five_four_date_signal
+    from john_tc.metrics.dates import five_four_date_signal, five_four_passed
     from john_tc.metrics.stability import summarize as stability_summary
     from john_tc.metrics.weighted_instability import chapter_comparison
     from john_tc.validate.interpolations import run_gate
@@ -34,14 +34,16 @@ def build_report(path: Path | None = None) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
 
     s = summary()
-    gate = run_gate(n_perm=2000)
+    gate = run_gate(n_perm=cfg["stats"]["n_permutations"])
     pa = gate["pericope_adulterae"]
     five4 = five_four_date_signal()
+    five4_pass = five_four_passed(five4)
     chap = chapter_comparison()
     cb = confound_run("between_family_split")
+    focal = focal_fdr()
     sty = stylometry_run()
     stab = stability_summary()
-    robust = robustness_run(B=200)
+    robust = robustness_run(B=cfg["stats"]["robustness_bootstrap"])
 
     flat_top = chap.sort_values("flat_instability", ascending=False).chapter.head(5).tolist()
     fam_top = chap.sort_values("family_instability", ascending=False).chapter.head(5).tolist()
@@ -51,20 +53,36 @@ def build_report(path: Path | None = None) -> Path:
         row = res["coefficients"].loc[res["coefficients"].index.str.contains(needle)]
         return (row["coef"].iloc[0], row["p_fdr"].iloc[0]) if len(row) else (float("nan"),) * 2
 
-    pro_b, pro_p = coef(cb, "prologue")
-    syn_b, syn_p = coef(cb, "synoptic")
+    pro_b, _ = coef(cb, "prologue")
+    syn_b, _ = coef(cb, "synoptic")
+    # Headline significance uses the DECLARED test family (focal hypotheses across both outcomes),
+    # not the within-model correction printed in the coefficient table.
+    syn_q = focal.get(("between_family_split", "synoptic"), {}).get("q", float("nan"))
+    pro_q = focal.get(("between_family_split", "C(section, Treatment('body'))[T.prologue]"), {})\
+        .get("q", float("nan"))
+
+    seams = [k for k, v in sty["section_tests"].items() if v.get("seam")]
+    if seams:
+        sty_line = (f"- Register-distinct sections (size-matched permutation, BH-corrected): "
+                    f"{', '.join(seams)}. A register signal consistent with genre; no authorship "
+                    f"or source claim.")
+    else:
+        sty_line = ("- Once size is controlled, no section is stylometrically distinct. The "
+                    "Pericope-size sections track genre, not authorship.")
 
     L = [
         "# Gospel of John — transmission-instability findings (auto-generated)",
         "",
         "Regenerate: `uv run python -m john_tc.pipeline`. Every number below traces to the",
         "committed ECM apparatus via the pipeline; nothing is hand-entered.",
+        " *(fast-mode build: reduced bootstrap/permutation counts; not for publication)*"
+        if fast else "",
         "",
         "## Data foundation (real cross-witness collation)",
         f"- {s['units_main']:,} substantive variation units, {s['attestations']:,} witness "
-        f"attestations, {s['distinct_base_ga'] - 1} Greek witnesses, {s['verses']} verses.",
-        "- Source: IGNTP/INTF ECM Greek apparatus of John (positive), NA28 base text. The witness "
-        "count excludes the NA28 editorial base text (it is the lemma, not a manuscript); the full "
+        f"attestations, {s['distinct_base_ga']} Greek witnesses, {s['verses']} verses.",
+        "- Source: IGNTP/INTF ECM Greek apparatus of John (positive), compared against the NA28 "
+        "base text (the editorial lemma is not a manuscript and is excluded at ingest); the full "
         "ECM apparatus catalogues more witnesses than the continuous-text set collated here.",
         "",
         "## Validation gates (must recover known phenomena in the right direction)",
@@ -73,7 +91,8 @@ def build_report(path: Path | None = None) -> Path:
         f"{'PASS' if pa['passed'] else 'FAIL'}.",
         f"- **John 5:4 (date test)**: omitters median {five4['median_omitter_date']:.0f} CE vs "
         f"includers {five4['median_includer_date']:.0f} CE (Δ={five4['difference_years']:.0f} yr, "
-        f"p={five4['p_value']:.2g}) — {'PASS' if five4['omitters_earlier'] else 'FAIL'}.",
+        f"p={five4['p_value']:.2g}) — {'PASS' if five4_pass else 'FAIL'} "
+        "(direction and significance; the same boolean the pipeline gates on).",
         f"- **Genealogy validation**: {_genealogy_verdict()} "
         "(silhouette + bootstrap + sensitivity; ARI reported descriptively, not gated; "
         "see reports/genealogy/VALIDATION.md).",
@@ -89,17 +108,20 @@ def build_report(path: Path | None = None) -> Path:
         f"- Confounds explain little overall (R²={cb['r2_full']:.3f}) — most variation is "
         "unit-idiosyncratic.",
         f"- **Synoptic parallels → more between-family disagreement** (β={syn_b:+.3f}, "
-        f"p_fdr={syn_p:.3g}): harmonisation pressure.",
-        f"- **Prologue distinctively stable** across branches (β={pro_b:+.3f}, p_fdr={pro_p:.3g}), "
-        "robust to confounds.",
+        f"p_fdr={syn_q:.2g}): harmonisation pressure; the chapter-cluster bootstrap CI "
+        f"{robust['confounds']['synoptic_ci']} "
+        f"{'excludes zero, so the effect is robust' if robust['confounds']['synoptic_robust_positive'] else 'includes zero, so the effect stays suggestive'}.",
+        f"- **Prologue distinctively stable** across branches (β={pro_b:+.3f}, "
+        f"p_fdr={pro_q:.2g}), robust to confounds.",
         f"- Section adds signal beyond confounds (Wald χ²={cb['section_wald_chi2']}, "
         f"p={cb['section_p']:.3g}) — entirely Prologue-driven; ch21/Farewell not distinctive.",
         "",
         "## Textual-stability map (complement of instability)",
         f"- Family-vote stability (headline, 'weighed' — one family one vote) mean = "
         f"{stab['mean_family_consensus']}; raw consensus ('counted', every witness equal) = "
-        f"{stab['mean_consensus']}; {stab['anchor_units']:,}/{stab['n_units']:,} units "
-        f"({stab['anchor_frac']:.0%}) are near-unanimous by raw count, "
+        f"{stab['mean_consensus']}; {stab['anchor_units']:,}/{stab['n_units']:,} scored units "
+        f"({stab['anchor_frac']:.0%} of the {s['units_main']:,} substantive units) are "
+        f"near-unanimous by raw count, "
         f"{stab['family_anchor_units']:,} have all families agreeing.",
         f"- Most stable chapters (family-vote): {stab['most_stable_chapters']}; least stable: "
         f"{stab['least_stable_chapters']}.",
@@ -109,9 +131,11 @@ def build_report(path: Path | None = None) -> Path:
         f"- **Overall robust: {robust['all_robust']}.** Leave-one-family Spearman ≥ "
         f"{robust['leave_one_family_out']['min_spearman']} (map not driven by any one family).",
         f"- Prologue-stable coefficient bootstrap CI {robust['confounds']['prologue_ci']} "
-        f"(robustly negative: {robust['confounds']['prologue_robust_negative']}); Synoptic CI "
-        f"{robust['confounds']['synoptic_ci']} (robustly positive: "
-        f"{robust['confounds']['synoptic_robust_positive']}).",
+        f"(robustly negative: {robust['confounds']['prologue_robust_negative']}). Synoptic "
+        f"CI {robust['confounds']['synoptic_ci']} "
+        f"({'excludes' if robust['confounds']['synoptic_robust_positive'] else 'includes'} zero "
+        "under the chapter-cluster bootstrap, so the harmonisation effect is "
+        f"{'robust' if robust['confounds']['synoptic_robust_positive'] else 'suggestive, not robust'}).",
         f"- Ch21 stays low under every family drop ({robust['leave_one_family_out']['ch21_stays_low']}); "
         "its bootstrap CI overlaps the median, so it is 'not elevated', not 'uniquely most stable'.",
         "",
@@ -122,9 +146,7 @@ def build_report(path: Path | None = None) -> Path:
         + "; ".join(f"{k} p_fdr={v.get('p_fdr','—')}"
                     + ("**(seam)**" if v.get("seam") else "")
                     for k, v in sty["section_tests"].items()) + ".",
-        "- Once size is controlled, the Prologue and chapter 21 are not stylometrically distinct. "
-        "The Farewell Discourse is register-distinct, consistent with its genre (an extended "
-        "monologue), and that carries no authorship or source claim.",
+        sty_line,
         "",
         "## Notable findings",
         "- Chapter 21, often read as a late appendix, shows no distinctive textual instability: it "

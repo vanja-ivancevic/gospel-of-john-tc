@@ -22,19 +22,16 @@ import pandas as pd
 
 from john_tc.config import load_config
 
-BOOKS = {  # data book-id -> MorphGNT file
-    "Mt": "61-Mt-morphgnt.txt", "Lk": "63-Lk-morphgnt.txt", "Jn": "64-Jn-morphgnt.txt",
-    "Ro": "66-Ro-morphgnt.txt", "1Jn": "83-1Jn-morphgnt.txt",
-}
-AUTHOR = {"Mt": "Matthew", "Lk": "Luke", "Jn": "John", "Ro": "Paul", "1Jn": "John"}
 _SCFG = load_config()["stylometry"]
+BOOKS = dict(_SCFG["books"])  # data book-id -> MorphGNT file (config-driven)
+AUTHOR = {"Mt": "Matthew", "Lk": "Luke", "Jn": "John", "Ro": "Paul", "1Jn": "John"}
 N_MFW = _SCFG["n_mfw"]
 WINDOW = _SCFG["window"]  # fixed token window -> all samples same size, so Delta is not a size artifact
 
 
 def load_book(book: str) -> pd.DataFrame:
     """Parse a MorphGNT file -> DataFrame(chapter, verse, pos, lemma)."""
-    path = load_config().root / "data/raw/morphgnt" / BOOKS[book]
+    path = load_config().path("morphgnt") / BOOKS[book]
     rows = []
     for line in path.read_text(encoding="utf-8").splitlines():
         parts = line.split()
@@ -207,6 +204,7 @@ def write_report(path: Path | None = None) -> Path:
     path = path or cfg.path("reports") / "analysis" / "STYLOMETRY.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     r = run()
+    sec_n = {k: len(v) for k, v in _john_section_lemmas().items()}
     L = ["# RQ4 — function-word stylometry (Burrows's Delta), hypothesis-generating", "",
          f"MFW = {r['n_mfw']} most frequent lemmas (MorphGNT); fixed {r['window']}-token windows "
          f"({r['n_control_windows']} control windows) so Delta is NOT a sample-size artifact. "
@@ -214,12 +212,15 @@ def write_report(path: Path | None = None) -> Path:
          "## Method validation (large samples) — does function-word Δ separate authors?",
          f"- same-author Δ = {r['large_sample']['same_author']:.3f}, "
          f"different-author Δ = {r['large_sample']['diff_author']:.3f} "
-         f"-> separates: **{r['large_sample_separates']}** (book halves vs cross-author).",
+         f"-> separates: **{r['large_sample_separates']}** (book halves vs cross-author). "
+         "Caveat: the different-author pairs also cross genre (gospel vs epistle), so read that "
+         "band as an upper bound on author distance, not a pure author signal.",
          "",
          "## Size-matched section test (the honest comparison)",
          f"Small windows have less power (same-author {r['same_author_mean']:.3f} vs "
          f"different-author {r['diff_author_mean']:.3f}); John's sections are small "
-         "(prologue 252, ch21 549 tokens), so they MUST be compared size-for-size.",
+         f"(prologue {sec_n['prologue']}, ch21 {sec_n['ch21']} tokens), so they MUST be compared "
+         "size-for-size.",
          f"- John-body internal Δ (same author, same book, size-matched) = "
          f"{r['john_body_internal']:.3f}; band upper (mean+2sd) = {r['john_body_band_upper']:.3f}",
          "", "John sections vs body:"]
@@ -232,12 +233,23 @@ def write_report(path: Path | None = None) -> Path:
     for k, v in r["section_tests"].items():
         L.append(f"| {k} | {v['n_windows']} | {v['obs']:.3f} | {v['p']:.4g} | "
                  f"{v.get('p_fdr','—')} | {'YES' if v.get('seam') else 'no'} |")
-    L += ["",
-          f"**Any stylometric seam beyond John's own internal variation? {r['any_section_seam']}.**",
-          "When size is controlled and tested against a proper permutation null, no John section is "
-          "significantly farther from the body than body windows are from each other — the large "
-          "naive Δ for the Prologue/ch21 is a SAMPLE-SIZE artifact, not a stylistic seam.", "",
-          "_Scope: stylometry cannot establish authorship of hypothesised ancient sources._",
+    L.append("")
+    # The verdict sentence MUST follow the data: the seam flag decides which conclusion is printed.
+    if r["any_section_seam"]:
+        seams = ", ".join(k for k, v in r["section_tests"].items() if v.get("seam"))
+        L += [f"**Stylometric seam beyond John's own internal variation: yes ({seams}).**",
+              "Under size matching and a proper permutation null, the seam section(s) sit farther "
+              "from the body than body windows sit from each other. This is a register signal "
+              "(consistent with genre: an extended monologue reads differently from narrative), "
+              "reported as hypothesis-generating; it carries no authorship claim."]
+    else:
+        L += ["**Any stylometric seam beyond John's own internal variation? "
+              f"{r['any_section_seam']}.**",
+              "When size is controlled and tested against a proper permutation null, no John "
+              "section is significantly farther from the body than body windows are from each "
+              "other: the large naive Δ for the Prologue/ch21 tracks sample size and vanishes "
+              "under size matching."]
+    L += ["", "_Scope: stylometry cannot establish authorship of hypothesised ancient sources._",
           "_This is an internal-consistency probe with explicit controls, reported as such._"]
     path.write_text("\n".join(L), encoding="utf-8")
     return path

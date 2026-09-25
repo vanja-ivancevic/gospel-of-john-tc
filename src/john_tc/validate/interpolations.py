@@ -1,4 +1,4 @@
-"""Hard validation gate: known interpolations must register as coverage troughs.
+"""Hard validation gate: the Pericope Adulterae must register as a coverage trough.
 
 The Pericope Adulterae (John 7:53-8:11), the textbook late interpolation, has to register as a
 coverage trough: a presence/absence metric (extant base manuscripts per verse) should show its
@@ -6,6 +6,11 @@ verses attested by significantly FEWER manuscripts than the rest of John.
 
 A one-sided permutation test on the difference of mean coverage gives a distribution-free
 p-value; the gate asserts both direction and significance.
+
+John 5:4 is ALSO computed here, descriptively: its coverage dip is modest because the later
+manuscripts that include it are numerous, so head-count coverage is the wrong instrument for
+it — the gate for 5:4 is the DATE test (metrics/dates.five_four_date_signal), which the
+pipeline enforces separately.
 """
 from __future__ import annotations
 
@@ -76,6 +81,7 @@ def run_gate(db_path=None, n_perm: int | None = None) -> dict:
         # Gate passes when coverage is lower (omitted) and significant.
         r["passed"] = bool(r["direction_lower"] and r["p_value"] < cfg["stats"]["fdr_alpha"])
         results[label] = r
+    # Only the PA gates (see module docstring: 5:4's instrument is the date test).
     results["gate_passed"] = bool(results["pericope_adulterae"].get("passed"))
     return results
 
