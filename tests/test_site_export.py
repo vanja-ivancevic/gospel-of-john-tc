@@ -89,8 +89,10 @@ def test_families_and_witnesses(out):
 def test_verse_running_text_and_inline_marks(out):
     d = _j(out, "chapters/3.json")
     v = next(x for x in d["verses"] if x["verse_id"] == "B04K3V16")
-    # full running Greek text is present and contains the lemma of a known unit
-    assert "ηγαπησεν" in v["text"]
+    # the running Greek text is the slot sequence (what the app renders), and it contains the
+    # lemma of a known unit
+    running = " ".join(s["text"] for s in v["slots"] if not s["om"])
+    assert "ηγαπησεν" in running
     # slots tile the verse; at least one is a clickable variation point with an app id
     assert v["slots"] and any(s["var"] and s["app"] for s in v["slots"])
     # every variation slot's app id resolves to a unit card

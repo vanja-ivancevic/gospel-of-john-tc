@@ -4,9 +4,18 @@ const FAMCOLOR = { f1:"#d62728", f13:"#ff7f0e", Byz:"#7f7f7f", Alexandrian:"#1f7
 const app = document.getElementById("app");
 const crumb = document.getElementById("crumb");
 const cache = {};
+// each route() call bumps this; views capture their sequence and drop stale renders
+let ROUTE_SEQ = 0;
+const stale = seq => seq !== ROUTE_SEQ;
 
 async function load(path) {
-  if (!cache[path]) cache[path] = fetch("data/" + path).then(r => r.json());
+  if (!cache[path]) {
+    cache[path] = fetch("data/" + path).then(r => {
+      if (!r.ok) throw new Error(`data/${path} failed (HTTP ${r.status})`);
+      return r.json();
+    });
+    cache[path].catch(() => { delete cache[path]; });  // a failed fetch must not poison the cache
+  }
   return cache[path];
 }
 const esc = s => (s ?? "").toString().replace(/[&<>"]/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;" }[c]));
@@ -54,6 +63,7 @@ function spark(val, key) {
 const MOBILE = window.matchMedia("(max-width:640px)");
 const METRIC_KEY = { family: "family_stability", flat: "stability" };
 let HM = null, hmOrient = MOBILE.matches ? "vert" : "horiz", hmUserSet = false, hmMetric = "family";
+let HM_CUR = null; // roving tabindex: "c:v" of the one tab-reachable cell
 let CONF_RULE = "thin early or independent attestation";
 const hmScale = () => HM.scales[hmMetric];
 const hmVal = d => d[METRIC_KEY[hmMetric]];
@@ -61,7 +71,7 @@ function hmCell(d, c, v) {
   const val = d ? hmVal(d) : null;
   if (val == null) return `<div class="c"></div>`;
   const sc = hmScale(), lc = d.low_conf ? " lowcov" : "";
-  return `<div class="c has${lc}" tabindex="0" role="link" data-go="verse/${d.verse_id}"
+  return `<div class="c has${lc}" tabindex="-1" role="link" data-go="verse/${d.verse_id}" data-cv="${c}:${v}"
     aria-label="John ${c}:${v}, ${hmMetric==='family'?'family-vote ':''}stability ${f3(val)}${lc?', low confidence':''}"
     style="background:${heat(val, sc.lo, sc.hi)}"></div>`;
 }
@@ -96,7 +106,45 @@ function renderHeat() {
   if (ax) ax.innerHTML = vert
     ? `<span>rows ↓ <b>verse</b></span><span>columns → <b>chapter 1-21</b></span>`
     : `<span>rows ↓ <b>chapter 1-21</b></span><span>columns → <b>verse</b></span>`;
+  // roving tabindex: exactly one cell is tab-reachable; arrow keys move from there
+  const cells = el.querySelectorAll(".c.has");
+  let cur = HM_CUR ? el.querySelector(`.c.has[data-cv="${HM_CUR}"]`) : null;
+  if (!cur && cells.length) { cur = cells[0]; HM_CUR = cur.dataset.cv; }
+  cells.forEach(cell => { cell.tabIndex = cell === cur ? 0 : -1; });
 }
+// arrow-key movement over the heatmap cells. Horizontal layout: rows are chapters, so left/right
+// step through verses and up/down steps through chapters. Vertical layout swaps the two.
+function hmMove(cell, key) {
+  const vert = hmOrient === "vert";
+  const step = {
+    ArrowLeft:  vert ? [-1, 0] : [0, -1],
+    ArrowRight: vert ? [1, 0]  : [0, 1],
+    ArrowUp:    vert ? [0, -1] : [-1, 0],
+    ArrowDown:  vert ? [0, 1]  : [1, 0],
+  }[key];
+  if (!step) return;
+  let [c, v] = cell.dataset.cv.split(":").map(Number);
+  for (;;) {
+    c += step[0]; v += step[1];
+    if (c < 1 || c > 21 || v < 1 || v > HM.maxv) return;
+    const d = HM.byCV[c + ":" + v];
+    if (!d || hmVal(d) == null) continue;         // skip empty (non-extant) cells
+    const next = document.querySelector(`#heatmap .c.has[data-cv="${c}:${v}"]`);
+    if (!next) return;
+    cell.tabIndex = -1;
+    next.tabIndex = 0;
+    HM_CUR = c + ":" + v;
+    next.focus();                                  // focusin shows the tooltip
+    return;
+  }
+}
+document.addEventListener("keydown", e => {
+  if (!e.key.startsWith("Arrow")) return;
+  const cell = e.target.closest ? e.target.closest("#heatmap .c.has") : null;
+  if (!cell || !HM) return;
+  e.preventDefault();
+  hmMove(cell, e.key);
+});
 MOBILE.addEventListener("change", e => {
   if (hmUserSet) return; hmOrient = e.matches ? "vert" : "horiz"; renderHeat();
 });
@@ -161,9 +209,10 @@ function witChip(ga) {
 }
 
 // ---------------- Overview ----------------
-async function overview() {
+async function overview(seq) {
   setTitle("");
   const [sum, verses] = await Promise.all([load("summary.json"), load("verses.json")]);
+  if (stale(seq)) return;
   crumb.innerHTML = "";
   const m = sum.meta, g = sum.gates;
   const stat = (n, l) => `<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`;
@@ -179,9 +228,10 @@ async function overview() {
       ${stat(m.n_verses, "verses")}
     </div>
     <div class="note" style="margin:6px 0 14px">A manuscript's value depends on its pedigree, a
-      principle Westcott and Hort built modern textual criticism on. About ${m.n_witnesses} copies of
-      John survive, yet a typical verse is attested by ~${m.median_witnesses_per_verse}, most of them
-      near-identical Byzantine copies. Strip out that redundancy and a verse rests on about
+      principle Westcott and Hort built modern textual criticism on. About ${m.n_witnesses}
+      manuscripts of John are collated here, yet a typical verse is attested by
+      ~${m.median_witnesses_per_verse} of them, most near-identical Byzantine copies. Strip out that
+      redundancy and a verse rests on about
       <b>${m.eff_families_median} independent family voices</b>. The headline number reflects that: it
       weighs by family. The plain head-count sits beside it, one toggle away on the map.
       <a href="#/about">Read the method.</a></div>
@@ -210,7 +260,9 @@ async function overview() {
         later copies (median <b>${g.john_5_4.incl_date} CE</b>) and is missing from the earliest
         (median <b>${g.john_5_4.omit_date} CE</b>). <span class="gate ${g.john_5_4.passed?"pass":"fail"}">${g.john_5_4.passed?"recovered":"missed"}</span></li>
       <li><b>Manuscript families:</b> clustering our own collation reproduces the tight f1 and f13
-        cores and separates the Byzantine mass, so the coherence metric behaves.
+        cores and separates the Byzantine mass, so the coherence metric behaves. The metric checks
+        pass; the deployed clustering itself has real limits, described on the
+        <a href="#/about">method page</a>.
         <span class="gate ${/PASS/i.test(g.genealogy)?"pass":"fail"}">${/PASS/i.test(g.genealogy)?"validated":esc(g.genealogy)}</span></li>
     </ul></div>`;
 
@@ -239,8 +291,8 @@ async function overview() {
       <th class="num" title="Every witness counted equally">Stability (raw)</th>
       <th class="num">Branch split</th><th class="num">Witnesses</th></tr></thead><tbody>`;
   hot.forEach((v, i) => {
-    h += `<tr class="clik" tabindex="0" role="link" data-go="verse/${v.verse_id}"><td>${i+1}</td>
-      <td>${v.ref}</td><td class="spark-cell">${spark(v.family_stability,"family")}</td>
+    h += `<tr class="clik" data-go="verse/${v.verse_id}"><td>${i+1}</td>
+      <td><a href="#/verse/${v.verse_id}">${v.ref}</a></td><td class="spark-cell">${spark(v.family_stability,"family")}</td>
       <td class="spark-cell">${spark(v.stability,"flat")}</td><td class="num">${pct(v.between_family_split)}</td>
       <td class="num">${v.coverage==null?"—":v.coverage.toFixed(0)}</td></tr>`;
   });
@@ -253,7 +305,7 @@ async function overview() {
     <th class="num" title="Share of units where the major families disagree">Branch split</th>
     <th class="num">Coverage</th></tr></thead><tbody>`;
   sum.chapters.forEach(c => {
-    h += `<tr class="clik" tabindex="0" role="link" data-go="chapter/${c.chapter}"><td>${c.chapter}</td>
+    h += `<tr class="clik" data-go="chapter/${c.chapter}"><td><a href="#/chapter/${c.chapter}">${c.chapter}</a></td>
       <td class="num">${c.n_verses}</td><td class="spark-cell">${spark(c.family_stability,"family")}</td>
       <td class="spark-cell">${spark(c.stability,"flat")}</td>
       <td class="num">${pct(c.between_family_split)}</td>
@@ -265,10 +317,15 @@ async function overview() {
 }
 
 // ---------------- Chapter ----------------
-async function chapter(n) {
-  setTitle(`John ${n}`);
+async function chapter(n, seq) {
   const allv = await load("verses.json"); ensureScales(allv);
+  if (stale(seq)) return;
   const verses = allv.filter(v => v.chapter == n);
+  if (!verses.length)
+    return renderNotFound(Number.isFinite(n)
+      ? `No chapter ${n} of John is in the collation. John has 21 chapters.`
+      : "That chapter address doesn't match anything in the collation. John has 21 chapters.");
+  setTitle(`John ${n}`);
   crumb.innerHTML = `<a href="#/">Overview</a> › John ${n}`;
   let h = `<h1>John ${n}</h1><p class="sub">Click a verse to read it with the variation marked
     inline. <b>Stability (family)</b> = share of manuscript families agreeing (one family one vote);
@@ -278,8 +335,8 @@ async function chapter(n) {
     <th class="num">Stability (raw)</th><th class="num">Branch split</th>
     <th class="num">Coverage</th></tr></thead><tbody>`;
   verses.forEach(v => {
-    h += `<tr class="clik" tabindex="0" role="link" data-go="verse/${v.verse_id}">
-      <td>${v.ref}${v.low_conf?` <span class="lowmark" title="low confidence">†</span>`:""}</td>
+    h += `<tr class="clik" data-go="verse/${v.verse_id}">
+      <td><a href="#/verse/${v.verse_id}">${v.ref}</a>${v.low_conf?` <span class="lowmark" title="low confidence">†</span>`:""}</td>
       <td class="spark-cell">${spark(v.family_stability,"family")}</td><td class="spark-cell">${spark(v.stability,"flat")}</td>
       <td class="num">${pct(v.between_family_split)}</td>
       <td class="num">${v.coverage==null?"—":v.coverage.toFixed(0)}</td></tr>`;
@@ -297,7 +354,7 @@ function famBar(families) {
 function readingRow(r) {
   const badge = r.is_lemma ? ["lemma","NA28"] : r.type === "om" ? ["om","omit"]
     : r.type === "subreading" ? ["sub","spelling"] : ["var","variant"];
-  const txt = r.text === "om" ? `<span class="grk om">(omits)</span>` : `<span class="grk">${esc(r.text)}</span>`;
+  const txt = r.text === "om" ? `<span class="grk om">(omits)</span>` : `<span class="grk" lang="grc">${esc(r.text)}</span>`;
   const wits = r.wits && r.wits.length
     ? `<details class="wits"><summary>${r.n_wit} witness${r.n_wit==1?"":"es"}</summary>
        <div class="chips">${r.wits.map(witChip).join("")}</div></details>` : "";
@@ -315,12 +372,12 @@ function wordLoc(u) {
 }
 // Genealogical weight tiers (computed in export from the validated family-vote metric). A
 // transmission study ranks variation by how far it reaches across the manuscript families,
-// not by raw head-count. Singular readings are kept but tiered low — never hidden.
+// not by raw head-count. Singular readings are kept but tiered low, never hidden.
 const WEIGHT = {
-  branch:    { label: "between-family split", tip: "Manuscript families divide as blocs — the deepest, branch-level variation." },
+  branch:    { label: "between-family split", tip: "Manuscript families divide as blocs: the deepest, branch-level variation." },
   tradition: { label: "tradition vs base",    tip: "The families agree on a reading that departs from the NA28 base text (the base is the outlier)." },
   subfamily: { label: "within-family",        tip: "A minority of witnesses inside one or more families; no family changes its reading." },
-  singular:  { label: "singular",             tip: "A single witness diverges — a scribal idiosyncrasy of negligible stemmatic weight." },
+  singular:  { label: "singular",             tip: "A single witness diverges, a scribal idiosyncrasy of negligible stemmatic weight." },
 };
 const isMajor = u => u.weight === "branch" || u.weight === "tradition";
 function weightDesc(u) {
@@ -330,25 +387,32 @@ function weightDesc(u) {
 }
 function unitCard(u) {
   const w = WEIGHT[u.weight] || WEIGHT.subfamily;
-  const base = u.lemma === "om" ? "" : ` · base text: <b>${esc(u.lemma)}</b>`;
+  const base = u.lemma === "om" ? "" : ` · base text: <b lang="grc">${esc(u.lemma)}</b>`;
   const tag = u.orthographic ? ` <span class="tag">spelling only</span>` : "";
   return `<div class="unit w-${u.weight||"subfamily"}${u.orthographic?" orth":""}" id="u-${esc(u.app_id)}">
     <div class="uh"><span class="wbadge ${u.weight||"subfamily"}" title="${esc(w.tip)}">${w.label}</span>
       ${wordLoc(u)}${base} · ${weightDesc(u)}${tag}</div>
     ${u.readings.map(readingRow).join("")}</div>`;
 }
-async function verse(vid) {
-  const m = vid.match(/B04K(\d+)V(\d+)/); const ch = +m[1], vn = +m[2];
+async function verse(vid, seq) {
+  const m = /^B04K(\d+)V(\d+)$/.exec(vid || "");
+  if (!m || +m[1] < 1 || +m[1] > 21 || +m[2] < 1)
+    return renderNotFound("That verse address doesn't match anything in the collation. Try the jump box above, e.g. 3:16.");
+  const ch = +m[1], vn = +m[2];
   VERSE_ANCHOR = `#V-John.${ch}.${vn}`; VERSE_REF = `John ${ch}:${vn}`;
   await witIndex();
+  if (stale(seq)) return;
   const [idx, detail] = await Promise.all([load("verses.json"), load("chapters/" + ch + ".json")]);
-  const vi = idx.find(v => v.verse_id === vid) || {};
+  if (stale(seq)) return;
+  const vi = idx.find(v => v.verse_id === vid);
+  if (!vi) return renderNotFound(`No verse ${ch}:${vn} is in the collation index.`);
   const vd = detail.verses.find(v => v.verse_id === vid)
     || { units: [], whole_verse: [], slots: [], n_units_total: 0 };
-  setTitle(vi.ref || vid);
-  crumb.innerHTML = `<a href="#/">Overview</a> › <a href="#/chapter/${ch}">John ${ch}</a> › ${vi.ref || vid}`;
+  setTitle(vi.ref);
+  const ref = esc(vi.ref);
+  crumb.innerHTML = `<a href="#/">Overview</a> › <a href="#/chapter/${ch}">John ${ch}</a> › ${ref}`;
   const M = (l, v, t) => `<div class="m" title="${esc(t||"")}">${l}<br><b>${v}</b></div>`;
-  let h = `<h1>${vi.ref || vid}</h1>`;
+  let h = `<h1>${ref}</h1>`;
 
   // running text with inline variation marks
   if (vd.slots && vd.slots.length) {
@@ -361,7 +425,7 @@ async function verse(vid) {
         aria-label="${s.orth?"spelling variant":"variation"}: ${esc(s.text)}"
         title="${s.orth?"spelling variant":"variation"}, click for readings">${esc(s.text)}</a>`;
     }).filter(Boolean).join(" ");
-    h += `<div class="verse-text grk">${words}</div>`;
+    h += `<div class="verse-text grk" lang="grc">${words}</div>`;
   }
   if (vd.english) h += `<blockquote class="eng">${esc(vd.english)}
     <cite>World English Bible (public domain), shown for orientation; the Greek units carry the variation</cite></blockquote>`;
@@ -378,7 +442,7 @@ async function verse(vid) {
           `${vd.units.filter(u=>u.weight==="tradition").length} tradition-vs-base · `+
           `${vd.units.filter(u=>!isMajor(u)).length} within-family/singular`+
           `${(vd.whole_verse||[]).length?` · ${vd.whole_verse.length} whole-verse`:""}`+
-          ` — among ${vd.n_units_total||0} apparatus points examined`)}
+          `, among ${vd.n_units_total||0} apparatus points examined`)}
     </div>
     ${vi.low_conf?`<div class="note warn-note"><b>Low confidence:</b> ${esc(CONF_RULE)}. Read these
        numbers cautiously; the early and independent evidence here is thin.</div>`:""}
@@ -400,7 +464,7 @@ async function verse(vid) {
   sig.forEach(u => { h += unitCard(u); });
   if (minor.length)
     h += `<details class="minorbox"${sig.length||(vd.whole_verse||[]).length?"":" open"}>
-      <summary>${minor.length} minor variant${minor.length===1?"":"s"} — single- or few-witness readings within families <span class="muted">(low genealogical weight)</span></summary>
+      <summary>${minor.length} minor variant${minor.length===1?"":"s"}: single- or few-witness readings within families <span class="muted">(low genealogical weight)</span></summary>
       <p class="note minor-note">Kept for completeness and scribal-habit study. These include singular
         readings (present in just one manuscript); no manuscript family adopts them as its text, so they
         carry little weight for the transmission history.</p>
@@ -412,9 +476,12 @@ async function verse(vid) {
 }
 
 // ---------------- Families ----------------
-async function families() {
+async function families(seq) {
   setTitle("Manuscripts & families");
-  const d = await load("families.json");
+  const [d, sum] = await Promise.all([load("families.json"), load("summary.json")]);
+  if (stale(seq)) return;
+  const m = sum.meta;
+  const unnamed = Math.max(0, m.n_witnesses - d.witnesses.length);
   crumb.innerHTML = `<a href="#/">Overview</a> › Manuscripts & families`;
   let h = `<h1>Manuscript families</h1><p class="sub">Family labels are the published IGNTP lists
     (f1, f13) plus a manual Alexandrian core; "Byz" and "other" come from clustering our own collation.
@@ -440,7 +507,10 @@ async function families() {
     <img class="tree" src="assets/john_witness_tree.png" alt="witness genealogy tree"
       onerror="this.style.display='none'">
     <h2>Witnesses (${d.witnesses.length})</h2>
-    <p class="sub">GA numbers link to the IGNTP/ITSEE transcription of that manuscript.</p>
+    <p class="sub">GA numbers link to the IGNTP/ITSEE transcription of that manuscript. This list
+    holds the ${d.witnesses.length} of the ${m.n_witnesses} collated witnesses that carry family and
+    date metadata; the remaining ${unnamed} are fragments attested in the apparatus but without
+    metadata, and they appear unnamed on verse pages.</p>
     <input class="filter" id="wfilter" type="text" placeholder="Filter by GA number or name…"
       aria-label="Filter witnesses">
     <table id="wtable"><thead><tr><th>GA</th><th>Name</th><th>Family</th>
@@ -465,9 +535,10 @@ async function families() {
 }
 
 // ---------------- Verses index ----------------
-async function verses() {
+async function verses(seq) {
   setTitle("Verses");
   const vs = await load("verses.json"); ensureScales(vs);
+  if (stale(seq)) return;
   crumb.innerHTML = `<a href="#/">Overview</a> › Verses`;
   let h = `<h1>All verses</h1><p class="sub">Every verse in John with its stability. Filter by
     reference (“3:16”, or “3:” for the whole chapter) and click to open.</p>
@@ -477,8 +548,8 @@ async function verses() {
       <th class="num">Stability (raw)</th><th class="num">Branch split</th>
       <th class="num">Coverage</th></tr></thead><tbody>`;
   vs.forEach(v => {
-    h += `<tr class="clik" tabindex="0" role="link" data-go="verse/${v.verse_id}"
-      data-k="${v.chapter}:${v.verse}"><td>${v.ref}${v.low_conf?` <span class="lowmark" title="low confidence">†</span>`:""}</td>
+    h += `<tr class="clik" data-go="verse/${v.verse_id}"
+      data-k="${v.chapter}:${v.verse}"><td><a href="#/verse/${v.verse_id}">${v.ref}</a>${v.low_conf?` <span class="lowmark" title="low confidence">†</span>`:""}</td>
       <td class="spark-cell">${spark(v.family_stability,"family")}</td><td class="spark-cell">${spark(v.stability,"flat")}</td>
       <td class="num">${pct(v.between_family_split)}</td>
       <td class="num">${v.coverage==null?"—":v.coverage.toFixed(0)}</td></tr>`;
@@ -494,9 +565,10 @@ async function verses() {
 }
 
 // ---------------- About ----------------
-async function about() {
+async function about(seq) {
   setTitle("Method & scope");
   const sum = await load("summary.json");
+  if (stale(seq)) return;
   crumb.innerHTML = `<a href="#/">Overview</a> › Method`;
   const m = sum.meta;
   app.innerHTML = `<h1>Method and reasoning</h1>
@@ -507,9 +579,10 @@ async function about() {
     <h2>Data</h2>
     <p>${esc(m.source)}: <b>${m.n_witnesses}</b> Greek witnesses, <b>${m.n_units.toLocaleString()}</b>
     variation units, and <b>${m.n_attestations.toLocaleString()}</b> witness attestations, collated
-    against the NA28 base text. Each reading lists the manuscripts that carry it, with hand and
-    corrector markup preserved. An English verse from the public-domain World English Bible runs
-    alongside for orientation; the Greek units carry the actual variation.</p>
+    against the NA28 base text. Each reading lists the manuscripts that carry it, shown as each
+    manuscript's final text once its correctors have had their say. An English verse from the
+    public-domain World English Bible runs alongside for orientation; the Greek units carry the
+    actual variation.</p>
 
     <h2>How much independent evidence a verse has</h2>
     <p>Westcott and Hort built modern textual criticism on a simple idea: a manuscript earns its weight
@@ -536,10 +609,11 @@ async function about() {
         copies dominate it.</li>
       <li><b>Branch split:</b> disagreement that runs <i>between</i> families, the deeper kind of
         variation.</li>
-      <li><b>Confidence:</b> how much early and independent evidence survives at a verse, not the raw
-        head-count. A verse earns a flag when ${esc(m.confidence_rule)}. Because Byzantine copies
+      <li><b>Confidence:</b> how much early and independent evidence survives at a verse, with the raw
+        head-count set aside. A verse earns a flag when ${esc(m.confidence_rule)}. Because Byzantine copies
         dominate, the effective number of independent family voices is only about
-        ${m.eff_families_median} across most of the gospel, so a verse can have 140 witnesses and still
+        ${m.eff_families_median} across most of the gospel, so a verse can carry
+        ~${m.median_witnesses_per_verse} witnesses and still
         rest on a thin set of independent voices.</li>
     </ul>
     <p>Each manuscript counts once per unit, so a codex's own corrector can never pull it onto two sides
@@ -566,29 +640,32 @@ async function about() {
     Adulterae</b> (absent from the oldest manuscripts) and <b>John 5:4</b> (carried only by later
     copies). The pipeline aborts rather than publish if either gate fails. Silhouette and bootstrap
     scores then check whether our distance metric groups the published f1/f13 lists together; the labels
-    themselves come from those lists, so this tests the metric, not the assignment, and at the deployed
-    cut the agreement with the published labels (ARI) is low, which the validation report states openly.
+    themselves come from those lists, so the checks score the metric while taking the assignment as
+    given, and at the deployed cut the agreement with the published labels (ARI) is low, which the
+    validation report states openly.
     Leave-one-family-out and bootstrap intervals stress-test the findings. Confound controls (verse
     position, coverage, Synoptic parallels) explain only a few percent of the variance, so most variation
-    is unit-by-unit and the surviving effects are small. We report nulls and small effects plainly, and a
-    fuller audit of every choice ships with the source.</p>
+    is unit-by-unit and the surviving effects are small. We report nulls and small effects plainly, and
+    the generated validation reports in the repository record each methodological choice and its limits.</p>
 
     <h2>Limitations</h2>
     <ul>
       <li>Greek witnesses only (papyri, majuscules, minuscules, and some lectionaries); versions and
-        patristic citations are left aside. The ~214 witnesses are the ECM's curated selection, not the
-        full ~1,900+ Greek tradition, which the edition screens for redundancy by design.</li>
+        patristic citations are left aside. The ${m.n_witnesses} witnesses are the ECM's curated
+        selection of the full Greek tradition, which runs past 1,900 witnesses; the edition screens
+        that list for redundancy by design.</li>
       <li>Manuscript dates are NTVMR century estimates, so the date test inherits that uncertainty.</li>
       <li>The families are an approximation (see above), and "other" is a residual bucket.</li>
       <li>The English follows the verse for orientation; the Greek units carry the variation.</li>
     </ul>
     <h2>Reproducibility</h2>
     <p>One command rebuilds every table, figure, report, and this dashboard from the raw apparatus. The
-    pipeline is seeded and deterministic, so it produces identical output across runs, and a published
-    audit records every methodological choice and the reasoning behind it. That audit also marks the
-    judgment calls, such as weighing the Byzantine majority as one voice, and spells out the limits of
+    pipeline is seeded and deterministic, so it produces identical output across runs. The generated
+    reports in the repository (<code>reports/REPORT.md</code>, <code>reports/genealogy/VALIDATION.md</code>)
+    record every methodological choice and the reasoning behind it. They also mark the
+    judgment calls, such as weighing the Byzantine majority as one voice, and spell out the limits of
     each validation check.</p>
-    <p class="sub">The full pipeline, the methodology audit, and this site are open source at
+    <p class="sub">The full pipeline and this site are open source at
     <a href="https://github.com/vanja-ivancevic/gospel-of-john-tc" target="_blank"
     rel="noopener">github.com/vanja-ivancevic/gospel-of-john-tc</a>. The genealogy here is computed
     from the collation itself.</p>
@@ -599,7 +676,7 @@ async function about() {
     the INTF Liste. The family lists come from the IGNTP <i>iohannes</i> edition and the definitive
     studies of each family in John: <b>Welsby 2014</b> (Family 1) and <b>Perrin 2018</b> (Family 13).
     The genealogical methods trace to <b>Mink's CBGM</b> (Wasserman &amp; Gurry 2017); the closest prior
-    work on the ECM of John is <b>Edmondson 2019</b>, whose published phylogeny I compare my groupings
+    work on the ECM of John is <b>Edmondson 2019</b>, whose published phylogeny we compare our groupings
     against. Open tooling: open-cbgm and teiphy (McCollum &amp; Turnbull). The Pericope Adulterae case
     leans on Knust &amp; Wasserman 2019. The methods are standard; the contribution is the reproducible,
     family-weighted stability map, and none of it has been peer-reviewed.</p>`;
@@ -651,19 +728,43 @@ function setActiveNav(key) {
   document.querySelectorAll("nav a[data-nav]").forEach(a =>
     a.classList.toggle("active", a.dataset.nav === key));
 }
+function renderNotFound(msg) {
+  setTitle("Not found");
+  setActiveNav("");
+  crumb.innerHTML = `<a href="#/">Overview</a> › Not found`;
+  app.innerHTML = `<h1>Nothing at this address</h1>
+    <p class="note">${esc(msg || "No verse, chapter, or page matches this address. Check the link and try again.")}</p>
+    <p><a href="#/">Back to the overview</a></p>`;
+}
+function renderError(e) {
+  setTitle("Error");
+  setActiveNav("");
+  crumb.innerHTML = `<a href="#/">Overview</a> › Error`;
+  const msg = e && e.message ? e.message : "unknown error";
+  app.innerHTML = `<h1>This view failed to load</h1>
+    <p class="note">The data behind this view did not arrive: ${esc(msg)}. The site reads precomputed
+    JSON from <code>data/</code>, so a missing file or a dropped network request will do it.</p>
+    <p><a href="#/">Back to the overview</a> or
+    <button id="retry" class="hm-toggle" type="button">retry this view</button></p>`;
+  const b = document.getElementById("retry");
+  if (b) b.addEventListener("click", () => route());
+}
 async function route() {
   if (TIP) TIP.hidden = true;
+  const seq = ++ROUTE_SEQ;
   const h = (location.hash || "#/").slice(2);
-  try {
-    if (h === "" || h === "/") { setActiveNav(""); return overview(); }
-    if (h.startsWith("chapter/")) { setActiveNav(""); return chapter(+h.split("/")[1]); }
-    if (h.startsWith("verse/")) { setActiveNav(""); return verse(h.split("/")[1]); }
-    if (h === "verses") { setActiveNav("verses"); return verses(); }
-    if (h === "families") { setActiveNav("families"); return families(); }
-    if (h === "about") { setActiveNav("about"); return about(); }
-    setActiveNav(""); overview();
-  } catch (e) { app.innerHTML = `<p class="note">Could not load this view: ${esc(e.message)}</p>`; }
   window.scrollTo(0, 0);
+  try {
+    if (h === "" || h === "/") { setActiveNav(""); await overview(seq); }
+    else if (h.startsWith("chapter/")) { setActiveNav(""); await chapter(+h.split("/")[1], seq); }
+    else if (h.startsWith("verse/")) { setActiveNav(""); await verse(h.split("/")[1], seq); }
+    else if (h === "verses") { setActiveNav("verses"); await verses(seq); }
+    else if (h === "families") { setActiveNav("families"); await families(seq); }
+    else if (h === "about") { setActiveNav("about"); await about(seq); }
+    else { setActiveNav(""); await overview(seq); }
+  } catch (e) {
+    if (seq === ROUTE_SEQ) renderError(e);   // a newer route owns the page; let it render
+  }
 }
 window.addEventListener("hashchange", route);
 route();

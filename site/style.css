@@ -26,7 +26,7 @@ h2 { font-size:18px; margin:28px 0 10px; }
 .stat .n { font-size:20px; font-weight:700; }
 .stat .l { font-size:12px; color:var(--muted); }
 .gate { display:inline-block; padding:2px 8px; border-radius:12px; font-size:12px; font-weight:600; }
-.gate.pass { background:#e6f4ea; color:#1a7f37; } .gate.fail { background:#fde8e8; color:#b91c1c; }
+.gate.pass { background:#e6f4ea; color:#116329; } .gate.fail { background:#fde8e8; color:#b91c1c; }
 
 /* heatmap */
 .hm-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:28px 0 10px; }
@@ -37,7 +37,7 @@ h2 { font-size:18px; margin:28px 0 10px; }
 .hm-wrap { overflow-x:auto; border:1px solid var(--line); border-radius:8px; padding:10px; }
 /* width-autofit: --cols columns share the row equally; cells stay square via aspect-ratio */
 .hm { display:grid; gap:1px; width:100%; grid-template-columns:26px repeat(var(--cols),minmax(0,1fr)); }
-.hm .hh,.hm .rl { font-size:9px; color:#999; display:flex; align-items:center; justify-content:center; min-width:0; }
+.hm .hh,.hm .rl { font-size:9px; color:#6b6b6b; display:flex; align-items:center; justify-content:center; min-width:0; }
 .hm .hh[data-go],.hm .rl[data-go] { cursor:pointer; }
 .hm .hh[data-go]:focus,.hm .rl[data-go]:focus { outline:2px solid var(--accent); }
 .hm .c { width:100%; aspect-ratio:1; border-radius:2px; position:relative; }
@@ -56,6 +56,8 @@ table { border-collapse:collapse; width:100%; font-size:14px; }
 th,td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--line); }
 th { color:var(--muted); font-weight:600; font-size:12px; text-transform:uppercase; letter-spacing:.03em; }
 tr.clik { cursor:pointer; } tr.clik:hover { background:#f6f9fc; }
+td a { color:var(--accent); text-decoration:none; }
+td a:hover { text-decoration:underline; }
 td.num,th.num { text-align:right; font-variant-numeric:tabular-nums; }
 /* horizontal spark bar for stability lists: fill length + colour share the heatmap scale */
 td.spark-cell { min-width:128px; }
@@ -131,7 +133,7 @@ tr.clik:focus { outline:2px solid var(--accent); outline-offset:-2px; background
 .wbadge.branch { background:#fbe6e6; color:#b3261e; }
 .wbadge.tradition { background:#e6eef8; color:var(--accent); }
 .wbadge.subfamily { background:#eee; color:#666; }
-.wbadge.singular { background:#f3f3f3; color:#999; }
+.wbadge.singular { background:#f3f3f3; color:#6b6b6b; }
 .unit.w-branch { border-color:#b3261e; }
 .unit.w-tradition { border-color:var(--accent); }
 .unit.w-subfamily, .unit.w-singular { border-color:var(--line); background:#fcfcfc; }
@@ -141,9 +143,10 @@ tr.clik:focus { outline:2px solid var(--accent); outline-offset:-2px; background
 .minorbox > summary:hover { color:var(--ink); } .minorbox[open] > summary { border-bottom:1px solid var(--line); }
 .minorbox > .minor-note { margin:12px 14px; } .minorbox > .unit { margin:12px 14px; }
 .minor-note { font-size:12px; }
-/* inline running text: weighty variation stays bold-purple; minor/singular fades back */
-.vw.minor { border-bottom-width:1px; color:#8a72a3; opacity:.8; }
-.vw.add.minor { color:#c79a5e; font-weight:400; opacity:.75; }
+/* inline running text: weighty variation stays bold-purple; minor/singular fades back
+   (both minor colours meet WCAG AA 4.5:1 on the verse-text background at full opacity) */
+.vw.minor { border-bottom-width:1px; border-bottom-color:#6f4d9e; color:#6f4d9e; }
+.vw.add.minor { color:#8f5a00; font-weight:400; }
 
 /* witness chips (linked) */
 .chips { margin-top:4px; }
@@ -195,6 +198,6 @@ a.chip:hover { background:#e2ecf6; }
 
 /* phase-1 methodology UI */
 .hm-btns { display:flex; gap:8px; flex-wrap:wrap; }
-.lowmark { color:#b26a00; font-weight:700; cursor:help; }
+.lowmark { color:#8a5300; font-weight:700; cursor:help; }
 .note.warn-note { background:#fff8ec; border-color:#f0d9a8; margin-top:10px; }
 .defs .sw { vertical-align:middle; }

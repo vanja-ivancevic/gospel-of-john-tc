@@ -66,8 +66,7 @@ def _verse_index(con) -> list[dict]:
             SELECT DISTINCT u.verse_id, a.base_ga
             FROM units u JOIN readings r ON r.app_id=u.app_id
             JOIN attestation a ON a.app_id=r.app_id AND a.reading_id=r.reading_id
-            WHERE u.app_type='main' AND r.reading_type IS DISTINCT FROM 'lac'
-                  AND a.base_ga <> 'basetext'),
+            WHERE u.app_type='main' AND r.reading_type IS DISTINCT FROM 'lac'),
         fam AS (SELECT v.verse_id, coalesce(m.family,'other') AS family, count(*) AS n
                 FROM att v LEFT JOIN witness_metadata m ON m.base_ga=v.base_ga GROUP BY 1,2),
         tot AS (SELECT verse_id, sum(n) AS total, count(*) AS n_families FROM fam GROUP BY 1),
@@ -79,32 +78,28 @@ def _verse_index(con) -> list[dict]:
         conf AS (SELECT t.verse_id, t.n_families, 1.0/simp.sumsq AS eff_families,
                         coalesce(e.n_early,0) AS n_early
                  FROM tot t JOIN simp USING(verse_id) LEFT JOIN early e USING(verse_id))
-        SELECT mv.verse_id, mv.chapter, mv.verse, mv.n_units,
-               mv.instability, mv.extant_base_ms AS coverage,
-               vs.stability, vs.family_stability, vs.anchor_frac, vs.tied_units,
-               uf.family_instability, uf.between_family_split,
+        SELECT mv.verse_id, mv.chapter, mv.verse,
+               mv.extant_base_ms AS coverage,
+               vs.stability, vs.family_stability,
+               uf.between_family_split,
                conf.n_families, conf.eff_families, conf.n_early
         FROM metrics_verse mv
         LEFT JOIN metrics_verse_stability vs USING (verse_id)
-        LEFT JOIN (SELECT verse_id, avg(family_instability) AS family_instability,
-                          avg(CAST(between_family_split AS DOUBLE)) AS between_family_split
+        LEFT JOIN (SELECT verse_id, avg(CAST(between_family_split AS DOUBLE)) AS between_family_split
                    FROM metrics_unit_family GROUP BY verse_id) uf USING (verse_id)
         LEFT JOIN conf USING (verse_id)
         ORDER BY mv.chapter, mv.verse
     """).fetchall()
-    cols = ["verse_id", "chapter", "verse", "n_units", "instability", "coverage",
-            "stability", "family_stability", "anchor_frac", "tied_units",
-            "family_instability", "between_family_split",
+    cols = ["verse_id", "chapter", "verse", "coverage",
+            "stability", "family_stability", "between_family_split",
             "n_families", "eff_families", "n_early"]
     out = []
     for r in rows:
         d = dict(zip(cols, r))
         d["ref"] = f"John {d['chapter']}:{d['verse']}"
-        for k in ("instability", "stability", "family_stability", "anchor_frac",
-                  "family_instability", "between_family_split"):
+        for k in ("stability", "family_stability", "between_family_split"):
             d[k] = _round(d[k])
         d["eff_families"] = _round(d["eff_families"], 2)
-        d["tied_units"] = int(d["tied_units"]) if d["tied_units"] is not None else 0
         for k in ("n_families", "n_early"):
             d[k] = int(d[k]) if d[k] is not None else 0
         out.append(d)
@@ -120,31 +115,27 @@ def _verse_index(con) -> list[dict]:
 
 
 def _chapter_detail(con, chapter: int, english: dict) -> dict:
-    # 'basetext' is the editorial NA28 base, not a manuscript -> exclude from all witness counts.
-    real_wit = "a.base_ga <> 'basetext'"
     # coalesce NULL family (witnesses with no metadata row, e.g. versions/lectionaries) into 'other'
     # IN SQL, so they share one group with real 'other' — otherwise two groups collapse to the same
     # python key and the count is overwritten in a row-order-dependent (nondeterministic) way.
-    fam = con.execute(f"""
+    fam = con.execute("""
         SELECT r.app_id, r.reading_id, coalesce(m.family,'other') AS family,
                count(DISTINCT a.base_ga) AS n
         FROM units u JOIN readings r ON r.app_id=u.app_id
         JOIN attestation a ON a.app_id=r.app_id AND a.reading_id=r.reading_id
         LEFT JOIN witness_metadata m ON m.base_ga=a.base_ga
         WHERE u.chapter=? AND u.app_type='main' AND r.reading_type IS DISTINCT FROM 'lac'
-              AND {real_wit}
         GROUP BY 1,2,3
     """, [chapter]).fetchall()
     fam_map: dict[tuple, dict] = {}
     for app_id, rid, family, n in fam:
         d = fam_map.setdefault((app_id, rid), {})
         d[family] = d.get(family, 0) + int(n)  # accumulate (never overwrite)
-    wit = con.execute(f"""
+    wit = con.execute("""
         SELECT r.app_id, r.reading_id, list(DISTINCT a.base_ga) AS wits
         FROM units u JOIN readings r ON r.app_id=u.app_id
         JOIN attestation a ON a.app_id=r.app_id AND a.reading_id=r.reading_id
         WHERE u.chapter=? AND u.app_type='main' AND r.reading_type IS DISTINCT FROM 'lac'
-              AND {real_wit}
         GROUP BY 1,2
     """, [chapter]).fetchall()
     wit_map = {(a, r): sorted(w) for a, r, w in wit}
@@ -166,13 +157,14 @@ def _chapter_detail(con, chapter: int, english: dict) -> dict:
 
     units: dict[str, dict] = {}
     for (vid, verse, app_id, a_from, a_to, lemma, rid, rtype, rtext, is_lem) in rdg:
+        # verse_id/verse are internal (verse grouping); trim() pops them before export
         u = units.setdefault(app_id, dict(
             app_id=app_id, verse_id=vid, verse=verse, app_from=a_from, app_to=a_to,
             lemma=lemma, readings=[]))
         fams = fam_map.get((app_id, rid), {})
         wits = wit_map.get((app_id, rid), [])
         u["readings"].append(dict(
-            id=rid, type=rtype, text=rtext, is_lemma=bool(is_lem), n_wit=len(wits),
+            type=rtype, text=rtext, is_lemma=bool(is_lem), n_wit=len(wits),
             families={f: fams.get(f, 0) for f in FAMILIES if fams.get(f)}, wits=wits))
 
     # A GENUINE variation unit has >=2 readings with real manuscript support. The ECM also has
@@ -188,11 +180,14 @@ def _chapter_detail(con, chapter: int, english: dict) -> dict:
         u["readings"] = [r for r in u["readings"] if r["n_wit"] > 0 or r["is_lemma"]]
         u["n_variant_wit"] = sum(r["n_wit"] for r in u["readings"] if not r["is_lemma"])
         u["orthographic"] = orth_only(u)
+        # internal-only keys (verse grouping) stay out of the exported payload
+        u.pop("verse_id", None)
+        u.pop("verse", None)
         # genealogical weight tier (see umf above): a transmission study ranks variation by how
         # far it reaches across the family tree, NOT by raw witness head-count. Singular readings
         # are kept (they ARE the scribal-habit signal) but tiered as low-weight, never hidden.
         bfs, finst, nfam = umf.get(u["app_id"], (False, 0.0, 0))
-        u["between_family_split"], u["n_fam"], u["n_fam_div"] = bfs, nfam, round(finst * nfam)
+        u["n_fam"], u["n_fam_div"] = nfam, round(finst * nfam)
         if bfs:
             u["weight"] = "branch"        # families divide as blocs — branch-level divergence
         elif finst > 0:
@@ -219,8 +214,6 @@ def _chapter_detail(con, chapter: int, english: dict) -> dict:
         cset = {id(u) for u in containers}
         atomic = [u for u in ulist if id(u) not in cset]
 
-        # running text = atomic lemma tokens in order (skip 'om' = an addition point in the base)
-        text = " ".join(u["lemma"] for u in atomic if u["lemma"] and u["lemma"] != "om")
         # slots tile the verse: each is plain lemma text, or a clickable variation point
         slots, cards = [], []
         for u in atomic:
@@ -239,7 +232,7 @@ def _chapter_detail(con, chapter: int, english: dict) -> dict:
         vid = f"B04K{chapter}V{verse_no}"
         verses_out.append(dict(
             verse=verse_no, verse_id=vid, ref=f"John {chapter}:{verse_no}",
-            text=text, english=english.get(vid), slots=slots,
+            english=english.get(vid), slots=slots,
             units=cards, whole_verse=whole,
             n_units_total=len(ulist),
             n_variation_units=len(cards) + len(whole)))
@@ -293,8 +286,7 @@ def _summary(con, verses: list[dict], fams: dict) -> dict:
     meta = con.execute("""SELECT
         (SELECT count(*) FROM units WHERE app_type='main'),
         (SELECT count(*) FROM attestation),
-        -- exclude the NA28 editorial base text: it is the lemma, not a manuscript witness
-        (SELECT count(DISTINCT base_ga) FROM attestation WHERE base_ga <> 'basetext'),
+        (SELECT count(DISTINCT base_ga) FROM attestation),
         (SELECT count(DISTINCT verse_id) FROM units)""").fetchone()
     # gospel-wide "weighed, not counted" headline: ~141 witnesses but ~N effective family-voices
     eff = [v["eff_families"] for v in verses if v.get("eff_families") is not None]
@@ -310,16 +302,19 @@ def _summary(con, verses: list[dict], fams: dict) -> dict:
                                    f"{dash['low_confidence_min_families']} families surviving, or an "
                                    f"effective family count below {dash['low_confidence_min_eff_families']} "
                                    f"(near-identical Byzantine copies counted as one voice)")),
-        chapters=chap, families=fams["families"],
+        chapters=chap,
     )
 
 
 def _gates() -> dict:
-    """Validation-gate facts for the overview (recovered known phenomena)."""
-    from john_tc.metrics.dates import five_four_date_signal
+    """Validation-gate facts for the overview (recovered known phenomena).
+
+    'passed' for BOTH gates is the same boolean the pipeline enforces (direction + significance),
+    via the shared dates.five_four_passed / interpolations run_gate 'passed' fields."""
+    from john_tc.metrics.dates import five_four_date_signal, five_four_passed
     from john_tc.validate.interpolations import run_gate
 
-    g = run_gate(n_perm=load_config()["stats"]["gate_export_permutations"])["pericope_adulterae"]
+    g = run_gate(n_perm=load_config()["stats"]["n_permutations"])["pericope_adulterae"]
     f = five_four_date_signal()
     geneal = "unknown"
     vp = load_config().path("reports") / "genealogy" / "VALIDATION.md"
@@ -330,7 +325,7 @@ def _gates() -> dict:
     return dict(
         pericope_adulterae=dict(passed=bool(g["passed"]), target=round(g["target_mean"]),
                                 rest=round(g["rest_mean"]), p=g["p_value"]),
-        john_5_4=dict(passed=bool(f.get("omitters_earlier")),
+        john_5_4=dict(passed=five_four_passed(f),
                       omit_date=round(f.get("median_omitter_date", 0)),
                       incl_date=round(f.get("median_includer_date", 0)), p=f.get("p_value")),
         genealogy=geneal,
