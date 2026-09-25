@@ -3,7 +3,7 @@
 MFW = 100 most frequent lemmas (MorphGNT); fixed 200-token windows (223 control windows) so Delta is NOT a sample-size artifact. Larger Delta = more stylistically distinct.
 
 ## Method validation (large samples) — does function-word Δ separate authors?
-- same-author Δ = 0.749, different-author Δ = 1.298 -> separates: **True** (book halves vs cross-author).
+- same-author Δ = 0.749, different-author Δ = 1.298 -> separates: **True** (book halves vs cross-author). Caveat: the different-author pairs also cross genre (gospel vs epistle), so read that band as an upper bound on author distance, not a pure author signal.
 
 ## Size-matched section test (the honest comparison)
 Small windows have less power (same-author 0.793 vs different-author 0.842); John's sections are small (prologue 252, ch21 549 tokens), so they MUST be compared size-for-size.
@@ -23,8 +23,8 @@ For each section, the null is that its windows are exchangeable with body window
 | farewell | 14 | 0.918 | 0.0002 | 0.0006 | YES |
 | ch21 | 2 | 0.809 | 0.7399 | 0.7399 | no |
 
-**Any stylometric seam beyond John's own internal variation? True.**
-When size is controlled and tested against a proper permutation null, no John section is significantly farther from the body than body windows are from each other — the large naive Δ for the Prologue/ch21 is a SAMPLE-SIZE artifact, not a stylistic seam.
+**Stylometric seam beyond John's own internal variation: yes (farewell).**
+Under size matching and a proper permutation null, the seam section(s) sit farther from the body than body windows sit from each other. This is a register signal (consistent with genre: an extended monologue reads differently from narrative), reported as hypothesis-generating; it carries no authorship claim.
 
 _Scope: stylometry cannot establish authorship of hypothesised ancient sources._
 _This is an internal-consistency probe with explicit controls, reported as such._
