@@ -6,7 +6,8 @@ Computational textual criticism of the **Gospel of John**.
 
 A **transmission-history** study: where is John's text unstable across the manuscript
 tradition, and what explains it. Built on **real cross-witness collation** (the IGNTP/INTF
-ECM Greek apparatus, 215 witnesses vs NA28).
+ECM Greek apparatus, 214 Greek witnesses vs the NA28 base text; the editorial basetext is
+excluded from the attestation at ingest).
 
 It is **NOT** an authorship or composition-dating project. Manuscript variation records *scribal
 copying*, not *authorial composition*. Do not introduce claims like "variant density =
@@ -27,14 +28,16 @@ uv run ruff check src tests
 | Module | Role |
 |---|---|
 | `config.py` | loads `config.yaml` — the single source of constants/seeds/thresholds/paths |
-| `ingest/apparatus.py` | ECM TEI-XML → DuckDB collation store (`units`, `readings`, `attestation`) |
+| `ingest/apparatus.py` | ECM TEI-XML → DuckDB collation store (`units`, `readings`, `attestation`); keys readings uniquely (label + varSeq), excludes the basetext, classifies hands |
 | `metrics/instability.py` | witness-normalized instability + per-verse coverage |
+| `metrics/_sql.py` | shared SQL fragments: the ONE canonical per-witness reading pick + type vocabularies |
+| `metrics/family_lists.py` | the single source of published family lists + clade-test cores |
 | `metrics/families.py` | family labels (official lists + provenance flag) + family weights |
 | `metrics/dates.py` | NTVMR Liste dates by docID; the John 5:4 early-omission test |
 | `metrics/genealogy.py` | pre-genealogical coherence → clustering → family recovery |
 | `metrics/weighted_instability.py` | family-vote + between-family-split metrics (RQ1) |
 | `metrics/stability.py` | textual-stability map (family-vote + raw consensus, anchors, homogeneity) |
-| `metrics/phylogeny.py` | UPGMA tree (PNG) + NEXUS export for SplitsTree/NeighborNet |
+| `metrics/phylogeny.py` | Neighbor-Joining tree (PNG + Newick) + NEXUS distance/character exports |
 | `analysis/confounds.py` | RQ2 confound-controlled regression (verse-level, HC3, FDR) |
 | `analysis/stylometry.py` | RQ4 function-word Burrows's Delta with known-author controls (MorphGNT) |
 | `validate/interpolations.py` | hard gate: Pericope Adulterae must register as omitted |

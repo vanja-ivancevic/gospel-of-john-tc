@@ -119,11 +119,12 @@ confound-controlled regression (HC3 robust errors, FDR over the focal hypotheses
 
 The family labels used throughout are the **published** lists (f1 and f13 from the IGNTP *iohannes*
 edition, a manual Alexandrian core); the project does not claim to rediscover them from scratch. The
-clustering run on our own collation reproduces the tight f1 and f13 cores and separates the Byzantine
-mass, and silhouette and bootstrap scores test whether the coherence distance metric is sound. It does
-not independently reconstruct the family assignment: at the deployed cut the agreement with the published
-labels (ARI) is low, which the [validation report](reports/genealogy/VALIDATION.md) states openly. Nulls
-and small effects are reported plainly.
+clade-level checks (monophyly, bootstrap support, parameter sensitivity) recover the tight f1 and f13
+cores from our own collation, and silhouette scores test whether the coherence distance metric groups
+each published family as a real cluster. The deployed clustering isolates the Byzantine mass for
+labelling; it is not itself a family reconstruction, and its low agreement with the published labels
+(ARI) is reported openly in the [validation report](reports/genealogy/VALIDATION.md). Nulls and small
+effects are reported plainly.
 
 ## Sources and prior work
 
@@ -134,7 +135,7 @@ This project is a packaging and visualisation layer over other people's scholars
 - **Manuscript families.** Family 1: the IGNTP *iohannes* collation and Welsby, *A Textual Study of
   Family 1 in the Gospel of John* (ANTF 45, De Gruyter 2014; open-access PhD,
   [etheses 3338](https://etheses.bham.ac.uk/id/eprint/3338/)). Family 13: Perrin, *Family 13 in
-  St John's Gospel* (NTTSD 58, Brill 2018) — our list matches his continuous-text membership.
+  St John's Gospel* (NTTSD 58, Brill 2018); our list matches his continuous-text membership.
 - **Genealogy / phylogenetics.** Mink's CBGM via Wasserman & Gurry, *A New Approach to Textual
   Criticism* (SBL 2017). Edmondson, *An Analysis of the CBGM Using Phylogenetics* (Birmingham PhD,
   2019; [etheses 9150](https://etheses.bham.ac.uk/id/eprint/9150/)) is the closest prior work on the
