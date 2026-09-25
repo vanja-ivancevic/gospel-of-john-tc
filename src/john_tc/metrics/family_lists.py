@@ -13,15 +13,28 @@ Family scholarship credited:
 """
 from __future__ import annotations
 
-# Family 1: published IGNTP "iohannes" family collation; Welsby 2014 (ANTF 45) is the definitive
-# study. Listed are only the f1 members actually collated in our ECM apparatus set. The published
-# f1 is larger (Welsby / IGNTP iohannes also include GA 131, 205, 872), but those three carry no
-# attestation in the apparatus we ingest, so naming them here would assert a member that cannot vote.
-OFFICIAL_F1 = ["1", "22", "118", "138", "209", "357", "565", "884", "994", "1192",
-               "1210", "1278", "1582", "2193", "2372", "2575", "2713", "2886"]
-# Family 13: matches Perrin 2018 (NTTSD 58) continuous-text membership for John exactly.
-OFFICIAL_F13 = ["13", "69", "124", "346", "543", "788", "826", "828", "983", "1689"]
+# Family 1. Two published John-specific sources, of different strictness, reconciled here:
+#   - Welsby, *A Textual Study of Family 1 in the Gospel of John* (Birmingham PhD 2011; IGNTP
+#     apparatus edition 2013, issued as ANTF 45, De Gruyter 2014) accepts 15 members in John:
+#     1, 22, 118, 205, 205abs(=2886), 209, 565, 884, 1192, 1210, 1278, 1582, 2193, 2372, 2713
+#     (131 has only weak affinity in John; 872 none).
+#   - The IGNTP "iohannes" family apparatus additionally lists associates that Welsby's
+#     John-specific study does not confirm: 138, 357, 994, 2575.
+# 205 carries no attestation in our ECM apparatus set, so naming it would assert a member that
+# cannot vote; the other 14 Welsby members are all collated.
+WELSBY_F1_JOHN = ["1", "22", "118", "205", "2886", "209", "565", "884", "1192", "1210",
+                  "1278", "1582", "2193", "2372", "2713"]
+F1_APPARATUS_ONLY = ["138", "357", "994", "2575"]
+# The labelling list = Welsby's collated members + the apparatus-only associates.
+OFFICIAL_F1 = sorted(set(WELSBY_F1_JOHN) | set(F1_APPARATUS_ONLY) - {"205"})
+# Family 13: matches Perrin 2018 (NTTSD 58; thesis 2012) continuous-text membership for John
+# exactly (13, 69, 124, 346, 543, 788, 826, 828, 983, 1689); his TIGHT core is 13/346/543/826/828.
+PERRIN_F13 = ["13", "69", "124", "346", "543", "788", "826", "828", "983", "1689"]
+PERRIN_F13_CORE = ["13", "346", "543", "826", "828"]
+OFFICIAL_F13 = PERRIN_F13
 # Early "Alexandrian" group — loose in John (consensus, not a tight clade): primary witnesses.
+# NOTE: no published John-specific membership list exists for this grouping; it is our
+# construction from the standard early-witness set and is labelled 'manual' downstream.
 ALEXANDRIAN_CORE = ["P66", "P75", "01", "03", "019", "04", "032"]
 
 # Tight cores used ONLY by the clade-level tests (monophyly gate, bootstrap, sensitivity) — the
@@ -34,3 +47,18 @@ F1_CORE = ["1", "1582", "118", "209"]
 F13_CORE = [m for m in OFFICIAL_F13 if m != "1689"]
 # Benchmark map consumed by metrics/genealogy.family_monophyly (the enforced monophyly gate).
 KNOWN_FAMILIES = {"f1": F1_CORE, "f13": F13_CORE}
+
+
+def source_of(ga: str) -> tuple[str, str]:
+    """(family, family_source) for the published lists: the provenance flag names the actual
+    publication behind each assertion, so 'iohannes_list'-style blurring cannot hide which
+    claims rest on Welsby's John-specific study and which on the apparatus listing alone."""
+    if ga in WELSBY_F1_JOHN and ga != "205":
+        return "f1", "welsby_2014"
+    if ga in F1_APPARATUS_ONLY:
+        return "f1", "igntp_iohannes_apparatus"
+    if ga in PERRIN_F13:
+        return "f13", "perrin_2018"
+    if ga in ALEXANDRIAN_CORE:
+        return "Alexandrian", "manual"
+    return "", ""

@@ -10,8 +10,10 @@ def test_load_book_parses():
     from john_tc.analysis.stylometry import load_book
     jn = load_book("Jn")
     assert len(jn) > 14000
-    assert {"chapter", "verse", "pos", "lemma"}.issubset(jn.columns)
+    assert {"chapter", "verse", "pos", "tok"}.issubset(jn.columns)
     assert (jn.chapter == 1).any()
+    jn_f = load_book("Jn", feature="form")
+    assert not (jn_f.tok == jn.tok).all(), "form mode must differ from lemma mode"
 
 
 @pytest.fixture(scope="module")
@@ -38,3 +40,16 @@ def test_old_prologue_ch21_claims_do_not_survive(res):
     # every section gets a permutation p with BH correction (a real test, not an eyeballed band)
     for v in t.values():
         assert 0 <= v["p"] <= 1 and "p_fdr" in v
+
+
+def test_power_and_sensitivities_reported(res):
+    """The referee-driven additions: sections with <3 windows are flagged underpowered, the
+    window-size and feature-mode sensitivities exist, and the permutation null is calibrated
+    (pseudo-sections from the body must NOT pile up at small p)."""
+    toks = res["section_tokens"]
+    assert toks["prologue"] < 500 and toks["ch21"] < 1000  # below published attribution floors
+    w2 = res["section_tests_window_sensitivity"]
+    form = res["section_tests_form_features"]
+    assert w2 and form and set(w2) == {"prologue", "farewell", "ch21"}
+    calib = res["null_calibration"]
+    assert calib["share_below_05"] <= 0.15, "null anti-conservative: too many small p-values"

@@ -5,18 +5,23 @@ vote over-weights one late text-form and buries early/independent evidence (the 
 problem). Here we attach a family to every witness and provide family-aware weights so the
 Byzantine block counts as roughly one genealogical voice, not 150.
 
-Family membership provenance is always tracked (`family_source`):
-  - iohannes_list : asserted by the published IGNTP "iohannes" ECM family collations (CC BY 4.0)
-  - manual        : the (loose) Alexandrian early group, by scholarly consensus
-  - computed      : assigned from our own pre-genealogical clustering (Byzantine mass / other)
+Family membership provenance is always tracked (`family_source`), naming the actual
+publication behind each assertion:
+  - welsby_2014             : Family 1 members accepted by Welsby's John-specific study
+  - igntp_iohannes_apparatus: f1 associates listed only by the IGNTP "iohannes" apparatus
+  - perrin_2018             : Family 13 members (matches Perrin's John list exactly)
+  - manual                  : the (loose) Alexandrian early group — OUR construction from the
+                              standard early-witness set; no published John-specific list exists
+  - computed                : assigned from our own pre-genealogical clustering (Byzantine mass / other)
 Asserted membership is never silently mixed with computed.
 
 Family scholarship credited:
   - Family 1 in John: the IGNTP "iohannes" family collation; Welsby, *A Textual Study of Family 1
-    in the Gospel of John* (ANTF 45, De Gruyter 2014; open-access Birmingham PhD, etheses 3338) is
-    the definitive study and isolates the 1+1582 core and the 565+884+2193 sub-group.
+    in the Gospel of John* (Birmingham PhD 2011; apparatus edition ANTF 45, De Gruyter 2014;
+    etheses 3338) is the definitive study and isolates the 1+1582 core and the 565+884+2193
+    sub-group.
   - Family 13 in John: Perrin, *Family 13 in St John's Gospel* (NTTSD 58, Brill 2018) — our list
-    matches his continuous-text membership exactly.
+    matches his continuous-text membership exactly (core: 13/346/543/826/828).
 """
 from __future__ import annotations
 
@@ -27,7 +32,7 @@ import pandas as pd
 
 from john_tc.config import load_config
 from john_tc.metrics.family_lists import (  # noqa: F401 — re-exported for compatibility
-    ALEXANDRIAN_CORE, OFFICIAL_F1, OFFICIAL_F13,
+    ALEXANDRIAN_CORE, OFFICIAL_F1, OFFICIAL_F13, source_of,
 )
 from john_tc.metrics.genealogy import bundle, cluster_families
 
@@ -51,16 +56,12 @@ def assign_families(db_path: Path | None = None) -> pd.DataFrame:
 
     rows = []
     for w in b["witnesses"]:
-        if w in OFFICIAL_F1:
-            fam, src = "f1", "iohannes_list"
-        elif w in OFFICIAL_F13:
-            fam, src = "f13", "iohannes_list"
-        elif w in ALEXANDRIAN_CORE:
-            fam, src = "Alexandrian", "manual"
-        elif w in in_byz:
-            fam, src = "Byz", "computed"
-        else:
-            fam, src = "other", "computed"
+        fam, src = source_of(w)
+        if not fam:
+            if w in in_byz:
+                fam, src = "Byz", "computed"
+            else:
+                fam, src = "other", "computed"
         rows.append(dict(base_ga=w, family=fam, family_source=src))
     fam_df = pd.DataFrame(rows)
     fam_df.attrs["other_multi_member_clusters"] = sorted(set(multi))

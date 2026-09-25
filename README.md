@@ -126,16 +126,47 @@ labelling; it is not itself a family reconstruction, and its low agreement with 
 (ARI) is reported openly in the [validation report](reports/genealogy/VALIDATION.md). Nulls and small
 effects are reported plainly.
 
+## Methods in context
+
+Where this project's choices sit relative to the field's published methodology:
+
+- Pairwise agreement over shared variation units is the CBGM's **pre-genealogical coherence**
+  (Mink, INTF; Wachtel 2015): good for *excluding* genealogical relations, not establishing
+  them, with high agreement baselines and collation-dependent values (Jongkind 2010; Edmondson
+  2019). Distance-based claims here rest on clade and bootstrap evidence, never on a p-value
+  over distances, and the tree exports are for network methods (NeighborNet), following
+  Spencer, Wachtel & Howe (2002, 2004) — "dendrograms are not genealogies" (Thorpe 2002).
+- **Weighing vs counting** descends from Griesbach; its quantitative precedents are Colwell &
+  Tune's 70/10 rule and the CBGM's texts-not-manuscripts principle (Wachtel 2015). The
+  family-vote metric and the raw head-count are published side by side; the effective-family
+  count is the Laakso–Taagepera (1979) inverse-Simpson index, with a label-perturbation
+  sensitivity check because family memberships are themselves partly computed.
+- **Inference** respects the serial structure of a gospel: chapter-cluster-robust covariances
+  and a wild cluster bootstrap are primary (Cameron & Miller 2015; Cameron, Gelbach & Miller
+  2008), HC3 is kept as a labelled lower bound, and single-chapter effects (the Prologue) are
+  stated as such rather than dressed in pseudo-precise intervals (MacKinnon & Webb).
+- **Stylometry** uses function-word Burrows's Delta with published power floors in view
+  (Burrows 2002; Evert et al. 2015, 2017; Eder 2017), surface-form and window-size
+  sensitivities (Gorman & Gorman 2024), a calibrated null (Kilgarriff 2001), and a
+  register-framed reading of the one powered result (Yoffe et al. 2024).
+- **Anchors and units**: gates are validated against the two textbook John interpolations
+  (Knust & Wasserman 2019 for the Pericope Adulterae; Metzger's commentary for 5:4), and the
+  instability metric is a departure-from-NA28 rate per ECM variation unit — a different
+  quantity from the singular-readings-per-page scribal-habits tradition (Colwell 1969; Royse
+  2008; Head 2004).
+
 ## Sources and prior work
 
 This project is a packaging and visualisation layer over other people's scholarship and data. Credit:
 
 - **Data.** IGNTP/INTF *Editio Critica Maior* apparatus of John (Parker, Morrill & Schmid, 2016;
   CC BY-NC 2.5) and the INTF *Kurzgefasste Liste* / NTVMR for dates. NA28 base text.
-- **Manuscript families.** Family 1: the IGNTP *iohannes* collation and Welsby, *A Textual Study of
-  Family 1 in the Gospel of John* (ANTF 45, De Gruyter 2014; open-access PhD,
-  [etheses 3338](https://etheses.bham.ac.uk/id/eprint/3338/)). Family 13: Perrin, *Family 13 in
-  St John's Gospel* (NTTSD 58, Brill 2018); our list matches his continuous-text membership.
+- **Manuscript families.** Family 1: Welsby, *A Textual Study of Family 1 in the Gospel of John*
+  (Birmingham PhD 2011; apparatus edition ANTF 45, De Gruyter 2014; open-access,
+  [etheses 3338](https://etheses.bham.ac.uk/id/eprint/3338/)) — the John-specific membership list —
+  plus the IGNTP *iohannes* apparatus for four further associates (labelled separately in the
+  witness metadata). Family 13: Perrin, *Family 13 in St John's Gospel* (NTTSD 58, Brill 2018);
+  our list matches his continuous-text membership exactly.
 - **Genealogy / phylogenetics.** Mink's CBGM via Wasserman & Gurry, *A New Approach to Textual
   Criticism* (SBL 2017). Edmondson, *An Analysis of the CBGM Using Phylogenetics* (Birmingham PhD,
   2019; [etheses 9150](https://etheses.bham.ac.uk/id/eprint/9150/)) is the closest prior work on the

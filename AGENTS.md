@@ -56,8 +56,10 @@ variation unit → readings → witnesses). `site/data/` is generated; see `site
 - **Config-driven.** No magic constants in code; put them in `config.yaml`.
 - **DuckDB store is regenerable** (`data/derived/`, gitignored). Never commit it, and never treat
   a pickle as a system of record.
-- **Provenance over assertion.** Family labels carry `family_source` (`iohannes_list` =
-  published, `manual`, `computed`). Never silently mix asserted and computed.
+- **Provenance over assertion.** Family labels carry `family_source` naming the actual
+  publication (`welsby_2014`, `perrin_2018`, `igntp_iohannes_apparatus`), `manual` for our
+  Alexandrian construction, `computed` for cluster-derived labels. Never silently mix asserted
+  and computed.
 - **Validation gates before claims.** A finding ships only if the gates pass (PA, 5:4, family
   recovery) and it survives confound controls + FDR. Report nulls and small R² honestly.
 - **Weigh, don't count.** The headline stability metric is family-vote (one family one vote); the

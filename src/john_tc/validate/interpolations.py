@@ -80,6 +80,16 @@ def run_gate(db_path=None, n_perm: int | None = None) -> dict:
         r["verses_present"] = ids
         # Gate passes when coverage is lower (omitted) and significant.
         r["passed"] = bool(r["direction_lower"] and r["p_value"] < cfg["stats"]["fdr_alpha"])
+        # Boundary sensitivity: the PA's opening (7:53) is itself a variation unit in the
+        # apparatus (the passage's own boundaries are variants under study), so recompute the
+        # statistic without the outermost target verses. Not a gate -- a reported check.
+        if len(ids) > 4:
+            inner = ids[1:-1]
+            rb = permutation_lower(inner, df, "extant_base_ms", seed=seed, n_perm=n_perm,
+                                   contiguous=block)
+            r["p_value_excl_boundary"] = rb["p_value"]
+            r["passed_excl_boundary"] = bool(
+                rb["direction_lower"] and rb["p_value"] < cfg["stats"]["fdr_alpha"])
         results[label] = r
     # Only the PA gates (see module docstring: 5:4's instrument is the date test).
     results["gate_passed"] = bool(results["pericope_adulterae"].get("passed"))

@@ -17,11 +17,13 @@ def fam():
 def test_official_families_labelled(fam):
     lut = dict(zip(fam.base_ga, fam.family))
     src = dict(zip(fam.base_ga, fam.family_source))
-    # core f1 / f13 members present must carry the asserted (iohannes) label
+    # core f1 members must carry the Welsby provenance; apparatus-only associates their own
     for w in ["1", "1582", "118", "209"]:
-        assert lut.get(w) == "f1" and src.get(w) == "iohannes_list"
+        assert lut.get(w) == "f1" and src.get(w) == "welsby_2014"
+    for w in ["138", "357", "994", "2575"]:
+        assert lut.get(w) == "f1" and src.get(w) == "igntp_iohannes_apparatus"
     for w in ["13", "826", "1689"]:
-        assert lut.get(w) == "f13" and src.get(w) == "iohannes_list"
+        assert lut.get(w) == "f13" and src.get(w) == "perrin_2018"
     for w in ["P75", "03"]:
         assert lut.get(w) == "Alexandrian"
 

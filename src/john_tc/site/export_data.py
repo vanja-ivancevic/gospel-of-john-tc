@@ -244,7 +244,8 @@ def _families(con) -> dict:
     sizes = dict(con.execute(
         "SELECT family, count(*) FROM witness_metadata GROUP BY 1").fetchall())
     src = dict(con.execute(
-        "SELECT family, any_value(family_source) FROM witness_metadata GROUP BY 1").fetchall())
+        "SELECT family, string_agg(DISTINCT family_source, ',' ORDER BY family_source) "
+        "FROM witness_metadata GROUP BY 1").fetchall())
     homog = family_homogeneity()
     fams = [dict(family=f, n=int(sizes.get(f, 0)), source=src.get(f),
                  homogeneity=homog.get(f)) for f in FAMILIES if sizes.get(f)]

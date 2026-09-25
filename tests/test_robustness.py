@@ -23,21 +23,29 @@ def test_map_not_driven_by_one_family(r):
 def test_confound_effects_are_robust(r):
     # The Prologue-stability effect must be robustly negative under the chapter-cluster bootstrap.
     c = r["confounds"]
-    assert c["prologue_robust_negative"], f"prologue CI {c['prologue_ci']} not robustly negative"
-    # The synoptic (harmonisation) effect is point-positive and survives verse-level FDR, but its
-    # chapter-cluster bootstrap CI includes zero since the design-consistent bootstrap replaced
-    # the i.i.d. resample (plus the corrected synoptic verse list and token verse lengths). It is
-    # reported as suggestive, so robustness here is NOT asserted — only that it is honestly
-    # flagged (robust_positive must match whether the CI excludes zero).
+    # The synoptic coefficient has a valid wild cluster bootstrap CI (8+ treated chapters):
+    # robustly positive, and the flag must match whether the CI excludes zero.
     lo, hi = c["synoptic_ci"]
     assert c["synoptic_robust_positive"] == (lo > 0)
+    # The Prologue gets NO bootstrap CI by design (single treated cluster -> degenerate-tight
+    # resample); its robustness is carried by the cluster-robust t and LOFO, and the absence of
+    # the CI is itself pinned so it can't silently reappear as pseudo-precision.
+    assert c["prologue_ci"] is None and c["prologue_robust_negative"] is None
 
 
 def test_overall_verdict(r):
-    # The verdict is the honest conjunction, not a blanket "robust": with the synoptic CI
-    # including zero it is False, and that must propagate (a False verdict is a finding).
+    # The verdict is the honest conjunction over claims with a valid resampling design: LOFO map
+    # stability + ch21 rank + synoptic CI. The prologue coefficient is deliberately excluded.
     c = r["confounds"]
     loo = r["leave_one_family_out"]
     expected = bool(loo["min_spearman"] >= 0.8 and loo["ch21_stays_low"]
-                    and c["prologue_robust_negative"] and c["synoptic_robust_positive"])
+                    and c["synoptic_robust_positive"])
     assert r["all_robust"] is expected
+
+
+def test_confidence_flags_stable_under_perturbation(r):
+    """The 'weighed' confidence flags must not hinge on the computed Byz/other boundary."""
+    f = r["flag_stability"]
+    assert f["B"] >= 100 and 0 < f["rate"] < 0.5
+    assert f["verses_flipping_flag_pct"] < 15, "flags too sensitive to computed labels"
+    assert f["median_abs_delta_eff"] < 1.0

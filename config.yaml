@@ -55,12 +55,15 @@ stats:
   fdr_alpha: 0.05
   n_permutations: 10000     # permutation null for the interpolation/date gates (full resolution)
   n_bootstrap: 10000        # default bootstrap; expensive stages override below for runtime
+  wcb_bootstrap: 5000       # restricted wild cluster bootstrap draws (few-cluster inference)
   # Per-stage resample counts. These are smaller than the defaults above because each draw rebuilds
   # a clustering/regression; the values are stated here so the published CIs/p-values are honest
   # about how many resamples actually back them (rather than implying the 10k default everywhere).
   genealogy_bootstrap: 100      # clade-support bootstrap in validate/genealogy
   robustness_bootstrap: 500     # leave-one-family / chapter-bootstrap in validate/robustness
   stylometry_permutations: 5000 # size-matched section permutation in analysis/stylometry
+  flag_perturbation_draws: 2000 # Bernoulli label-perturbation draws for the confidence-flag check
+  flag_perturbation_rate: 0.05  # per-witness probability of a computed Byz<->other reclassification
 
 genealogy:
   # family recovery from our own collation (no magic constants in code)
@@ -76,7 +79,10 @@ genealogy:
 stylometry:
   n_mfw: 100              # most-frequent lemmas for Burrows's Delta (literature: 100-500)
   window: 200            # fixed token window so Delta is not a sample-size artifact
+  sensitivity_window: 100 # window-size sensitivity rerun (power check for short sections)
   separation_ratio: 1.3  # large-sample diff/same Δ ratio required for the power check
+  null_calibration_draws: 40        # pseudo-sections drawn from the body for the uniform-p check
+  null_calibration_permutations: 1000  # cheaper permutation budget for the calibration null
   books:                 # control corpus: MorphGNT lemma files (data/raw/morphgnt)
     Mt: 61-Mt-morphgnt.txt
     Lk: 63-Lk-morphgnt.txt

@@ -24,7 +24,9 @@ from scipy.cluster.hierarchy import fcluster, linkage, to_tree
 from scipy.spatial.distance import squareform
 
 from john_tc.config import load_config
-from john_tc.metrics.family_lists import F1_CORE, OFFICIAL_F1, OFFICIAL_F13, ALEXANDRIAN_CORE
+from john_tc.metrics.family_lists import (
+    ALEXANDRIAN_CORE, F1_APPARATUS_ONLY, F1_CORE, OFFICIAL_F1, OFFICIAL_F13, WELSBY_F1_JOHN,
+)
 from john_tc.metrics.genealogy import (
     bundle, coherence_distance, informative_mask, reading_matrix)
 
@@ -252,7 +254,7 @@ def run(B: int = 100, db_path: Path | None = None) -> dict:
         "n_witnesses": len(wits), "n_informative_units": int(mask.sum()),
         "n_labeled": len(labels), "silhouette": sil, "bootstrap_support": support,
         "known_pairs": pairs, "cluster_match": match, "sensitivity": sens,
-        "cluster_lump": cluster_lump, "passed": bool(passed),
+        "cluster_lump": cluster_lump, "witnesses_present": list(wits), "passed": bool(passed),
     }
 
 
@@ -260,10 +262,40 @@ def write_report(res: dict, path: Path | None = None) -> Path:
     cfg = load_config()
     path = path or cfg.path("reports") / "genealogy" / "VALIDATION.md"
     path.parent.mkdir(parents=True, exist_ok=True)
+    wits_present = set(res.get("witnesses_present", []))
+    welsby_collated = [w for w in WELSBY_F1_JOHN if w != "205" and w in wits_present]
+    welsby_missing = [w for w in WELSBY_F1_JOHN if w not in wits_present]
     L = ["# Genealogy validation", "",
          f"Witnesses: {res['n_witnesses']} | informative units: {res['n_informative_units']} "
          f"| labelled (ground truth): {res['n_labeled']} | bootstrap B = {res.get('B', '?')}", "",
          f"**VERDICT: {'PASSED' if res['passed'] else 'FAILED'}**", "",
+         "## 0. Where the method sits in the literature",
+         "- Pairwise agreement over shared units is the CBGM's **pre-genealogical coherence** "
+         "(Mink, INTF): 'negative genealogical statements with a high degree of objectivity' — "
+         "it excludes relations rather than establishing them. Typical agreement baselines run "
+         "83–97% (Edmondson 2019, tables on John), and values are collation-dependent "
+         "(Jongkind 2010; Edmondson 2019 ch. 9). The contested-unit filters here (≥30 extant, "
+         "<90% modal, ≥100 shared units) are a baseline correction; the CBGM's own fragment "
+         "exclusion (witnesses below ~50% shared places) is looser in one direction, stricter "
+         "in another.",
+         "- **Dendrograms are not genealogies** (Thorpe 2002); on a contaminated tradition "
+         "ensemble trees carry heavy homoplasy (Spencer, Wachtel & Howe 2002). Distances here "
+         "support clade-level recovery claims only.",
+         "- The asserted labels are checked against the published John-specific lists "
+         "(section 0b); the Byzantine ground truth is independent (the IGNTP Byzantine bundle).",
+         "",
+         "## 0b. Family-list provenance (asserted labels vs published studies)",
+         f"- **Family 1** — Welsby (Birmingham PhD 2011; apparatus edition ANTF 45, De Gruyter "
+         f"2014) accepts {len(WELSBY_F1_JOHN)} members in John. Collated here: "
+         f"{len(welsby_collated)}; not collated (cannot vote): {welsby_missing or 'none'}. The "
+         f"IGNTP iohannes apparatus additionally lists {', '.join(F1_APPARATUS_ONLY)}, which "
+         "Welsby's John-specific study does not confirm; they are labelled "
+         "`igntp_iohannes_apparatus` (not `welsby_2014`) in the witness metadata.",
+         "- **Family 13** — matches Perrin (NTTSD 58, 2018) exactly (10 members; his tight core "
+         "13/346/543/826/828).",
+         "- **Alexandrian** — our construction from the standard early-witness set; no published "
+         "John-specific membership list exists, hence `manual`. Text-type language is avoided "
+         "accordingly (cf. the abandoned 'Caesarean' hypothesis).", "",
          "> **What this validates (and what it does not).** The f1/f13 ground-truth labels are the "
          "published IGNTP lists that we also use to *assign* those families, so silhouette/ARI test "
          "whether our distance metric *groups* the published families as real clusters — they do "
@@ -278,8 +310,7 @@ def write_report(res: dict, path: Path | None = None) -> Path:
          "The deployed cut isolates the Byzantine mass for labelling ('Byz' is a proxy label: "
          "non-outlier mass, only partly verified); it is NOT a recovered family structure. The "
          "family-recovery evidence is the clade-level material: monophyly, bootstrap support, "
-         "known pairs, and parameter sensitivity. "
-         + res["cluster_lump"]["note"], "",
+         "known pairs, and parameter sensitivity.", "",
          "## 1. Silhouette of official families (>0 = real cluster in our distances)"]
     for f, s in res["silhouette"]["by_family"].items():
         L.append(f"- {f}: {s:+.3f}")

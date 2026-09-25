@@ -205,6 +205,11 @@ def five_four_date_signal(db_path: Path | None = None) -> dict:
     return {
         "n_omit": len(omt), "n_incl": len(inc),
         "median_omitter_date": float(np.median(omt)), "median_includer_date": float(np.median(inc)),
+        # Liste dates are interval-censored palaeographic estimates (Orsini & Clarysse 2012;
+        # Nongbri's redatings of P66/P75), so the IQR travels with the medians as the honest
+        # precision statement -- a bare midpoint pair would be pseudo-precision.
+        "omitter_iqr": [float(np.percentile(omt, 25)), float(np.percentile(omt, 75))],
+        "includer_iqr": [float(np.percentile(inc, 25)), float(np.percentile(inc, 75))],
         "difference_years": float(obs), "omitters_earlier": bool(obs < 0),
         "p_value": p, "mannwhitney_p": mw_p,
         "p_value_latest_date": (res_late[1] if res_late else None),

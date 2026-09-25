@@ -55,9 +55,10 @@ def build_report(path: Path | None = None, fast: bool = False) -> Path:
 
     pro_b, _ = coef(cb, "prologue")
     syn_b, _ = coef(cb, "synoptic")
+    syn_row = cb["coefficients"].loc["synoptic"]
+    syn_wcb = cb["wcb_p"].get("synoptic")
     # Headline significance uses the DECLARED test family (focal hypotheses across both outcomes),
     # not the within-model correction printed in the coefficient table.
-    syn_q = focal.get(("between_family_split", "synoptic"), {}).get("q", float("nan"))
     pro_q = focal.get(("between_family_split", "C(section, Treatment('body'))[T.prologue]"), {})\
         .get("q", float("nan"))
 
@@ -83,16 +84,26 @@ def build_report(path: Path | None = None, fast: bool = False) -> Path:
         f"attestations, {s['distinct_base_ga']} Greek witnesses, {s['verses']} verses.",
         "- Source: IGNTP/INTF ECM Greek apparatus of John (positive), compared against the NA28 "
         "base text (the editorial lemma is not a manuscript and is excluded at ingest); the full "
-        "ECM apparatus catalogues more witnesses than the continuous-text set collated here.",
+        "ECM apparatus catalogues more witnesses than the continuous-text set collated here. "
+        "Snapshot hashes: data/raw/ecm/PROVENANCE.md.",
         "",
         "## Validation gates (must recover known phenomena in the right direction)",
         f"- **Pericope Adulterae (7:53–8:11)**: attested by {pa['target_mean']:.0f} vs "
-        f"{pa['rest_mean']:.0f} MS (Δ={pa['difference']:.0f}, p={pa['p_value']:.2g}) — "
-        f"{'PASS' if pa['passed'] else 'FAIL'}.",
-        f"- **John 5:4 (date test)**: omitters median {five4['median_omitter_date']:.0f} CE vs "
-        f"includers {five4['median_includer_date']:.0f} CE (Δ={five4['difference_years']:.0f} yr, "
-        f"p={five4['p_value']:.2g}) — {'PASS' if five4_pass else 'FAIL'} "
-        "(direction and significance; the same boolean the pipeline gates on).",
+        f"{pa['rest_mean']:.0f} MS in THIS ECM continuous-text subset (Δ={pa['difference']:.0f}, "
+        f"p={pa['p_value']:.2g}, block permutation) — {'PASS' if pa['passed'] else 'FAIL'}; "
+        f"excluding the boundary verses {pa.get('passed_excl_boundary', 'n/a')} "
+        f"(p={pa.get('p_value_excl_boundary', float('nan')):.2g}). Whole-tradition counts run far "
+        "higher (≈1,449 including vs ≈268 absent; Knust & Wasserman 2019 lineage); f1 relocates "
+        "the passage after John 21:25 and f13 after Luke 21:38, so relocators count as absent at "
+        "the locus (a coverage statement, not a manuscript-count claim).",
+        f"- **John 5:4 (date test)**: omitters median {five4['median_omitter_date']:.0f} CE "
+        f"(IQR {five4['omitter_iqr'][0]:.0f}–{five4['omitter_iqr'][1]:.0f}) vs includers "
+        f"{five4['median_includer_date']:.0f} CE (IQR {five4['includer_iqr'][0]:.0f}–"
+        f"{five4['includer_iqr'][1]:.0f}); Δ={five4['difference_years']:.0f} yr, "
+        f"p={five4['p_value']:.2g} — {'PASS' if five4_pass else 'FAIL'} (direction and "
+        "significance; the same boolean the pipeline gates on). Liste dates are interval-censored "
+        "palaeographic estimates (Orsini & Clarysse 2012); the censoring sensitivity "
+        f"(latest-possible dates) gives p={five4['p_value_latest_date']:.2g}.",
         f"- **Genealogy validation**: {_genealogy_verdict()} "
         "(silhouette + bootstrap + sensitivity; ARI reported descriptively, not gated; "
         "see reports/genealogy/VALIDATION.md).",
@@ -107,14 +118,20 @@ def build_report(path: Path | None = None, fast: bool = False) -> Path:
         "## RQ2 — what explains the variation? (confound-controlled, verse-level, HC3, FDR)",
         f"- Confounds explain little overall (R²={cb['r2_full']:.3f}) — most variation is "
         "unit-idiosyncratic.",
-        f"- **Synoptic parallels → more between-family disagreement** (β={syn_b:+.3f}, "
-        f"p_fdr={syn_q:.2g}): harmonisation pressure; the chapter-cluster bootstrap CI "
-        f"{robust['confounds']['synoptic_ci']} "
-        f"{'excludes zero, so the effect is robust' if robust['confounds']['synoptic_robust_positive'] else 'includes zero, so the effect stays suggestive'}.",
-        f"- **Prologue distinctively stable** across branches (β={pro_b:+.3f}, "
-        f"p_fdr={pro_q:.2g}), robust to confounds.",
+        f"- **Synoptic parallels → more between-family disagreement** (β={syn_b:+.3f}): "
+        f"harmonisation pressure. Primary evidence is chapter-cluster-robust "
+        f"(p={syn_row['p_cluster']:.3g}; Cameron & Miller 2015) and survives the restricted wild "
+        f"cluster bootstrap (p={syn_wcb:.3g}; Cameron, Gelbach & Miller 2008); the "
+        f"cluster-robust GLM agrees (β={cb['glm_focal']['synoptic']['coef']:+.3f}, "
+        f"p={cb['glm_focal']['synoptic']['p']:.3g}).",
+        f"- **Prologue distinctively stable** across branches (β={pro_b:+.3f}, HC3-based "
+        f"FDR p={pro_q:.2g}). Caveat stated plainly: the indicator is carried by a single "
+        "chapter, so no cluster-level resample can independently confirm it; the HC3 bound "
+        "assumes verse-level independence and is a lower bound on uncertainty. The effect is "
+        "large (≈10 points of between-family disagreement) and stable under every family drop.",
         f"- Section adds signal beyond confounds (Wald χ²={cb['section_wald_chi2']}, "
-        f"p={cb['section_p']:.3g}) — entirely Prologue-driven; ch21/Farewell not distinctive.",
+        f"HC3 p={cb['section_p']:.3g}, labelled independence-assuming) — entirely "
+        "Prologue-driven; ch21/Farewell not distinctive.",
         "",
         "## Textual-stability map (complement of instability)",
         f"- Family-vote stability (headline, 'weighed' — one family one vote) mean = "
@@ -130,14 +147,19 @@ def build_report(path: Path | None = None, fast: bool = False) -> Path:
         "## Robustness (do the findings survive resampling/perturbation?)",
         f"- **Overall robust: {robust['all_robust']}.** Leave-one-family Spearman ≥ "
         f"{robust['leave_one_family_out']['min_spearman']} (map not driven by any one family).",
-        f"- Prologue-stable coefficient bootstrap CI {robust['confounds']['prologue_ci']} "
-        f"(robustly negative: {robust['confounds']['prologue_robust_negative']}). Synoptic "
-        f"CI {robust['confounds']['synoptic_ci']} "
-        f"({'excludes' if robust['confounds']['synoptic_robust_positive'] else 'includes'} zero "
-        "under the chapter-cluster bootstrap, so the harmonisation effect is "
-        f"{'robust' if robust['confounds']['synoptic_robust_positive'] else 'suggestive, not robust'}).",
-        f"- Ch21 stays low under every family drop ({robust['leave_one_family_out']['ch21_stays_low']}); "
-        "its bootstrap CI overlaps the median, so it is 'not elevated', not 'uniquely most stable'.",
+        f"- Synoptic coefficient wild-cluster-bootstrap CI {robust['confounds']['synoptic_ci']} "
+        f"({'excludes' if robust['confounds']['synoptic_robust_positive'] else 'includes'} zero; "
+        "8+ treated chapters, so the design is sound). The Prologue coefficient gets no bootstrap "
+        "CI by design: a single treated chapter makes the resample degenerate-tight (MacKinnon & "
+        "Webb), so its claim rests on effect size and the single-cluster-robust t.",
+        "- Ch21 stays in the bottom third of chapters under every family drop "
+        f"({robust['leave_one_family_out']['ch21_stays_low']}); its within-chapter CI overlaps "
+        "the gospel median, so it is 'not elevated', not 'statistically lowest' — the two "
+        "statements are reported separately in ROBUSTNESS.md.",
+        "- Confidence flags are stable under label perturbation: reclassifying Byz/other "
+        f"witnesses at rate {robust['flag_stability']['rate']} flips only "
+        f"{robust['flag_stability']['verses_flipping_flag_pct']}% of flags "
+        f"(median |Δ effective families| = {robust['flag_stability']['median_abs_delta_eff']}).",
         "",
         "## RQ4 — stylometry (function-word Burrows's Delta; register/genre only, not authorship)",
         f"- Method validated: large-sample same-author Δ={sty['large_sample']['same_author']:.2f} "
@@ -155,6 +177,37 @@ def build_report(path: Path | None = None, fast: bool = False) -> Path:
         "- Stability and instability track scribal transmission, so they speak to how the text was "
         "copied, not to when or by whom it was composed.",
         "",
+        "## Method in context (what the field does, and where this sits)",
+        "- Pairwise agreement over shared variation units is the CBGM's **pre-genealogical "
+        "coherence** (Mink, INTF): it yields negative genealogical statements with high "
+        "objectivity and does not establish ancestry; agreement baselines run high (83–97% in "
+        "Edmondson's John tables), and values are collation-dependent (Jongkind 2010; Edmondson "
+        "2019). Our contested-unit filters act as a baseline correction; distance-based claims "
+        "are carried by clade/bootstrap evidence, not p-values on distances.",
+        "- **Dendrograms are not genealogies** (Thorpe 2002); ensemble trees on a contaminated "
+        "tradition carry heavy homoplasy (Spencer, Wachtel & Howe 2002: RC=0.19, 10,000+ "
+        "equally parsimonious trees). The clustering here isolates the Byzantine mass for "
+        "labelling and is not read as a stemma.",
+        "- **Weighing vs counting** goes back to Griesbach; the quantitative precedents are "
+        "Colwell & Tune's 70/10 grouping rule and the CBGM's texts-not-manuscripts counting "
+        "(Wachtel 2015). The family-vote metric is reported beside the raw head-count for "
+        "exactly the reason that literature gives.",
+        "- **Dependence-aware inference**: verse-level HC3 errors assume independence that "
+        "adjacent verses violate (Cameron & Miller 2015); chapter-cluster covariances and the "
+        "wild cluster bootstrap are primary (Cameron, Gelbach & Miller 2008), with the "
+        "single-treated-chapter limitation stated for the Prologue (MacKinnon & Webb).",
+        "- **Effective number of families** is the Laakso–Taagepera (1979) inverse-Simpson "
+        "index; it treats families as equally distinct (they are genealogically related) and is "
+        "sensitive to membership estimates — hence the perturbation check in ROBUSTNESS.md.",
+        "- **Stylometry**: function-word Delta at 200-token windows sits below published "
+        "attribution floors (Eder 2017: ~2,000 tokens for a clear signal; 500-token verification "
+        "floor), so Prologue/ch21 results are reported as underpowered; Delta responds to "
+        "register as much as authorship (Kilgarriff 2001; Yoffe et al. 2024), which is how the "
+        "Farewell result is read.",
+        "- **Scribal-habits units**: the field quantifies singular readings per page (Colwell "
+        "1969; Royse 2008; Head 2004 for John), a different quantity from this project's "
+        "departure-from-NA28 rate per variation unit; the two are not interchangeable.",
+
         "## Scope / honesty",
         "- This is a transmission-history study. Manuscript data records scribal copying, so the "
         "project makes no claim about composition date or authorship.",

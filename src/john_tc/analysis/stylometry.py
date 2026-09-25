@@ -29,17 +29,22 @@ N_MFW = _SCFG["n_mfw"]
 WINDOW = _SCFG["window"]  # fixed token window -> all samples same size, so Delta is not a size artifact
 
 
-def load_book(book: str) -> pd.DataFrame:
-    """Parse a MorphGNT file -> DataFrame(chapter, verse, pos, lemma)."""
+def load_book(book: str, feature: str = "lemma") -> pd.DataFrame:
+    """Parse a MorphGNT file -> DataFrame(chapter, verse, pos, lemma|form).
+
+    feature='lemma' collapses inflection (the default: function-word *lexemes*); feature='form'
+    keeps surface forms (case/person endings), the mainstream stylometry feature and the one
+    Greek-specific work argues carries the signal (Gorman & Gorman 2024)."""
     path = load_config().path("morphgnt") / BOOKS[book]
     rows = []
+    idx = 6 if feature == "lemma" else 3  # MorphGNT columns: bcv pos parse text word norm lemma
     for line in path.read_text(encoding="utf-8").splitlines():
         parts = line.split()
         if len(parts) < 7:
             continue
-        bcv, pos, lemma = parts[0], parts[1], parts[6]
-        rows.append((int(bcv[2:4]), int(bcv[4:6]), pos, lemma))
-    return pd.DataFrame(rows, columns=["chapter", "verse", "pos", "lemma"])
+        bcv, pos = parts[0], parts[1]
+        rows.append((int(bcv[2:4]), int(bcv[4:6]), pos, parts[idx]))
+    return pd.DataFrame(rows, columns=["chapter", "verse", "pos", "tok"])
 
 
 def _windows(lemmas: list[str], w: int = WINDOW) -> list[list[str]]:
@@ -48,27 +53,28 @@ def _windows(lemmas: list[str], w: int = WINDOW) -> list[list[str]]:
     return [c for c in out if len(c) >= 0.75 * w]
 
 
-def _john_section_lemmas() -> dict[str, list[str]]:
-    df = load_book("Jn")
-    def lems(mask):
-        return df.loc[mask, "lemma"].tolist()
+def _john_sections(feature: str = "lemma") -> dict[str, list[str]]:
+    df = load_book("Jn", feature=feature)
+    def toks(mask):
+        return df.loc[mask, "tok"].tolist()
     prologue = (df.chapter == 1) & (df.verse <= 18)
     farewell = df.chapter.between(13, 17)
     appendix = df.chapter == 21
     body = ~(prologue | farewell | appendix)
-    return {"prologue": lems(prologue), "farewell": lems(farewell),
-            "ch21": lems(appendix), "body": lems(body)}
+    return {"prologue": toks(prologue), "farewell": toks(farewell),
+            "ch21": toks(appendix), "body": toks(body)}
 
 
-def build_windows() -> tuple[dict[str, list[str]], dict[str, str], dict[str, str]]:
+def build_windows(feature: str = "lemma", window: int = WINDOW
+                  ) -> tuple[dict[str, list[str]], dict[str, str], dict[str, str]]:
     """Size-matched windows. Returns (samples, author_of, role_of)."""
     samples, author, role = {}, {}, {}
     for b in ("Mt", "Lk", "Ro"):  # known-author control books
-        for i, win in enumerate(_windows(load_book(b).lemma.tolist())):
+        for i, win in enumerate(_windows(load_book(b, feature).tok.tolist(), window)):
             n = f"{b}#{i}"
             samples[n], author[n], role[n] = win, AUTHOR[b], "control"
-    for sec, lemmas in _john_section_lemmas().items():
-        for i, win in enumerate(_windows(lemmas)):
+    for sec, toks in _john_sections(feature).items():
+        for i, win in enumerate(_windows(toks, window)):
             n = f"Jn:{sec}#{i}"
             samples[n], author[n], role[n] = win, "John", f"john_{sec}"
     return samples, author, role
@@ -95,11 +101,11 @@ def delta_matrix(samples: dict[str, list[str]], n_mfw: int = N_MFW):
     return names, D
 
 
-def large_sample_validation() -> dict:
+def large_sample_validation(feature: str = "lemma") -> dict:
     """Does function-word Delta separate authors at all when samples are LARGE? (power check)"""
     samples, author = {}, {}
     for b in ("Mt", "Lk", "Ro", "Jn"):
-        lem = load_book(b).lemma.tolist()
+        lem = load_book(b, feature).tok.tolist()
         m = len(lem) // 2
         samples[f"{b}_a"], samples[f"{b}_b"] = lem[:m], lem[m:]
         author[f"{b}_a"] = author[f"{b}_b"] = AUTHOR[b]
@@ -149,6 +155,36 @@ def section_permutation(D, names, role, n_perm: int, seed: int) -> dict:
     return out
 
 
+def null_calibration(D, names, role, n_perm: int, seed: int, n_draws: int) -> dict:
+    """Null calibration: the permutation p-value should be ~uniform when the 'section' is just
+    another body window (Kilgarriff 2001: the right null is within-corpus variation). Draw
+    pseudo-sections from the body itself; a pile-up of small p-values would expose the null as
+    anti-conservative (e.g. through window autocorrelation)."""
+    rng = np.random.default_rng(seed)
+    body_idx = [i for i in range(len(names)) if role[names[i]] == "john_body"]
+    if len(body_idx) < 4:
+        return {"skipped": "too few body windows"}
+    ps = []
+    for _ in range(n_draws):
+        sec = int(rng.choice(body_idx))
+        rest = [i for i in body_idx if i != sec]
+        obs = float(np.mean([D[sec][j] for j in rest]))
+        cnt = 0
+        for _ in range(n_perm):
+            perm = list(rng.permutation(body_idx))
+            alt = float(np.mean([D[perm[0]][j] for j in perm[1:]]))
+            if alt >= obs:
+                cnt += 1
+        ps.append((cnt + 1) / (n_perm + 1))
+    ps = np.array(ps)
+    return {
+        "n_draws": n_draws, "n_perm": n_perm,
+        "median_p": round(float(np.median(ps)), 3),
+        "share_below_05": round(float((ps < 0.05).mean()), 3),
+        "share_below_10": round(float((ps < 0.10).mean()), 3),
+    }
+
+
 def run() -> dict:
     cfg = load_config()
     samples, author, role = build_windows()
@@ -183,9 +219,26 @@ def run() -> dict:
     large = large_sample_validation()
     n_perm = cfg["stats"]["stylometry_permutations"]
     sec_tests = section_permutation(D, names, role, n_perm=n_perm, seed=cfg["seed"])
+    sec_tokens = {k: len(v) for k, v in _john_sections().items()}
+
+    # Sensitivities (all cheap relative to the headline run):
+    # 1. window size: the same permutation test at a smaller window (more windows per section).
+    w2 = cfg["stylometry"]["sensitivity_window"]
+    s2, _, r2 = build_windows(window=w2)
+    n2, D2 = delta_matrix(s2)
+    sec_tests_w2 = section_permutation(D2, n2, r2, n_perm=n_perm, seed=cfg["seed"])
+    # 2. feature choice: surface FORMS instead of lemmas (Greek morphology carries signal;
+    #    Gorman & Gorman 2024; Beijen & de Heide 2025 found lemmas slightly worse).
+    s3, _, r3 = build_windows(feature="form")
+    n3, D3 = delta_matrix(s3)
+    sec_tests_form = section_permutation(D3, n3, r3, n_perm=n_perm, seed=cfg["seed"])
+    # 3. null calibration: pseudo-sections drawn from the body itself -> p should be ~uniform.
+    calib = null_calibration(D, names, role, n_perm=cfg["stylometry"]["null_calibration_permutations"],
+                             seed=cfg["seed"], n_draws=cfg["stylometry"]["null_calibration_draws"])
     return {
         "n_mfw": N_MFW, "window": WINDOW,
         "n_control_windows": sum(1 for x in names if role[x] == "control"),
+        "section_tokens": sec_tokens,
         "large_sample": large,
         "large_sample_separates": bool(large["diff_author"]
                                        > _SCFG["separation_ratio"] * large["same_author"]),
@@ -196,6 +249,11 @@ def run() -> dict:
         # headline: permutation test (real null), not the descriptive +2sd band
         "section_tests": sec_tests,
         "any_section_seam": bool(any(v.get("seam") for v in sec_tests.values())),
+        # sensitivities + calibration
+        "sensitivity_window": w2,
+        "section_tests_window_sensitivity": sec_tests_w2,
+        "section_tests_form_features": sec_tests_form,
+        "null_calibration": calib,
     }
 
 
@@ -204,11 +262,21 @@ def write_report(path: Path | None = None) -> Path:
     path = path or cfg.path("reports") / "analysis" / "STYLOMETRY.md"
     path.parent.mkdir(parents=True, exist_ok=True)
     r = run()
-    sec_n = {k: len(v) for k, v in _john_section_lemmas().items()}
+    sec_n = r["section_tokens"]
+    win_n = {k: v.get("n_windows") for k, v in r["section_tests"].items()}
     L = ["# RQ4 — function-word stylometry (Burrows's Delta), hypothesis-generating", "",
          f"MFW = {r['n_mfw']} most frequent lemmas (MorphGNT); fixed {r['window']}-token windows "
          f"({r['n_control_windows']} control windows) so Delta is NOT a sample-size artifact. "
          "Larger Delta = more stylistically distinct.", "",
+         "**Power, stated up front.** Published attribution floors sit far above these window "
+         "sizes: ~500 tokens is the optimistic verification floor, ~2,000 tokens the realistic "
+         "Delta floor even for a clear signal (Eder 2017, *DSH* 30; Evert et al. 2015/2017). "
+         f"Token budgets here: prologue {sec_n['prologue']}, ch21 {sec_n['ch21']}, farewell "
+         f"{sec_n['farewell']}. Sections yielding fewer than 3 windows "
+         f"(prologue: {win_n.get('prologue')}, ch21: {win_n.get('ch21')}) CANNOT be tested by a "
+         "window-permutation null — their p-values are reported for completeness and mean "
+         "'undetermined', never 'not distinct'. The Farewell Discourse is the only section where "
+         "the test has usable power.", "",
          "## Method validation (large samples) — does function-word Δ separate authors?",
          f"- same-author Δ = {r['large_sample']['same_author']:.3f}, "
          f"different-author Δ = {r['large_sample']['diff_author']:.3f} "
@@ -229,27 +297,55 @@ def write_report(path: Path | None = None) -> Path:
     L += ["", "## Permutation test (the headline — a real null, not an eyeballed band)",
           "For each section, the null is that its windows are exchangeable with body windows; the "
           "statistic is mean Δ(section, body). BH-corrected across the three sections.", "",
-          "| section | windows | observed Δ | p | p (FDR) | seam? |", "|--|--|--|--|--|--|"]
+          "| section | windows | observed Δ | p | p (FDR) | verdict |", "|--|--|--|--|--|--|"]
     for k, v in r["section_tests"].items():
-        L.append(f"| {k} | {v['n_windows']} | {v['obs']:.3f} | {v['p']:.4g} | "
-                 f"{v.get('p_fdr','—')} | {'YES' if v.get('seam') else 'no'} |")
+        k_windows = v["n_windows"]
+        verdict = ("YES" if v.get("seam") else
+                   "underpowered (n<3 windows) — undetermined" if k_windows < 3 else "no")
+        L.append(f"| {k} | {k_windows} | {v['obs']:.3f} | {v['p']:.4g} | "
+                 f"{v.get('p_fdr','—')} | {verdict} |")
     L.append("")
-    # The verdict sentence MUST follow the data: the seam flag decides which conclusion is printed.
-    if r["any_section_seam"]:
-        seams = ", ".join(k for k, v in r["section_tests"].items() if v.get("seam"))
-        L += [f"**Stylometric seam beyond John's own internal variation: yes ({seams}).**",
+    # The verdict sentence MUST follow the data: powered seams first, underpowered sections named.
+    seams = [k for k, v in r["section_tests"].items()
+             if v.get("seam") and v["n_windows"] >= 3]
+    underpowered = [k for k, v in r["section_tests"].items() if v["n_windows"] < 3]
+    if seams:
+        L += [f"**Stylometric seam beyond John's own internal variation: yes ({', '.join(seams)}).**",
               "Under size matching and a proper permutation null, the seam section(s) sit farther "
-              "from the body than body windows sit from each other. This is a register signal "
-              "(consistent with genre: an extended monologue reads differently from narrative), "
-              "reported as hypothesis-generating; it carries no authorship claim."]
+              "from the body than body windows sit from each other. Read this as CONSISTENT WITH "
+              "a register shift (dialogue/monologue vs narrative): Delta responds to any "
+              "systematic frequency difference, and register is the alternative the design "
+              "cannot exclude (Kilgarriff 2001; Yoffe et al. 2024 show sequentially correlated "
+              "theme produces exactly such signals). Same-author-different-register is live; "
+              "this is not an authorship claim."]
     else:
         L += ["**Any stylometric seam beyond John's own internal variation? "
               f"{r['any_section_seam']}.**",
-              "When size is controlled and tested against a proper permutation null, no John "
-              "section is significantly farther from the body than body windows are from each "
+              "When size is controlled and tested against a proper permutation null, no powered "
+              "section sits significantly farther from the body than body windows sit from each "
               "other: the large naive Δ for the Prologue/ch21 tracks sample size and vanishes "
               "under size matching."]
-    L += ["", "_Scope: stylometry cannot establish authorship of hypothesised ancient sources._",
+    if underpowered:
+        L += [f"Undetermined for lack of power: {', '.join(underpowered)} "
+              "(1-2 windows each; too few for a window-permutation null). "
+              "These sections are neither vindicated nor implicated."]
+    L += ["", "## Sensitivities and calibration",
+          f"- **Window size ({r['sensitivity_window']} tokens):** "
+          + "; ".join(f"{k} p={v.get('p', float('nan')):.3g} (n={v.get('n_windows')})"
+                      for k, v in r["section_tests_window_sensitivity"].items())
+          + ". Smaller windows buy windows at the cost of noisier frequencies; conclusions for "
+          "powered sections should agree.",
+          "- **Surface forms instead of lemmas** (Greek morphology as feature; Gorman & Gorman "
+          "2024): "
+          + "; ".join(f"{k} p={v.get('p', float('nan')):.3g}"
+                      for k, v in r["section_tests_form_features"].items()) + ".",
+          "- **Null calibration** (pseudo-sections drawn from the body itself): median p = "
+          f"{r['null_calibration'].get('median_p', 'n/a')}, share p<0.05 = "
+          f"{r['null_calibration'].get('share_below_05', 'n/a')} (expected ~0.05), share p<0.10 "
+          f"= {r['null_calibration'].get('share_below_10', 'n/a')}. A pile-up of small p-values "
+          "here would expose the permutation null as anti-conservative (window "
+          "autocorrelation).", "",
+          "_Scope: stylometry cannot establish authorship of hypothesised ancient sources._",
           "_This is an internal-consistency probe with explicit controls, reported as such._"]
     path.write_text("\n".join(L), encoding="utf-8")
     return path
