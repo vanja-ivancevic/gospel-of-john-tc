@@ -13,10 +13,20 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install
-        run: uv sync --extra dev
+        run: uv sync --locked --extra dev
+      - name: Source files are the ones on record
+        run: cd data/raw/ecm && grep -E '^[0-9a-f]{64}  ' PROVENANCE.md | sha256sum -c --quiet
       - name: Lint
         run: uv run ruff check src tests
-      - name: Build everything from committed ECM data (all tables the tests query)
-        run: uv run python -m john_tc.pipeline --fast
-      - name: Test (incl. validation + ground-truth gates)
+      - name: Site scripts parse
+        run: for f in site/js/*.js; do node --check --input-type=module < "$f"; done
+      - name: Build everything from the collation, gates included
+        run: uv run python -m john_tc.pipeline
+      - name: Committed reports and site data are what the code writes
+        # Not yet shown to hold across operating systems, so a difference warns and does not fail.
+        continue-on-error: true
+        run: git diff --stat --exit-code -- reports site/data site/downloads
+      - name: Test
+        env:
+          REQUIRE_STORE: "1"          # a missing store is a failure here, not a reason to skip
         run: uv run pytest

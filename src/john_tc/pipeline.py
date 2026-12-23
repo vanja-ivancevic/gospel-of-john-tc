@@ -1,98 +1,145 @@
-"""One-command pipeline: raw ECM apparatus -> every table, figure, and the master report.
+"""One command from the raw collation to every table, report and page of the site.
 
-    uv run python -m john_tc.pipeline            # full run (resample counts from config.yaml)
-    uv run python -m john_tc.pipeline --fast     # lighter bootstrap settings
+    uv run python -m john_tc.pipeline
 
-Deterministic (seeded in config.yaml). Each stage declares what it produces. The run aborts
-(SystemExit) if a validation gate fails, so the dashboard never ships on a broken finding.
+Order: build the store, compute every result, check the gates, and only then write. A failed gate
+stops the run with the published reports and site data untouched; the store itself is then rebuilt, and
+`export` refuses to pair it with older results. Everything is seeded in config.yaml,
+so two runs give identical files.
 """
 from __future__ import annotations
 
-import sys
+import json
 import time
+from pathlib import Path
 
 
-def _step(label, fn):
+def _step(label: str, fn):
     t = time.perf_counter()
     print(f"[ ] {label} ...", flush=True)
     out = fn()
-    print(f"[x] {label}  ({time.perf_counter() - t:.1f}s)" + (f"  {out}" if out else ""), flush=True)
+    print(f"[x] {label}  ({time.perf_counter() - t:.1f}s)", flush=True)
     return out
 
 
-def _enforce_gates(genealogy_monophyly: bool, genealogy_validation: dict) -> None:
-    """Hard stop: the dashboard does not ship unless the documented gates pass in the right
-    direction. A failed gate raises SystemExit so a regression cannot silently publish.
+def build_store() -> dict:
+    """Raw collation -> store with metrics. Returns the corpus counts."""
+    from john_tc.ingest import apparatus, editions
+    from john_tc.metrics import dates, diversity, families
 
-    The family-recovery gate is the FULL documented validation (silhouette > 0 per family,
-    bootstrap clade support >= 0.7, parameter sensitivity all-pass — validate/genealogy.run),
-    with the cheaper clade-monophyly tripwire from step 5 kept as an additional early check."""
-    from john_tc.metrics.dates import five_four_date_signal, five_four_passed
-    from john_tc.validate.interpolations import run_gate as interp_gate
+    path = _step("collation store", apparatus.build_db)
+    _step("groups", families.build)
+    _step("dates", dates.enrich_metadata)
+    _step("disagreement", diversity.build)
+    _step("SBL edition", editions.build)
+    return apparatus.summary(path)
 
-    pa = interp_gate()
-    five4 = five_four_date_signal()
-    gates = {
-        "pericope_adulterae_omitted": bool(pa.get("gate_passed")),
-        "john_5_4_omitters_earlier": five_four_passed(five4),
-        "family_recovery": bool(genealogy_monophyly and genealogy_validation.get("passed")),
+
+def analyse(corpus: dict) -> dict:
+    """Every result once. Reports and site are written from this and compute nothing themselves."""
+    from john_tc.analysis import changes, confounds, stylometry
+    from john_tc.ingest import editions
+    from john_tc.metrics import corrections, dates, diversity
+    from john_tc.validate import genealogy, interpolations, robustness
+
+    known = _step("known phenomena and store checks", interpolations.run)
+    return {
+        "corpus": corpus,
+        "disagreement": _step("gospel-wide values", diversity.summarize),
+        "changes": _step("kinds of change", changes.run),
+        "corrections": _step("corrections", lambda: corrections.summarize(corrections.corrections())),
+        "editions": _step("editions compared", editions.compare),
+        "five_four": _step("John 5:4 and the dates", dates.five_four_date_signal),
+        "known": known, "elsewhere": known["pericope_adulterae"]["elsewhere"],
+        "elsewhere_by_verse": known["pericope_adulterae"]["elsewhere_by_verse"],
+        "genealogy": _step("groups tested", genealogy.run),
+        "confounds": _step("what goes with disagreement", confounds.run),
+        "robustness": _step("other choices", robustness.run),
+        "stylometry": _step("register", stylometry.run),
     }
-    for name, ok in gates.items():
-        print(f"[{'x' if ok else '!'}] GATE {name}: {'PASS' if ok else 'FAIL'}", flush=True)
-    failed = [n for n, ok in gates.items() if not ok]
-    if failed:
-        raise SystemExit(f"VALIDATION GATES FAILED: {', '.join(failed)} — refusing to ship.")
 
 
-def run(fast: bool = False) -> None:
-    from john_tc.analysis.confounds import write_report as confounds_report
-    from john_tc.analysis.stylometry import write_report as stylometry_report
+def gates(results: dict) -> list[dict]:
+    """The checks that must hold before anything is published."""
     from john_tc.config import load_config
-    from john_tc.ingest.apparatus import build_db, summary
-    from john_tc.metrics import (
-        dates, families, genealogy, instability, phylogeny, stability, weighted_instability)
-    from john_tc.report import build_report
-    from john_tc.validate.genealogy import run as geneal_validate
-    from john_tc.validate.genealogy import write_report as geneal_report
-    from john_tc.validate.robustness import write_report as robustness_report
+    from john_tc.metrics.dates import five_four_passed
 
-    cfg = load_config()
-    _step("1/14 ingest ECM apparatus -> collation store", lambda: str(summary(build_db())))
-    _step("2/14 instability + coverage metrics", lambda: str(instability.build_metric_tables()))
-    _step("3/14 family labels + weights", lambda: str(families.build()["family_counts"]))
-    _step("4/14 witness dates (NTVMR)", lambda: str(dates.enrich_metadata()))
-    geneal_mono = _step("5/14 genealogy clustering",
-                        lambda: genealogy.build()["validation"]["all_passed"])
-    _step("6/14 genealogy-aware instability", lambda: f"{len(weighted_instability.build())} chapters")
-    _step("7/14 textual-stability map", lambda: str(stability.build()["anchor_units"]) + " anchors")
-    _step("8/14 phylogeny: NEXUS (distance+character), Newick, NJ tree",
-          lambda: (phylogeny.export_nexus(), phylogeny.export_character_nexus(),
-                   phylogeny.export_newick(), str(phylogeny.plot_tree()))[-1])
-    _step("9/14 instability figure", lambda: str(weighted_instability.plot_comparison()))
-    _step("10/14 confound regression report", lambda: str(confounds_report()))
-    _step("11/14 stylometry (RQ4) report", lambda: str(stylometry_report()))
-    _step("12/14 stability map report", lambda: str(stability.write_report()))
-    from john_tc.viz.heatmap import build_heatmap
-    _step("12b/14 stability heatmap (HTML)", lambda: str(build_heatmap()))
-    B = 8 if fast else cfg["stats"]["genealogy_bootstrap"]
-    Bb = 80 if fast else cfg["stats"]["robustness_bootstrap"]
-    geneal_val = _step(f"13/14 genealogy validation (B={B})", lambda: geneal_validate(B=B))
-    _step("13a/14 genealogy validation report", lambda: str(geneal_report(geneal_val)))
-    _step(f"13b/14 robustness stress-test (B={Bb})", lambda: str(robustness_report(B=Bb)))
-    # Gates run BEFORE the master report and the dashboard export are (re)written: a failed gate
-    # aborts with the previously shipped REPORT.md/site data still on disk, not a half-updated set.
-    _step("13c/14 enforce validation gates",
-          lambda: _enforce_gates(geneal_mono, geneal_val))
-    _step("14/14 master report", lambda: str(build_report(fast=fast)))
+    k, g, f = results["known"], results["genealogy"], results["five_four"]
+    pa, support = k["pericope_adulterae"], g["clade_support"]
+    failed = [n for n, ok in g["gates"].items() if not ok]
+    store, j54, maps = k["metric_checks"], k["john_5_4"], results["robustness"]
+    return [
+        dict(name="John 7:53–8:11 is the passage most often left out", passed=bool(pa["passed"]),
+             result=f"Its {pa['n_passage']} verses are the {pa['worst_rank']} most omitted of "
+                    f"{pa['n_verses']}."),
+        dict(name="Copies without John 5:4 are older than copies with it", passed=five_four_passed(f),
+             result=f"Not testable: {f['skipped']}." if f.get("skipped") else
+                    f"{f['n_omit']} omit it, {f['n_incl']} have it; permutation p = {f['p_value']:.2g}, "
+                    "treating the copies as independent."),
+        dict(name="John 5:4 is among the verses most often left out", passed=bool(j54["passed"]),
+             result=f"Number {j54['rank']} of {j54['n_verses']}; it must be among the first "
+                    f"{load_config()['validation']['known_max_rank']}."),
+        dict(name="Family 1 and Family 13 come out of the data as published",
+             passed=bool(g["passed"]),
+             result=f"Each is an exact branch in {support['f1']['exact']:.0%} and "
+                    f"{support['f13']['exact']:.0%} of {g['B']} resampled trees."
+                    + (f" Failing: {', '.join(failed)}." if failed else "")),
+        dict(name="The groups test fails on scrambled data",
+             passed=bool(g["negative_control"]["detected"]),
+             result=f"With {g['negative_control']['share']:.0%} of the readings redrawn at random, the "
+                    "same checks reject the groups."),
+        dict(name="The maps hold when a choice is changed", passed=bool(maps["all_robust"]),
+             result=f"Lowest rank correlation {maps['min_spearman']:.2f} over {len(maps['maps'])} rebuilt "
+                    f"versions; the limit is {maps['threshold']}."),
+        dict(name="The counts match the source files", passed=all(c["passed"] for c in store.values()),
+             result=f"{sum(c['passed'] for c in store.values())} of {len(store)} checks on the store hold."),
+    ]
+
+
+def run() -> None:
+    from john_tc import report
+    from john_tc.ingest.apparatus import fingerprint
+    from john_tc.metrics import phylogeny
     from john_tc.site.export_data import export
-    _step("14b/14 export dashboard data (site/)", lambda: str(export()))
-    print("\nDone. See reports/REPORT.md and the dashboard in site/ "
-          "(cd site && python3 -m http.server).")
+
+    results = analyse(build_store())
+    checks = gates(results)
+    for c in checks:
+        print(f"[{'x' if c['passed'] else '!'}] GATE {c['name']}: {c['result']}", flush=True)
+    failed = [c["name"] for c in checks if not c["passed"]]
+    if failed:
+        raise SystemExit("GATES FAILED, nothing was written: " + "; ".join(failed))
+    results["checks"] = checks
+    results["store"] = fingerprint()
+    results["findings"], results["more_findings"] = report.for_readers(results)
+    results["median_agreement"] = results["genealogy"]["median_agreement"]
+    _step("tree and distance files", phylogeny.build)
+    _step("reports", lambda: report.write_all(results))
+    published = write_results(results)
+    _step("site data", lambda: export(published))
+    print("\nDone: reports/REPORT.md, reports/results.json, site/data/, site/downloads/")
 
 
-def main() -> None:
-    run(fast="--fast" in sys.argv)
+def write_results(results: dict) -> dict:
+    """reports/results.json: the figures the site and the main report quote, for reuse elsewhere."""
+    from john_tc.config import load_config
+
+    keys = ("corpus", "disagreement", "changes", "corrections", "editions", "five_four", "elsewhere", "elsewhere_by_verse", "checks",
+            "median_agreement", "store", "findings", "more_findings")
+    out = json.loads(json.dumps({k: results[k] for k in keys}, default=float))
+    path: Path = load_config().path("reports") / "results.json"
+    path.write_text(json.dumps(_rounded(out), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return _rounded(out)
+
+
+def _rounded(x):
+    """Six significant digits: enough for any use, and the same on every platform."""
+    if isinstance(x, float):
+        return float(f"{x:.6g}")
+    if isinstance(x, dict):
+        return {k: _rounded(v) for k, v in x.items()}
+    return [_rounded(v) for v in x] if isinstance(x, list) else x
 
 
 if __name__ == "__main__":
-    main()
+    run()

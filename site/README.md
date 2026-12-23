@@ -1,63 +1,42 @@
-# Unstable John: public dashboard
+# The site
 
-A dependency-free static site for drilling into the textual instability of the Gospel of John.
-No backend: the pipeline precomputes everything into `site/data/*.json`, and the browser reads it.
-
-## Structure
-
-```
-site/
-  index.html      shell + nav + jump-to-verse search + favicon
-  app.js          hash-router SPA: overview → chapter → verse → variation unit → readings → witnesses
-  style.css
-  data/           generated JSON (regenerate with the pipeline)
-    summary.json    gospel stats, per-chapter metrics, validation gates, families
-    verses.json     per-verse metric index (drives the heatmap + nav)
-    families.json   families + per-witness family/date/name/NTVMR link
-    chapters/N.json per-verse drill-down: running Greek text + inline slots → variation
-                    units → readings → family breakdown + witness sigla; WEB English orientation
-  assets/         witness genealogy tree (PNG) + NEXUS export (NeighborNet in SplitsTree)
-```
-
-## Features
-
-- **Inline apparatus.** A verse renders its running Greek text with variation points marked: coloured
-  words carry substantive variation, fainter ones are spelling-only, a `‸` caret marks an insertion
-  point. Click a mark to jump to its readings. Toggle to hide spelling-only noise.
-- **Hotspot leaderboard.** The overview ranks the most contested verses by family-vote instability,
-  excluding low-confidence verses.
-- **Jump-to-verse search** (`3:16`) and a **witness filter** on the families page.
-- **Identified witnesses.** Sigla deep-link to the manuscript's IGNTP/ITSEE transcription (same
-  source as the data); witnesses with recorded names show them, papyri and minuscules included.
-- **Accessibility.** Colour-blind-safe (RdBu) heatmap with a low-coverage hatch, keyboard-navigable
-  cells/rows/marks, per-route page titles.
-- **Public-domain English** (World English Bible) for orientation; it follows the verse, while the
-  Greek units carry the variation.
-
-## Run locally
+Static files, no build step and no dependencies. Serve the folder:
 
 ```bash
-# from repo root, regenerate the data (or run the full pipeline)
-uv run python -m john_tc.site.export_data
-# serve (fetch() needs http://, so a server is required)
-cd site && python3 -m http.server 8777
-# open http://localhost:8777
+cd site && python3 -m http.server 8777    # http://localhost:8777
 ```
 
-## Deploy (any static host)
+`data/` and `downloads/` are written by `uv run python -m john_tc.pipeline`. To rewrite them from the
+last results, if the store is still the one they came from: `uv run python -m john_tc.site.export_data`.
 
-The site is plain static files; host `site/` as-is.
+| File | Contents |
+|---|---|
+| `js/main.js` | addresses and navigation |
+| `js/core.js` | loading, names of groups and kinds, references, tables |
+| `js/overview.js`, `text.js`, `verses.js`, `manuscripts.js`, `method.js` | the pages |
 
-- **GitHub Pages**: move `site/` to `docs/` (Pages → Deploy from branch → `/docs`), or add a Pages
-  Action that publishes the `site/` directory.
-- **Cloudflare Pages / Netlify / Vercel**: build command none; output/publish directory `site`.
+Addresses: `#/`, `#/john/5`, `#/john/5/4?u=2-10`, `#/verses?show=omit`, `#/manuscripts?group=f1`,
+`#/ms/01?c=8&with=03`, `#/method`. Addresses from before the redesign redirect.
 
-`data/` is committed so the site deploys without running the pipeline. Regenerate after any
-analysis change with `uv run python -m john_tc.pipeline` (step 14b).
+## Keys in `data/`
 
-## Design notes
+**verses.json** `d` disagreement between groups per 100 words, `lo` `hi` its 95% interval, `wd` within
+groups, `all` any two manuscripts, `split` places where groups differ, `places` places with variation,
+`divided` places where a group is divided, `edition` places where all groups differ from the printed
+text, `text` `omit` manuscripts that have or leave out the verse, `elsewhere` copies that have 7:53–8:11 at
+another place, `early` `early_omit` the same for early ones,
+`omit_by` per group [leave out, have], `thin` why the evidence is thin, `short` too short to rank.
 
-- Static + precomputed. Münster's NTVMR needs a server for live CBGM queries; our analysis is fully
-  precomputed, so a static site is the durable choice.
-- Drill-down mirrors the apparatus model (reading → witnesses) plus our genealogy-aware
-  metrics (family-vote instability, between-family split) and validation gates.
+**chapters/N.json** per verse: `slots` the base text as [words, index of its place or null], `present`
+witnesses with text, `omit` witnesses that leave the verse out, `latin`, `notes`, and `units`:
+`id` first-last address, `lemma` printed text ('' where it has nothing), `kind`, `n` manuscripts, `d`
+disagreement, `over` a longer stretch lying over other places, `gone` present but unusable here, `lessons`
+lectionaries whose lessons differ, `lead`
+leading reading per group (null: divided), `sbl` what SBLGNT prints if it differs, and `r` readings:
+`t` text ('' left out), `n`, `w` witnesses, `base`, `forms` spellings, `c` corrected to this in, `change`
+kind of change, `skip` letters shared by an eye-skip, `implied` manuscripts counted from smaller places.
+The printed reading has no `w`: its witnesses are those in `present` and in no other list.
+
+**witnesses.json** `ga` number, `of` parent codex of replacement leaves, `group` `source` `sub` `votes`,
+`early` `late` `mid` dates, `diag` places that tell the groups apart, `byz` `alx` how often it takes each
+side, `placed` enough of them, `verses`, `ch` verses per chapter, `near` closest witnesses.

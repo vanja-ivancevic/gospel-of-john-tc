@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "Unstable John: where the manuscripts of the Gospel disagree"
+message: "Please cite this software and the collation it is built on."
+type: software
+authors:
+  - family-names: Ivancevic
+    given-names: Vanja
+version: 0.2.0
+license: CC-BY-NC-4.0
+url: "https://gospel-of-john-tc.vercel.app"
+repository-code: "https://github.com/vanja-ivancevic/gospel-of-john-tc"
+references:
+  - type: dataset
+    title: "An Apparatus of the Greek Manuscripts for the Editio Critica Maior of the Gospel of John"
+    version: "1.0"
+    year: 2016
+    url: "https://epapers.bham.ac.uk/id/eprint/3277/"
+    authors:
+      - family-names: Parker
+        given-names: D. C.
+      - family-names: Morrill
+        given-names: B.
+      - family-names: Schmid
+        given-names: U.

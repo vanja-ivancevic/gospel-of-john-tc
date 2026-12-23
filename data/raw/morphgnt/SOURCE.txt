@@ -1,2 +1,24 @@
-MorphGNT SBLGNT (CC BY-SA / MIT morphology). Source: github.com/morphgnt/sblgnt
-Used for re-scoped stylometry (Phase 5): function-word Burrows's Delta with known-author controls.
+MorphGNT: SBLGNT Edition (morphological tagging and lemmas of the SBL Greek New Testament)
+
+Repository   https://github.com/morphgnt/sblgnt
+Citation     Tauber, J. K., ed. (2017). MorphGNT: SBLGNT Edition. Version 6.12 [Data set].
+             https://doi.org/10.5281/zenodo.376200
+Version      The five files below are byte-identical to the upstream master branch, checked on
+             2026-12-22 by comparing git blob hashes. Matthew, Luke and John include accent fixes
+             committed upstream on 2023-05-06, so they are later than the 6.12 release.
+             Added to this repository on 2026-06-25 (commit 1a7c712).
+Licence      SBLGNT text: SBLGNT licence (http://sblgnt.com/license/).
+             Morphological parsing and lemmatisation: CC BY-SA 3.0.
+
+Columns      book/chapter/verse, part of speech, parsing code, text (with punctuation and critical
+             signs), word (punctuation stripped), normalised word, lemma
+
+Used by      analysis/stylometry.py (Matthew, Luke, John, Romans), ingest/editions.py (John),
+             analysis/changes.py (word classes, all five files).
+
+SHA-256
+95b360228bedd1c2d06655469111d3f028a4ce1d46939d440ed549feee8b73ec  61-Mt-morphgnt.txt
+a6f10ccf27a905f21ecbec96c3c01f220c39dd37aae118022113a52dfeb7528e  63-Lk-morphgnt.txt
+1b1de3e48e3f3d212ba19c76e5b2f1749833f888f5b52513099ec13cc01b619c  64-Jn-morphgnt.txt
+364b3b57c70e731920c7fa8a61f09ecd53eed858f7f3590596066484d0638cc6  66-Ro-morphgnt.txt
+99fb0d33100f9df25697e9b9ecaa04c599a277b5f2f65f8ed28e97902fed4df9  83-1Jn-morphgnt.txt

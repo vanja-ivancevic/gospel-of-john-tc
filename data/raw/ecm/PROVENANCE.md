@@ -1,11 +1,21 @@
 # ECM John apparatus — data provenance
 
-- **Source**: IGNTP/INTF *Editio Critica Maior* Greek apparatus of John, positive + negative TEI-XML (Parker, Morrill & Schmid; CC BY-NC 2.5), obtained via the IGNTP/ITSEE John project (iohannes.com / itseeweb.cal.bham.ac.uk/iohannes). This is the in-progress ECM John collation, not a published ECM volume; results here are pinned to THIS snapshot.
+- **Source**: D. C. Parker, B. Morrill and U. Schmid, *An Apparatus of the Greek Manuscripts for the
+  Editio Critica Maior of the Gospel of John*, version 1.0, 2016, © International Greek New Testament
+  Project, CC BY-NC 2.5. <https://epapers.bham.ac.uk/id/eprint/3277/> archives the negative apparatus;
+  the positive one came from the project site (iohannes.com, itseeweb.cal.bham.ac.uk/iohannes).
+- **Status**: the initial collation for the ECM of John. The editors have a revision in progress and
+  have published neither an initial text nor CBGM results for John (checked December 2026).
+- **Conventions** (the edition's introduction): the base text is NA28 "with the addition of verses only
+  present in the apparatus", in John 5:3b-4. It names 236 manuscripts, counting 22 supplements. `Om.` in
+  the verse entries means the verse is left out, `Def.` that the manuscript is not extant.
 - **First import into this repo**: commit `1a7c712 2026-06-25`.
 - **Latest change under data/raw/ecm/**: commit `1a7c712 2026-06-25`.
 - **Files**: 21 positive + 21 negative chapter files.
 
-## SHA-256 (verify with `shasum -a 256 -c data/raw/ecm/PROVENANCE.md` after stripping this header)
+## SHA-256
+
+`cd data/raw/ecm && grep -E '^[0-9a-f]{64}  ' PROVENANCE.md | shasum -a 256 -c`
 
 185164380f1f60a1cf7b3b15d0acaeb8a9a41896a02e382a2c3766e3e2673d83  positive/John_chapter_1.xml
 2d8562c81a79d0d128954b63ddd42a64682458cdfb610a6423c586c82546f6d8  positive/John_chapter_10.xml

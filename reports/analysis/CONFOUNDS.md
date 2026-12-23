@@ -1,64 +1,79 @@
-# RQ2 — confound-controlled regression of textual instability
+# What does disagreement between manuscripts follow?
 
-Controls: coverage, verse length (tokens, MorphGNT), lectionary use, **and number of families** (the between-family-split outcome mechanically rises with how many families are co-extant, so family count is a confound, not just raw coverage). Unit of analysis = verse.
+- **Parallels in other gospels.** Verses that Eusebius's tables pair with another gospel (230 of 879) show 1.01 more places of disagreement per 100 words than comparable verses (95% interval +0.41 to +1.62, p = 0.003; gospel mean 5.65). This clears the declared threshold (q = 0.007 over 8 tests, limit 0.05).
+- **How firm that estimate is.** Comparing verses only within their chapter changes it little (+0.83), 95% interval +0.09 to +1.60; leaving out the Passion chapters changes it little (+1.13); coding whole shared episodes instead changes it little (+1.06), 95% interval +0.14 to +2.01. Sliding the whole pattern of parallels along the gospel gives an estimate at least this far from zero at 1 of 879 positions, the actual one included (p = 0.001). Shared wording cannot be separated from narrative genre or church reading in these data.
+- **Prologue (1:1–18).** Disagreement between groups: 4.52 fewer places per 100 words than coverage, length, lectionary use and parallels predict. No other 18-verse stretch of John scores as low (862 positions, p = 0.001). This clears the declared threshold (q = 0.005 over 8 tests, limit 0.05).
+- **Farewell discourse and chapter 21.** Chapters 13–17 show 0.37 fewer places per 100 words than comparable verses (95% interval -1.50 to +0.63, p = 0.454, q = 0.727). Chapter 21: 0.19 fewer places per 100 words than coverage, length, lectionary use and parallels predict. 722 of the 855 stretches of 25 verses lie at least as far from their expected value (p = 0.844, q = 0.965).
+- **Inside the groups.** The same model for two manuscripts of one group gives parallels +0.54 (q = 0.007), chapters 13–17 +0.01 (q = 0.974), the Prologue -2.14 (q = 0.005), chapter 21 -0.35 (q = 0.756). The same terms clear the threshold for variation between and inside groups.
+- **What the model leaves open.** It accounts for 11% of the variance between verses. If the same places of disagreement fell on verses at random, the variance between verses would be about 90% as large (an approximation), so little is open to any verse-level model.
 
-**Inference under dependence.** Adjacent verses share scribes, coverage patches and discourse structure, so the PRIMARY standard errors are chapter-cluster-robust (Cameron & Miller 2015, *J. Hum. Res.* 50:317); HC3 addresses heteroskedasticity only and is kept as a labelled secondary — an independence-assuming LOWER bound on uncertainty (its p-values are smaller precisely where they assume too much). With 21 chapters the cluster asymptotics are themselves marginal, so the focal terms that span several chapters also carry a restricted wild cluster bootstrap p-value (Cameron, Gelbach & Miller 2008, *REStat* 90:414). A dummy carried by a SINGLE chapter (prologue, ch21) has a computable cluster-robust t, but it leans on that one cluster, and the wild cluster bootstrap cannot independently validate it: with one treated cluster the bootstrap t merely flips sign with that cluster's Rademacher weight (MacKinnon & Webb), so those terms are excluded from the bootstrap and read with the single-cluster caveat. BH-FDR runs over the focal hypotheses across both outcomes (independence-assuming family).
+## Method
 
-An unweighted fractional quasi-binomial logit GLM with the same cluster-robust covariance is the functional-form sensitivity check (the outcome is a bounded proportion); where it disagrees with the OLS line, that is stated rather than buried.
+One row per verse, all 879 verses. The outcome is the number of places per 100 words where two manuscripts from different groups are expected to differ; verses are weighted by their words. A second model takes the same rate for two manuscripts of one group.
 
-## DV: between_family_split  (n=866 of 879 verses; 13 excluded: no family metrics — verse not covered by any labelled family at a multi-family unit; 21 clusters)
+Standard errors are clustered by chapter with a t(20) reference. For terms spread over several chapters the test and interval come from a restricted wild cluster bootstrap (19999 draws; Cameron, Gelbach & Miller 2008). The Prologue and chapter 21 each sit in one chapter, where cluster methods have nothing to compare, so they are placed among all stretches of John with the same number of verses. That test is exact and assumes the text behaves alike along its length. Neighbouring positions overlap: John has room for 48 separate stretches of 18 verses and 35 separate stretches of 25 verses, so the rank is a sturdier statement than the p-value.
 
-- R² full = 0.0366, R² confounds-only = 0.0224
-- Section adds signal beyond confounds? **True** (Wald χ²=23.469, HC3 p=3.225e-05; labelled independence-assuming — the CRVE Wald for this test is dominated by the single-treated-cluster prologue dummy and is not credible: χ²=204.071, p=5.6e-44)
-- VIF (collinearity): {'coverage_z': 2.84, 'verse_length_z': 1.02, 'n_lectionaries_z': 2.82, 'n_families_z': 1.07, 'synoptic': 1.07}
+All 8 focal tests form one Benjamini–Hochberg family.
 
-| predictor | coef (β) | p (cluster, primary) | p (HC3, lower bound) | p (FDR, HC3 family) |
-|--|--|--|--|--|
-| C(section, Treatment('body'))[T.appendix] | +0.0141 | 0.3796 | 0.5492 | 0.6818 |
-| C(section, Treatment('body'))[T.farewell] | +0.0064 | 0.6165 | 0.5966 | 0.6818 |
-| C(section, Treatment('body'))[T.prologue] | -0.0906 | 0 | 0 | 0 |
-| coverage_z | +0.0115 | 0.1695 | 0.148 | 0.2369 |
-| verse_length_z | -0.0090 | 0.0343 | 0.0211 | 0.0564 |
-| n_lectionaries_z | -0.0160 | 0.0382 | 0.0641 | 0.1283 |
-| n_families_z | +0.0011 | 0.8111 | 0.7704 | 0.7704 |
-| synoptic | +0.0311 | 0.0021 | 0.0047 | 0.0187 |
+Parallels span 20 chapters. The coding follows Eusebius's canon tables, the parallels that many gospel manuscripts carry in their margins; some pair verses by theme with little shared wording. An earlier version of this study coded whole shared episodes; that coding is kept in the last table. A group is missing in 13 verses, so the groups control mainly marks those verses.
 
-Restricted wild cluster bootstrap (B=5000, Rademacher by chapter): synoptic: p=0.02959, C(section, Treatment('body'))[T.farewell]: p=0.6543. Terms active in a single chapter (prologue, ch21) are omitted by design — see the inference note above.
+## Disagreement between groups
 
-GLM (fractional logit, cluster-robust) sensitivity on focal terms: synoptic: β=+0.258, p=0.0016, C(section, Treatment('body'))[T.appendix]: β=+0.110, p=0.466, C(section, Treatment('body'))[T.farewell]: β=+0.048, p=0.684, C(section, Treatment('body'))[T.prologue]: β=-1.357, p=0
+Mean 5.65 places per 100 words. R² = 0.107 (adjusted 0.099; controls alone 0.070). If the same places of disagreement fell on verses at random, the variance between verses would be about 90% as large (an approximation), so little is open to any verse-level model.
 
-## DV: family_instability  (n=866 of 879 verses; 13 excluded: no family metrics — verse not covered by any labelled family at a multi-family unit; 21 clusters)
+| term | estimate | 95% interval | p (cluster t, 20 df) | p (test) | q |
+|--|--|--|--|--|--|
+| continuous-text manuscripts | -0.23 | -0.84 to +0.38 | 0.436 | control | control |
+| lectionaries | -0.27 | -0.59 to +0.06 | 0.106 | control | control |
+| verse length | -0.38 | -0.58 to -0.18 | <0.001 | control | control |
+| groups present | -0.65 | -1.21 to -0.10 | 0.022 | control | control |
+| Parallel in another gospel | +1.01 | +0.41 to +1.62 | 0.002 | 0.003 | 0.007 |
+| Farewell discourse (13–17) | -0.37 | -1.50 to +0.63 | 0.369 | 0.454 | 0.727 |
+| Prologue (1:1–18) | -4.62 | n/a | n/a | 0.001 | 0.005 |
+| Chapter 21 | -0.61 | n/a | n/a | 0.844 | 0.965 |
 
-- R² full = 0.0081, R² confounds-only = 0.004
-- Section adds signal beyond confounds? **False** (Wald χ²=3.974, HC3 p=0.2643; labelled independence-assuming — the CRVE Wald for this test is dominated by the single-treated-cluster prologue dummy and is not credible: χ²=23.172, p=3.7e-05)
-- VIF (collinearity): {'coverage_z': 2.84, 'verse_length_z': 1.02, 'n_lectionaries_z': 2.82, 'n_families_z': 1.07, 'synoptic': 1.07}
+Controls are per standard deviation. The test is the placement test for the Prologue and chapter 21 and the wild cluster bootstrap for the other focal terms. Cluster columns read n/a where a term varies in fewer than 3 chapters. For the Prologue and chapter 21 the estimate in the table compares them with verses outside every named section; the placement test below compares them with all other verses, so its estimates differ slightly.
 
-| predictor | coef (β) | p (cluster, primary) | p (HC3, lower bound) | p (FDR, HC3 family) |
-|--|--|--|--|--|
-| C(section, Treatment('body'))[T.appendix] | -0.0158 | 0.5 | 0.6071 | 0.6855 |
-| C(section, Treatment('body'))[T.farewell] | +0.0147 | 0.1818 | 0.2477 | 0.6855 |
-| C(section, Treatment('body'))[T.prologue] | -0.0238 | 0.0159 | 0.3198 | 0.6855 |
-| coverage_z | +0.0083 | 0.4957 | 0.4135 | 0.6855 |
-| verse_length_z | +0.0062 | 0.1252 | 0.1301 | 0.6855 |
-| n_lectionaries_z | -0.0064 | 0.5431 | 0.4874 | 0.6855 |
-| n_families_z | -0.0017 | 0.7411 | 0.6855 | 0.6855 |
-| synoptic | +0.0046 | 0.7387 | 0.6786 | 0.6855 |
+- Prologue (1:1–18): 4.52 fewer places per 100 words than coverage, length, lectionary use and parallels predict. No other 18-verse stretch of John scores as low (862 positions, p = 0.001). Raw rate 1.91; lowest separate stretch from 19:40 (-2.06).
+- Chapter 21: 0.19 fewer places per 100 words than coverage, length, lectionary use and parallels predict. 722 of the 855 stretches of 25 verses lie at least as far from their expected value (p = 0.844). Raw rate 5.54; lowest separate stretch from 1:1 (-3.11).
 
-Restricted wild cluster bootstrap (B=5000, Rademacher by chapter): synoptic: p=0.7618, C(section, Treatment('body'))[T.farewell]: p=0.2625. Terms active in a single chapter (prologue, ch21) are omitted by design — see the inference note above.
+## Disagreement inside groups
 
-GLM (fractional logit, cluster-robust) sensitivity on focal terms: synoptic: β=+0.028, p=0.736, C(section, Treatment('body'))[T.appendix]: β=-0.102, p=0.47, C(section, Treatment('body'))[T.farewell]: β=+0.087, p=0.187, C(section, Treatment('body'))[T.prologue]: β=-0.152, p=0.011
+Mean 3.18 places per 100 words. R² = 0.125 (adjusted 0.117; controls alone 0.094). If the same places of disagreement fell on verses at random, the variance between verses would be about 87% as large (an approximation), so little is open to any verse-level model.
 
-## Focal hypotheses — FDR across both outcomes (independence-assuming family)
+| term | estimate | 95% interval | p (cluster t, 20 df) | p (test) | q |
+|--|--|--|--|--|--|
+| continuous-text manuscripts | -0.23 | -0.51 to +0.04 | 0.094 | control | control |
+| lectionaries | -0.09 | -0.29 to +0.11 | 0.338 | control | control |
+| verse length | -0.19 | -0.29 to -0.09 | <0.001 | control | control |
+| groups present | -0.39 | -0.74 to -0.04 | 0.032 | control | control |
+| Parallel in another gospel | +0.54 | +0.22 to +0.88 | 0.002 | 0.004 | 0.007 |
+| Farewell discourse (13–17) | +0.01 | -0.46 to +0.39 | 0.972 | 0.974 | 0.974 |
+| Prologue (1:1–18) | -2.14 | n/a | n/a | 0.001 | 0.005 |
+| Chapter 21 | -0.35 | n/a | n/a | 0.567 | 0.756 |
 
-| outcome | term | p (HC3) | p (FDR) | survives at α=0.05 |
-|--|--|--|--|--|
-| between_family_split | synoptic | 0.004663 | 0.01865 | yes |
-| between_family_split | C(section, Treatment('body'))[T.appendix] | 0.5492 | 0.6786 | no |
-| between_family_split | C(section, Treatment('body'))[T.farewell] | 0.5966 | 0.6786 | no |
-| between_family_split | C(section, Treatment('body'))[T.prologue] | 6.173e-06 | 4.939e-05 | yes |
-| family_instability | synoptic | 0.6786 | 0.6786 | no |
-| family_instability | C(section, Treatment('body'))[T.appendix] | 0.6071 | 0.6786 | no |
-| family_instability | C(section, Treatment('body'))[T.farewell] | 0.2477 | 0.6397 | no |
-| family_instability | C(section, Treatment('body'))[T.prologue] | 0.3198 | 0.6397 | no |
+Controls are per standard deviation. The test is the placement test for the Prologue and chapter 21 and the wild cluster bootstrap for the other focal terms. Cluster columns read n/a where a term varies in fewer than 3 chapters. For the Prologue and chapter 21 the estimate in the table compares them with verses outside every named section; the placement test below compares them with all other verses, so its estimates differ slightly.
 
-Multi-chapter focal terms — cluster-robust evidence (primary): between_family_split/synoptic: p_cluster=0.0021, p_wcb=0.02959; between_family_split/C(section, Treatment('body'))[T.farewell]: p_cluster=0.6165, p_wcb=0.6543; family_instability/synoptic: p_cluster=0.7387, p_wcb=0.7618; family_instability/C(section, Treatment('body'))[T.farewell]: p_cluster=0.1818, p_wcb=0.2625
+- Prologue (1:1–18): 2.12 fewer places per 100 words than coverage, length, lectionary use and parallels predict. No other 18-verse stretch of John scores as low (862 positions, p = 0.001). Raw rate 1.46; lowest separate stretch from 2:25 (-1.32).
+- Chapter 21: 0.28 fewer places per 100 words than coverage, length, lectionary use and parallels predict. 485 of the 855 stretches of 25 verses lie at least as far from their expected value (p = 0.567). Raw rate 3.26; lowest separate stretch from 1:1 (-1.58).
+
+## Parallels in other gospels: other defensible choices
+
+Outcome: disagreement between groups. Chapters that mix parallel and other verses are the only ones that inform the within-chapter estimate.
+
+| model | verses | parallel | mixed chapters | estimate | 95% interval | p |
+|--|--|--|--|--|--|--|
+| main model | 879 | 230 | 20 | +1.01 | +0.41 to +1.62 | 0.003 |
+| within chapters (chapter fixed effects) | 879 | 230 | 20 | +0.83 | +0.09 to +1.60 | 0.032 |
+| without chapters 18–19 | 797 | 188 | 18 | +1.13 | +0.48 to +1.79 | 0.003 |
+| with a term for the Passion (18–19) | 879 | 230 | 20 | +0.91 | +0.27 to +1.56 | 0.009 |
+| without 7:53–8:11 and 5:4 | 866 | 229 | 20 | +1.09 | +0.51 to +1.66 | 0.002 |
+| longer variants (overlays) left out | 879 | 230 | 20 | +1.02 | +0.41 to +1.64 | 0.003 |
+| every verse weighted equally | 879 | 230 | 20 | +1.00 | +0.41 to +1.63 | 0.002 |
+| parallels coded as whole episodes | 879 | 165 | 6 | +1.06 | +0.14 to +2.01 | 0.025 |
+
+Sliding the whole pattern of parallels along the gospel gives an estimate at least this far from zero at 1 of 879 positions, the actual one included (p = 0.001). Controls and sections stay in place.
+
+These checks are descriptive and carry no correction for multiple tests.
+
+Variance inflation: continuous-text manuscripts 3.03, lectionaries 1.15, verse length 1.03, groups present 2.66, Parallel in another gospel 1.05, Farewell discourse (13–17) 1.36, Prologue (1:1–18) 1.05, Chapter 21 1.4.

@@ -1,135 +1,157 @@
-"""Family labels + genealogy-aware weighting — the fix for flat 1-witness-1-vote.
+"""Group labels for every witness, each earned by a list or by a measured textual profile.
 
-The Byzantine majority is ~150 near-identical late copies; counting each as an independent
-vote over-weights one late text-form and buries early/independent evidence (the John 5:4
-problem). Here we attach a family to every witness and provide family-aware weights so the
-Byzantine block counts as roughly one genealogical voice, not 150.
+family          family_source             votes?
+f1              welsby_2014 / igntp_...   yes, except the 22-subgroup
+f13             perrin_2018               yes
+Alexandrian     manual                    yes (Sinaiticus only from 8:39 on)
+Alexandrian     computed_profile          yes
+Byz             computed_profile          yes
+mixed           computed_profile          no: not clearly in one group
+fragment        insufficient_text         no: too little text to place
 
-Family membership provenance is always tracked (`family_source`), naming the actual
-publication behind each assertion:
-  - welsby_2014             : Family 1 members accepted by Welsby's John-specific study
-  - igntp_iohannes_apparatus: f1 associates listed only by the IGNTP "iohannes" apparatus
-  - perrin_2018             : Family 13 members (matches Perrin's John list exactly)
-  - manual                  : the (loose) Alexandrian early group — OUR construction from the
-                              standard early-witness set; no published John-specific list exists
-  - computed                : assigned from our own pre-genealogical clustering (Byzantine mass / other)
-Asserted membership is never silently mixed with computed.
-
-Family scholarship credited:
-  - Family 1 in John: the IGNTP "iohannes" family collation; Welsby, *A Textual Study of Family 1
-    in the Gospel of John* (Birmingham PhD 2011; apparatus edition ANTF 45, De Gruyter 2014;
-    etheses 3338) is the definitive study and isolates the 1+1582 core and the 565+884+2193
-    sub-group.
-  - Family 13 in John: Perrin, *Family 13 in St John's Gospel* (NTTSD 58, Brill 2018) — our list
-    matches his continuous-text membership exactly (core: 13/346/543/826/828).
+The profile test: at diagnostic units, where the consensus of the IGNTP Byzantine bundle differs from
+that of the early core, how often does the witness side with each? A manuscript is called Byzantine
+because it reads the Byzantine text there, never because it failed to fit elsewhere. Thresholds are
+in config `families`.
 """
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import duckdb
+import numpy as np
 import pandas as pd
 
 from john_tc.config import load_config
-from john_tc.metrics.family_lists import (  # noqa: F401 — re-exported for compatibility
-    ALEXANDRIAN_CORE, OFFICIAL_F1, OFFICIAL_F13, source_of,
-)
-from john_tc.metrics.genealogy import bundle, cluster_families
+from john_tc.metrics.family_lists import ALEXANDRIAN_CORE, F1_NON_VOTING, f1_subgroup, source_of
 
 
-def assign_families(db_path: Path | None = None) -> pd.DataFrame:
-    """One row per witness: base_ga, family, family_source."""
-    geneal = load_config()["genealogy"]
-    b = bundle(db_path)
-    assign, _ = cluster_families(b["witnesses"], b["dist"], n_clusters=geneal["n_clusters"])
-    # Dominant mass = Byzantine-and-allies. Total-ordered tie-break (largest, then smallest cluster
-    # id) so the label is deterministic when cluster sizes tie -> no more +/-1 family flips.
-    sizes = assign.cluster.value_counts().to_dict()
-    byz_cluster = sorted(sizes.items(), key=lambda kv: (-kv[1], kv[0]))[0][0]
-    in_byz = set(assign.loc[assign.cluster == byz_cluster, "base_ga"])
-    # Non-Byz computed clusters -> 'other'. At the deployed cut these are singletons (each its own
-    # cluster); witness_weights asserts that, because a multi-member cluster labelled 'other' would
-    # vote as one bloc while carrying unrelated manuscripts.
-    other_clusters = assign[assign.cluster != byz_cluster]
-    cluster_of = dict(zip(other_clusters.base_ga, other_clusters.cluster))
-    multi = [c for c in cluster_of.values() if sizes[c] > 1]
+def byzantine_bundle() -> set[str]:
+    """GA sigla in the IGNTP Byzantine transcription bundle.
 
+    Membership means "selected for the Byzantine collation", and a few members (022, 038, 044) have
+    a mixed text. The bundle is therefore used only through its consensus."""
+    d = load_config().path("byzantine")
+    out = set()
+    for f in d.glob("04_*.xml"):
+        s = re.sub(r"S\d*$", "", f.stem.removeprefix("04_"))
+        if re.fullmatch(r"(P|L)?\d+", s):
+            out.add(s)
+    return out
+
+
+def _consensus(codes: np.ndarray, cols: list[int], share: float, n_min: int,
+               leave_out: int | None = None) -> np.ndarray:
+    """Per unit: the code read by >= share of the present members, else -1."""
+    use = [c for c in cols if c != leave_out]
+    sub = codes[:, use]
+    out = np.full(codes.shape[0], -1, dtype=np.int64)
+    for i, row in enumerate(sub):
+        row = row[row >= 0]
+        if row.size < n_min:
+            continue
+        v, n = np.unique(row, return_counts=True)
+        k = int(n.argmax())
+        if n[k] / row.size >= share:
+            out[i] = v[k]
+    return out
+
+
+def profiles(witnesses: list[str], codes: np.ndarray) -> pd.DataFrame:
+    """byz_agree, early_agree (shares) and n_diag for each witness, always leave-one-out."""
+    cfg = load_config()["families"]
+    idx = {w: i for i, w in enumerate(witnesses)}
+    byz = [idx[w] for w in sorted(byzantine_bundle()) if w in idx]
+    early = [idx[w] for w in ALEXANDRIAN_CORE if w in idx]
+    full_b = _consensus(codes, byz, *cfg["byz_consensus"])
+    full_e = _consensus(codes, early, *cfg["early_consensus"])
     rows = []
-    for w in b["witnesses"]:
-        fam, src = source_of(w)
+    for w, i in idx.items():
+        b = _consensus(codes, byz, *cfg["byz_consensus"], leave_out=i) if i in byz else full_b
+        e = _consensus(codes, early, *cfg["early_consensus"], leave_out=i) if i in early else full_e
+        d = (b >= 0) & (e >= 0) & (b != e) & (codes[:, i] >= 0)
+        n = int(d.sum())
+        rows.append(dict(base_ga=w, n_diag=n,
+                         n_byz=int((codes[d, i] == b[d]).sum()),
+                         n_early=int((codes[d, i] == e[d]).sum())))
+    out = pd.DataFrame(rows)
+    out["byz_agree"] = out.n_byz / out.n_diag.where(out.n_diag > 0)
+    out["early_agree"] = out.n_early / out.n_diag.where(out.n_diag > 0)
+    return out
+
+
+def assign_families(db_path: Path | None = None, byz_min: float | None = None) -> pd.DataFrame:
+    """One row per witness (all of them): label, provenance, subgroup, vote, profile."""
+    from john_tc.metrics.genealogy import bundle, reading_matrix
+
+    cfg = load_config()["families"]
+    byz_min = byz_min if byz_min is not None else cfg["byz_min"]
+    wits, codes = reading_matrix(db_path, min_units=1)
+    prof = profiles(wits, codes).set_index("base_ga")
+    connected = set(bundle(db_path)["witnesses"])
+    con = duckdb.connect(str(db_path or load_config().path("collation_db")), read_only=True)
+    every = con.execute("SELECT DISTINCT base_ga, parent_ga FROM attestation ORDER BY 1").fetchall()
+    con.close()
+    rows = []
+    for ga, parent in every:
+        p = prof.loc[ga] if ga in prof.index else None
+        n = int(p.n_diag) if p is not None else 0
+        fam, src = source_of(ga)
         if not fam:
-            if w in in_byz:
-                fam, src = "Byz", "computed"
+            if ga not in connected or n < cfg["min_diagnostic"]:
+                fam, src = "fragment", "insufficient_text"
             else:
-                fam, src = "other", "computed"
-        rows.append(dict(base_ga=w, family=fam, family_source=src))
-    fam_df = pd.DataFrame(rows)
-    fam_df.attrs["other_multi_member_clusters"] = sorted(set(multi))
-    return fam_df
+                src = "computed_profile"
+                if p.byz_agree >= byz_min:
+                    fam = "Byz"
+                elif (p.early_agree >= cfg["early_min"]
+                      and p.early_agree - p.byz_agree >= cfg["early_margin"]):
+                    fam = "Alexandrian"
+                else:
+                    fam = "mixed"
+        votes = fam in load_config()["metrics"]["voting_groups"] and ga not in F1_NON_VOTING
+        rows.append(dict(
+            base_ga=ga, parent_ga=parent, family=fam, family_source=src,
+            subgroup=f1_subgroup(ga) if fam == "f1" else None, votes=votes, n_diag=n,
+            n_byz=int(p.n_byz) if n else 0, n_early=int(p.n_early) if n else 0,
+            byz_agree=round(float(p.byz_agree), 4) if n else None,
+            early_agree=round(float(p.early_agree), 4) if n else None))
+    return pd.DataFrame(rows)
 
 
-def witness_weights(fam: pd.DataFrame) -> pd.DataFrame:
-    """weight = 1 / family_size, so each family contributes exactly one effective vote.
-
-    Applies to EVERY family including the residual 'other': its members vote as one bloc in the
-    family-vote metrics, so together they carry one voice here too (the previous full-weight rule
-    contradicted the vote layer and, for a multi-member 'other', would have re-imported the
-    intra-family double counting this weighting exists to remove).
-    """
-    sizes = fam.family.value_counts().to_dict()
-    fam = fam.copy()
-    fam["weight"] = 1.0 / fam.family.map(sizes)
-    return fam
+def write_votes(con: duckdb.DuckDBPyConnection) -> None:
+    """`votes`: the scored readings of voting witnesses, minus configured block-mixture stretches."""
+    skip = " ".join(
+        f"AND NOT (s.base_ga='{b['ga']}' AND (u.chapter, u.verse) >= ({b['from'][0]}, {b['from'][1]})"
+        f" AND (u.chapter, u.verse) <= ({b['to'][0]}, {b['to'][1]}))"
+        for b in load_config()["families"]["block_mixture"])
+    con.execute(f"""CREATE OR REPLACE TABLE votes AS
+        SELECT s.app_id, u.chapter, u.verse, u.verse_id, s.base_ga, m.family, s.reading_group
+        FROM scored s JOIN units u USING (app_id) JOIN witness_metadata m USING (base_ga)
+        WHERE m.votes {skip} ORDER BY s.app_id, s.base_ga""")
 
 
 def build(db_path: Path | None = None) -> dict:
-    cfg = load_config()
-    db_path = db_path or cfg.path("collation_db")
-    assign = assign_families(db_path)
-    if multi := assign.attrs.get("other_multi_member_clusters"):
-        print(f"WARNING: 'other' contains witnesses from {len(multi)} multi-member computed "
-              f"cluster(s) {multi}; they vote as one bloc. Inspect the clustering.")
-    fam = witness_weights(assign)
+    db_path = db_path or load_config().path("collation_db")
+    fam = assign_families(db_path)
     con = duckdb.connect(str(db_path))
-    con.execute("CREATE OR REPLACE TABLE witness_metadata AS SELECT * FROM fam")
+    con.register("_fam", fam)
+    con.execute("""CREATE OR REPLACE TABLE witness_metadata AS
+        SELECT f.*, coalesce(e.n_units, 0)::INT AS n_units, coalesce(e.n_verses, 0)::INT AS n_verses
+        FROM _fam f LEFT JOIN (
+            SELECT base_ga, count(*) AS n_units, count(DISTINCT verse_id) AS n_verses
+            FROM pick JOIN units USING (app_id) GROUP BY 1) e USING (base_ga)
+        ORDER BY f.base_ga""")
+    write_votes(con)
     con.close()
-    return {"witnesses": len(fam), "family_counts": fam.family.value_counts().to_dict()}
-
-
-def family_support(verse_id: str, db_path: Path | None = None) -> pd.DataFrame:
-    """For each reading of a verse: witness count vs DISTINCT-FAMILY count.
-
-    The contrast that catches genealogically-narrow readings: a reading with many witnesses
-    but only ONE family (e.g. a Byzantine-only addition) is genealogically weak despite a
-    big head-count.
-    """
-    cfg = load_config()
-    con = duckdb.connect(str(db_path or cfg.path("collation_db")), read_only=True)
-    df = con.execute(
-        """
-        SELECT r.app_id, r.reading_id, r.reading_type, r.is_lemma,
-               substr(r.reading_text,1,24) AS txt,
-               count(DISTINCT a.base_ga) AS n_wit,
-               count(DISTINCT m.family) FILTER (WHERE m.family IS NOT NULL) AS n_families,
-               string_agg(DISTINCT m.family, ',' ORDER BY m.family) AS families
-        FROM units u
-        JOIN readings r ON r.app_id=u.app_id
-        JOIN attestation a ON a.app_id=r.app_id AND a.reading_id=r.reading_id
-        LEFT JOIN witness_metadata m ON m.base_ga=a.base_ga
-        WHERE u.verse_id=? AND u.app_type='main' AND r.reading_type IS DISTINCT FROM 'lac'
-        GROUP BY 1,2,3,4,5 ORDER BY r.app_id, n_wit DESC
-        """,
-        [verse_id],
-    ).df()
-    con.close()
-    return df
+    return {"witnesses": len(fam), "family_counts": fam.family.value_counts().to_dict(),
+            "voting": int(fam.votes.sum())}
 
 
 def main() -> None:
     res = build()
-    print(f"Assigned families to {res['witnesses']} witnesses:")
-    for f, n in sorted(res["family_counts"].items(), key=lambda x: -x[1]):
-        print(f"  {f:12s} {n}")
+    print(f"{res['witnesses']} witnesses, {res['voting']} voting: {res['family_counts']}")
 
 
 if __name__ == "__main__":

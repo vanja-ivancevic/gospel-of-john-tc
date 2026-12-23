@@ -1,0 +1,23 @@
+{
+  "about": "Figures quoted from publications, kept apart from everything this project computes.",
+  "pericope_adulterae": "Across the whole tradition Maurice Robinson counts 1,495 continuous-text manuscripts with all or part of the passage (cited in Knust and Wasserman 2020, n. 38).",
+  "selection": "For the minuscules the editors compared test passages in chapters 1–10 and the text of chapter 18, and took 85% agreement with the majority text as the cut-off (Houghton et al. 2020). Papyri, majuscules and lectionaries are included as well. Ordinary Byzantine copies are under-represented, so the tradition as a whole is more uniform than these numbers suggest.",
+  "dates": "Dates come from handwriting and are mostly good to a century. Some are disputed by more: P66 and P75, dated to the third century in the Liste, have also been placed in the fourth (Nongbri 2014, 2016). A date tells when a copy was made. The text it carries can be older.",
+  "references": [
+    "Cameron, A. C., Gelbach, J. B. and Miller, D. L. 2008. Bootstrap-Based Improvements for Inference with Clustered Errors. Review of Economics and Statistics 90: 414–427.",
+    "Eder, M. 2015. Does size matter? Authorship attribution, small samples, big problem. Digital Scholarship in the Humanities 30(2): 167–182.",
+    "Edmondson, A. C. 2019. An Analysis of the Coherence-Based Genealogical Method Using Phylogenetics. PhD thesis, University of Birmingham.",
+    "Fee, G. D. 1968. Codex Sinaiticus in the Gospel of John. New Testament Studies 15: 23–44.",
+    "Houghton, H. A. G., Parker, D. C., Robinson, P. and Wachtel, K. 2020. The Editio Critica Maior of the Greek New Testament: Twenty Years of Digital Collaboration. Early Christianity 11: 97–117.",
+    "INTF. Kurzgefasste Liste, through the New Testament Virtual Manuscript Room.",
+    "Knust, J. and Wasserman, T. 2020. The Pericope of the Adulteress (John 7:53–8:11): A New Chapter in Its Textual Transmission. Svensk Exegetisk Årsbok 85: 22–55.",
+    "Nei, M. 1987. Molecular Evolutionary Genetics. Columbia University Press.",
+    "Nongbri, B. 2014. The Limits of Palaeographic Dating of Literary Papyri: Some Observations on the Date and Provenance of P. Bodmer II (P66). Museum Helveticum 71: 1–35.",
+    "Nongbri, B. 2016. Reconsidering the Place of Papyrus Bodmer XIV–XV (P75) in the Textual Criticism of the New Testament. Journal of Biblical Literature 135: 405–437.",
+    "Parker, D. C., Morrill, B. and Schmid, U. 2016. An Apparatus of the Greek Manuscripts for the Editio Critica Maior of the Gospel of John. Version 1.0. https://epapers.bham.ac.uk/id/eprint/3277/",
+    "Perrin, J. D. 2018. Family 13 in Saint John’s Gospel. NTTSD 58. Brill.",
+    "Thorpe, J. C. 2002. Multivariate Statistical Analysis for Manuscript Classification. TC 7.",
+    "Wasserman, T. and Gurry, P. J. 2017. A New Approach to Textual Criticism: An Introduction to the Coherence-Based Genealogical Method. SBL Press.",
+    "Welsby, A. S. 2014. A Textual Study of Family 1 in the Gospel of John. ANTF 45. De Gruyter."
+  ]
+}

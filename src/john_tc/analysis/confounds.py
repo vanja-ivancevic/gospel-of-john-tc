@@ -1,25 +1,21 @@
-"""RQ2 — does textual instability track CONFOUNDS rather than 'section'?
+"""Does disagreement between manuscripts follow the ordinary drivers of variation, or the section?
 
-A section can look more variable for mundane reasons, so control for the ordinary drivers of
-variation before reading anything into it:
+Outcome: `between`, the disagreement between groups in places per 100 words, one value per verse.
+The same model is fitted to `within`, the disagreement inside groups, to see whether both kinds of
+variation answer to the same things. Weighted least squares with weights = words, because the rate of
+a long verse is measured on more text.
 
-  coverage       - how many witnesses attest the verse (sampling)
-  verse_length   - longer verses have more opportunities to vary
-  n_lectionaries - lectionary/liturgical transmission (frequently-read text)
-  synoptic       - verses with Synoptic parallels invite harmonisation
+Controls  continuous-text manuscripts and lectionaries that have the verse, its length, groups present
+Focal     synoptic (parallel in another gospel), farewell (13-17), prologue (1:1-18), ch21
 
-Then ask whether a 'section' indicator (Prologue / Farewell / ch21 appendix vs body) adds
-anything beyond the confounds. Unit of analysis = verse.
+Verses of one chapter are not independent, so standard errors are clustered by chapter with a
+t(20) reference. Twenty-one clusters are few: the test that counts for a term spread over several
+chapters is the restricted wild cluster bootstrap (Cameron, Gelbach & Miller 2008), and its interval
+comes from inverting that same test. A term that lives in one chapter has no between-chapter
+replication, so neither applies; the prologue and chapter 21 are compared with every other stretch of
+John of the same length instead.
 
-Inference under dependence: adjacent verses in one gospel share scribes, coverage patches and
-discourse structure, so HC3 (heteroskedasticity-robust) errors assume away real dependence and
-overstate precision (Cameron & Miller 2015). Primary = chapter-CLUSTER-robust covariance; a
-restricted wild cluster bootstrap (Cameron, Gelbach & Miller 2008) backs the focal terms that
-span several clusters. A dummy carried by a single chapter (prologue, ch21 appendix) has a
-computable cluster-robust t (the between-cluster contrast) but it leans on one treated cluster
-and the wild bootstrap is degenerate for it (MacKinnon & Webb) — those terms are excluded from
-the bootstrap and read with the single-cluster caveat; the HC3 p-value travels beside them as
-the labelled independence-assuming bound.
+The data describe copying. Nothing here bears on who wrote a section or when.
 """
 from __future__ import annotations
 
@@ -28,347 +24,477 @@ from pathlib import Path
 import duckdb
 import numpy as np
 import pandas as pd
+from scipy import stats as sps
+from statsmodels.stats.multitest import multipletests
+from statsmodels.stats.outliers_influence import variance_inflation_factor
 
 from john_tc.config import load_config
+from john_tc.validate.interpolations import window_scan
+
+OUTCOMES = {"between": "between groups", "within": "inside groups"}
+CONTROLS = {"n_continuous": "continuous-text manuscripts", "n_lectionaries": "lectionaries",
+            "words": "verse length", "n_groups": "groups present"}
+SECTIONS = {"farewell": "Farewell discourse (13–17)", "prologue": "Prologue (1:1–18)",
+            "ch21": "Chapter 21"}
+LABELS = {"synoptic": "Parallel in another gospel", **SECTIONS, **CONTROLS}
+PASSION = (18, 19)
 
 
-def _section(chapter: int, verse: int) -> str:
+def _in_ranges(chapter: int, verse: int, ranges: list) -> bool:
+    return any(c == chapter and a <= verse <= b for c, a, b in ranges)
+
+
+def section(chapter: int, verse: int) -> str:
     if chapter == 1 and verse <= 18:
         return "prologue"
     if 13 <= chapter <= 17:
         return "farewell"
-    if chapter == 21:
-        return "appendix"
-    return "body"
-
-
-def _is_synoptic(chapter: int, verse: int) -> bool:
-    # Pericope list lives in config.yaml (synoptic_ranges; Aland, Synopsis Quattuor Evangeliorum).
-    return any(c == chapter and a <= verse <= b
-               for c, a, b in load_config()["synoptic_ranges"])
-
-
-def _verse_word_counts() -> dict[str, int]:
-    """Verse length in tokens from the MorphGNT lemma text (the same committed source the
-    stylometry control corpus uses). The previous proxy — the end offset of the last variation
-    unit — equals verse length only when a variant reaches the verse's final word and is
-    mechanically correlated with the unit count it is regressed beside."""
-    from john_tc.analysis.stylometry import load_book
-    df = load_book("Jn")
-    cnt = df.groupby(["chapter", "verse"]).size()
-    return {f"B04K{c}V{v}": int(n) for (c, v), n in cnt.items()}
+    return "ch21" if chapter == 21 else "body"
 
 
 def build_verse_table(db_path: Path | None = None) -> pd.DataFrame:
-    from john_tc.metrics.instability import verse_metrics
-
-    cfg = load_config()
-    db_path = db_path or cfg.path("collation_db")
-    con = duckdb.connect(str(db_path), read_only=True)
-    words = _verse_word_counts()
-    nlect = con.execute("""SELECT u.verse_id, count(DISTINCT a.base_ga) AS n_lectionaries
-        FROM units u JOIN readings r ON r.app_id=u.app_id
-        JOIN attestation a ON a.app_id=r.app_id AND a.reading_id=r.reading_id
-        WHERE u.app_type='main' AND a.base_ga LIKE 'L%' AND r.reading_type IS DISTINCT FROM 'lac'
-        GROUP BY 1""").df()
-    fam = con.execute("""SELECT verse_id, avg(family_instability) AS family_instability,
-                                avg(CAST(between_family_split AS DOUBLE)) AS between_family_split,
-                                count(*) AS n_units_fam
-                         FROM metrics_unit_family GROUP BY 1""").df()
-    # genealogical breadth per verse: between_family_split mechanically rises with how many
-    # families are co-extant, so n_families must be a control (not just raw coverage).
-    conf = con.execute("""
-        WITH att AS (SELECT DISTINCT u.verse_id, a.base_ga FROM units u JOIN readings r ON r.app_id=u.app_id
-            JOIN attestation a ON a.app_id=r.app_id AND a.reading_id=r.reading_id
-            WHERE u.app_type='main' AND r.reading_type IS DISTINCT FROM 'lac')
-        SELECT v.verse_id, count(DISTINCT coalesce(m.family,'other')) AS n_families
-        FROM att v LEFT JOIN witness_metadata m ON m.base_ga=v.base_ga GROUP BY 1""").df()
+    """One row per verse, in text order: outcomes, controls (z = standardised) and indicators."""
+    con = duckdb.connect(str(db_path or load_config().path("collation_db")), read_only=True)
+    df = con.execute("""
+        WITH l AS (SELECT verse_id, count(DISTINCT base_ga) AS n_lectionaries
+                   FROM pick JOIN units USING (app_id) WHERE base_ga LIKE 'L%' GROUP BY 1),
+             c AS (SELECT verse_id, sum(between) AS cited_between
+                   FROM metrics_unit WHERE NOT is_overlay GROUP BY 1)
+        SELECT v.chapter, v.verse, v.verse_id, v.between, v.within, v.sum_between, v.sum_within,
+               v.words, v.n_text, v.n_groups, v.n_split, v.n_variable,
+               coalesce(n_lectionaries, 0) AS n_lectionaries,
+               v.n_text - coalesce(n_lectionaries, 0) AS n_continuous,
+               100 * coalesce(cited_between, 0) / v.words AS cited_between
+        FROM metrics_verse v LEFT JOIN l USING (verse_id) LEFT JOIN c USING (verse_id)
+        ORDER BY v.chapter, v.verse""").df()
     con.close()
-
-    v = verse_metrics(db_path)[["chapter", "verse", "verse_id", "extant_base_ms"]]
-    n_all = len(v)
-    df = (v.merge(nlect, on="verse_id", how="left")
-            .merge(fam, on="verse_id", how="left").merge(conf, on="verse_id", how="left"))
-    df["n_lectionaries"] = df["n_lectionaries"].fillna(0)
-    before = len(df)
-    df = df.dropna(subset=["between_family_split"])
-    df = df[df.verse_id.isin(words)].copy()
-    df["verse_length"] = df.verse_id.map(words)      # tokens (MorphGNT), not last-unit offset
-    df.attrs["n_excluded"] = before - len(df)        # verses without family metrics (no cluster data)
-    df.attrs["n_all_verses"] = n_all
-    df["coverage"] = df["extant_base_ms"]
-    df["synoptic"] = df.apply(lambda r: int(_is_synoptic(r.chapter, r.verse)), axis=1)
-    df["section"] = df.apply(lambda r: _section(r.chapter, r.verse), axis=1)
+    for c in CONTROLS:
+        df[f"{c}_z"] = (df[c] - df[c].mean()) / (df[c].std(ddof=0) or 1.0)
+    where = list(zip(df.chapter, df.verse))
+    for name, ranges in load_config()["synoptic_ranges"].items():
+        df[name] = [float(_in_ranges(c, v, ranges)) for c, v in where]
+    df["synoptic"] = df.eusebius
+    for s in SECTIONS:
+        df[s] = [float(section(c, v) == s) for c, v in where]
+    df["passion"] = df.chapter.isin(PASSION).astype(float)
     return df
 
 
-def _z(s: pd.Series) -> pd.Series:
-    return (s - s.mean()) / s.std(ddof=0)
+class ClusterFit:
+    """Weighted least squares with a cluster-robust covariance and t(G-1) reference."""
+
+    def __init__(self, y, X: pd.DataFrame, w, cluster):
+        r = np.sqrt(np.asarray(w, dtype=float))
+        self.names = list(X.columns)
+        self.y, self.X = np.asarray(y, dtype=float) * r, X.to_numpy(dtype=float) * r[:, None]
+        codes = pd.factorize(np.asarray(cluster))[0]
+        self.D = np.eye(codes.max() + 1)[codes]             # verse x cluster membership
+        self.A = np.linalg.pinv(self.X.T @ self.X) @ self.X.T
+        self.b = self.A @ self.y
+        self.e = self.y - self.X @ self.b
+        n, k, G = len(self.y), np.linalg.matrix_rank(self.X), self.D.shape[1]
+        self.df = G - 1
+        scores = self.D.T @ (self.A.T * self.e[:, None])    # cluster x coefficient
+        self.se = np.sqrt(G / (G - 1) * (n - 1) / (n - k) * (scores ** 2).sum(0))
+        self._se_raw = np.sqrt((scores ** 2).sum(0))
+        yc = self.y - r * (r @ self.y) / (r @ r)
+        self.r2 = float(1 - self.e @ self.e / (yc @ yc))
+        self.r2_adj = float(1 - (1 - self.r2) * (n - 1) / (n - k))
+
+    def table(self) -> pd.DataFrame:
+        p = 2 * sps.t.sf(np.abs(self.b / self.se), self.df)
+        q = sps.t.ppf(0.975, self.df)
+        return pd.DataFrame({"coef": self.b, "se": self.se, "p_cluster": p,
+                             "lo": self.b - q * self.se, "hi": self.b + q * self.se},
+                            index=self.names)
+
+    def wild_bootstrap(self, term: str, signs: np.ndarray, alpha: float = 0.05) -> dict:
+        """Restricted wild cluster bootstrap: p for 'no effect' and the interval that inverts it.
+
+        `signs` (draws x clusters of ±1) is one fixed matrix for every candidate value, so p is a
+        steady function of the candidate and bisection finds the ends of the interval."""
+        j = self.names.index(term)
+        a, x = self.A[j], self.X[:, j]
+        Xr = np.delete(self.X, j, axis=1)
+        Q = np.linalg.pinv(Xr)
+
+        def parts(v):
+            """Per cluster h: what flipping its restricted residuals does to b_j and to its scores."""
+            E = (v - Xr @ (Q @ v))[:, None] * self.D
+            return a @ E, self.D.T @ (a[:, None] * (E - self.X @ (self.A @ E)))
+        (by, Cy), (bx, Cx) = parts(self.y), parts(x)
+
+        def p(b0: float) -> float:
+            b, C = by - b0 * bx, Cy - b0 * Cx
+            t = np.abs(signs @ b) / np.sqrt(((signs @ C.T) ** 2).sum(1))
+            obs = abs(self.b[j] - b0) / self._se_raw[j]
+            return float((1 + (t >= obs * (1 - 1e-12)).sum()) / (len(signs) + 1))
+
+        def edge(side: int) -> float:
+            step = self.se[j]
+            inner, outer = self.b[j], self.b[j] + side * 2 * step
+            while p(outer) > alpha:
+                step *= 2
+                if step > 1e4 * self.se[j]:
+                    return side * np.inf
+                inner, outer = outer, outer + side * step
+            for _ in range(40):
+                mid = (inner + outer) / 2
+                inner, outer = (mid, outer) if p(mid) > alpha else (inner, mid)
+            return float((inner + outer) / 2)
+        return {"p": p(0.0), "lo": edge(-1), "hi": edge(1)}
 
 
-_CONTROLS = ["coverage_z", "verse_length_z", "n_lectionaries_z", "n_families_z"]
+def _design(df: pd.DataFrame, terms: list[str]) -> pd.DataFrame:
+    X = df[[f"{c}_z" for c in CONTROLS] + terms].rename(columns={f"{c}_z": c for c in CONTROLS})
+    X.insert(0, "intercept", 1.0)
+    return X
 
 
-def _crve_t(X: np.ndarray, y: np.ndarray, codes: np.ndarray, focal_idx: int) -> float:
-    """Cluster-robust t-statistic for one coefficient (score-by-cluster CRVE)."""
-    XtX_inv = np.linalg.pinv(X.T @ X)
-    beta = XtX_inv @ (X.T @ y)
-    e = y - X @ beta
-    G = int(codes.max()) + 1
-    meat = np.zeros((X.shape[1], X.shape[1]))
-    for c in range(G):
-        m = codes == c
-        if not m.any():
-            continue
-        s = X[m].T @ e[m]
-        meat += np.outer(s, s)
-    V = XtX_inv @ meat @ XtX_inv
-    denom = float(np.sqrt(max(V[focal_idx, focal_idx], 1e-300)))
-    return float(beta[focal_idx] / denom)
-
-
-def wild_cluster_p(df: pd.DataFrame, formula: str, term: str, B: int, seed: int,
-                   cluster_col: str = "chapter") -> float:
-    """Restricted wild cluster bootstrap p-value for one coefficient (Cameron, Gelbach & Miller
-    2008): Rademacher weights at the CLUSTER level perturb null-imposed residuals, so the null
-    distribution preserves within-chapter dependence. Valid when the term varies across several
-    clusters; a single-treated-cluster term is degenerate by construction and must not use this."""
-    from patsy import dmatrices
-
-    y, X = dmatrices(formula, df, return_type="dataframe")
-    y = y.iloc[:, 0].to_numpy(dtype=float)
-    Xn = X.to_numpy(dtype=float)
-    codes, _ = pd.factorize(df[cluster_col])
-    j = list(X.columns).index(term)
-    Xr = np.delete(Xn, j, axis=1)
-    br = np.linalg.pinv(Xr.T @ Xr) @ (Xr.T @ y)
-    e = y - Xr @ br
-    t_obs = _crve_t(Xn, y, codes, j)
-    rng = np.random.default_rng(seed)
-    G = int(codes.max()) + 1
-    count = 0
-    for _ in range(B):
-        v = rng.choice([-1.0, 1.0], size=G)
-        t_star = _crve_t(Xn, e * v[codes], codes, j)
-        if abs(t_star) >= abs(t_obs):
-            count += 1
-    return (count + 1) / (B + 1)
-
-
-def run(dv: str = "between_family_split", db_path: Path | None = None) -> dict:
-    import statsmodels.api as sm
-    import statsmodels.formula.api as smf
-    from statsmodels.stats.multitest import multipletests
-    from statsmodels.stats.outliers_influence import variance_inflation_factor
-
+def _signs(n_clusters: int) -> np.ndarray:
     cfg = load_config()
-    df = build_verse_table(db_path).copy()
-    for c in ["coverage", "verse_length", "n_lectionaries", "n_families"]:
-        df[c + "_z"] = _z(df[c])
-    ctrl = " + ".join(_CONTROLS)
-    full_f = f"{dv} ~ {ctrl} + synoptic + C(section, Treatment('body'))"
-    red_f = f"{dv} ~ {ctrl} + synoptic"
-    # PRIMARY: chapter-cluster-robust covariance (dependence-aware; G=21 is few-cluster, so focal
-    # terms also get the restricted wild cluster bootstrap). SECONDARY: HC3, kept as the labelled
-    # independence-assuming bound (its p-values are smaller precisely where they assume too much).
-    full_hc3 = smf.ols(full_f, data=df).fit(cov_type="HC3")
-    full = smf.ols(full_f, data=df).fit(cov_type="cluster",
-                                        cov_kwds={"groups": df["chapter"], "use_correction": True})
-    red = smf.ols(red_f, data=df).fit(cov_type="cluster",
-                                      cov_kwds={"groups": df["chapter"], "use_correction": True})
+    rng = np.random.default_rng(cfg["seed"])
+    return rng.choice([-1.0, 1.0], size=(cfg["stats"]["wcb_bootstrap"], n_clusters))
 
-    coefs = full.params.drop("Intercept")
-    p_cl = full.pvalues.drop("Intercept")
-    p_hc3 = full_hc3.pvalues.drop("Intercept")
-    fdr = multipletests(p_hc3.values, method="fdr_bh")[1]
-    table = pd.DataFrame({"coef": coefs.values, "p_cluster": p_cl.values, "p_hc3": p_hc3.values,
-                          "p_fdr": fdr}, index=coefs.index).round(4)
-    # Does 'section' add signal beyond confounds? Wald test on the section dummies. TWO versions:
-    # the CRVE Wald is UNRELIABLE here because the test is dominated by the prologue dummy, whose
-    # cluster-robust variance collapses when the term is carried by a single cluster (the treated
-    # cluster's own score contribution is zero by the first-order conditions) — so the reported
-    # section test uses the HC3 covariance, labelled as independence-assuming. Per-term cluster
-    # p-values for the multi-chapter terms (synoptic, farewell) remain the primary evidence.
-    section_terms = [t for t in full.params.index if "section" in t]
-    R = np.zeros((len(section_terms), len(full.params)))
-    for i, t in enumerate(section_terms):
-        R[i, full.params.index.get_loc(t)] = 1.0
-    wald_cl = full.wald_test(R, use_f=False, scalar=True)
-    wald_hc3 = full_hc3.wald_test(R, use_f=False, scalar=True)
-    section_p = float(np.squeeze(wald_hc3.pvalue))
 
-    # How many chapters carry each focal indicator? A dummy active in ONE chapter has no
-    # between-cluster variation: cluster-level inference is unavailable for it by construction.
-    treated = {t: int(df[term_mask(df, t)].chapter.nunique())
-               for t in ["synoptic", *section_terms]}
+def chance_share(units: pd.DataFrame, draws: int) -> float:
+    """How much of the verse-to-verse variance would appear if places fell on verses at random.
 
-    # restricted WCB p-values, focal terms only, and only where the term spans >= 3 chapters
-    wcb = {}
-    for t in ["synoptic", *section_terms]:
-        if treated[t] >= 3:
-            wcb[t] = wild_cluster_p(df, full_f, t, B=cfg["stats"]["wcb_bootstrap"],
-                                    seed=cfg["seed"])
-    # collinearity diagnostics (HC3 SEs inflate under collinearity; report VIFs)
-    Xv = df[_CONTROLS + ["synoptic"]].assign(_const=1.0)
-    vif = {c: round(float(variance_inflation_factor(Xv.values, i)), 2)
-           for i, c in enumerate(Xv.columns) if c != "_const"}
-    # functional-form sensitivity: the DV is a bounded proportion, so refit as a fractional
-    # (quasi-binomial logit) GLM with the SAME cluster-robust covariance, so the check is
-    # comparable to the headline (unweighted — verse-level unit of analysis).
-    alpha = cfg["stats"]["fdr_alpha"]
-    glm_focal = {}
-    try:
-        glm = smf.glm(full_f, data=df, family=sm.families.Binomial()).fit(
-            cov_type="cluster", cov_kwds={"groups": df["chapter"]})
-        for t in ["synoptic", *section_terms]:
-            glm_focal[t] = {"coef": round(float(glm.params[t]), 4),
-                            "p": round(float(glm.pvalues[t]), 4)}
-    except Exception as e:  # pragma: no cover - GLM is a sensitivity check only
-        glm_focal = {"error": str(e)}
+    `units` has verse, span (addresses covered), value and words (of its verse). Values are shuffled
+    among units of the same span, so each verse keeps its units and their lengths and only the
+    question of which places disagree is left to chance. Mean variance over draws / observed."""
+    rng = np.random.default_rng(load_config()["seed"])
+    code, W = pd.factorize(units.verse)[0], units.groupby("verse", sort=False).words.first().to_numpy()
+    pools = [np.asarray(i) for i in units.reset_index(drop=True).groupby("span").indices.values()]
+    d = units.value.to_numpy(dtype=float)
+    mean = d.sum() / W.sum()
 
-    focal_p = {t: float(p_hc3[t]) for t in ["synoptic", *section_terms]}
-    return {
-        "dv": dv, "n": int(len(df)),
-        "n_excluded": int(df.attrs.get("n_excluded", 0)),
-        "n_all_verses": int(df.attrs.get("n_all_verses", 0)),
-        "n_clusters": int(df.chapter.nunique()),
-        "treated_clusters": treated, "wcb_p": wcb,
-        "r2_full": round(full.rsquared, 4), "r2_reduced": round(red.rsquared, 4),
-        "section_wald_chi2": round(float(np.squeeze(wald_hc3.statistic)), 3),
-        "section_p": section_p,
-        "section_wald_chi2_cluster": round(float(np.squeeze(wald_cl.statistic)), 3),
-        "section_p_cluster": float(np.squeeze(wald_cl.pvalue)),
-        "section_adds_signal": bool(section_p < alpha),
-        "coefficients": table, "vif": vif, "focal_p": focal_p, "glm_focal": glm_focal,
+    def spread(x):
+        return float((W * (np.bincount(code, x) / W - mean) ** 2).sum())
+    total = 0.0
+    for _ in range(draws):
+        x = np.empty_like(d)
+        for i in pools:
+            x[i] = d[rng.permutation(i)]
+        total += spread(x)
+    return total / draws / spread(d)
+
+
+def _units(db_path: Path | None, outcome: str) -> pd.DataFrame:
+    con = duckdb.connect(str(db_path or load_config().path("collation_db")), read_only=True)
+    df = con.execute(f"""SELECT u.verse_id AS verse, app_to - app_from AS span, v.words,
+                                coalesce(u.{outcome}, 0) AS value
+                         FROM metrics_unit u JOIN metrics_verse v USING (verse_id)
+                         WHERE counted ORDER BY u.chapter, u.verse, app_from""").df()
+    con.close()
+    return df
+
+
+def placement(df: pd.DataFrame, outcome: str, term: str) -> dict:
+    """Exact placement test: the section against every stretch of the same number of verses.
+
+    For each position, the coefficient of an indicator for that stretch with the controls and the
+    parallels partialled out. Two-sided p = share of positions at least as far from zero."""
+    r = np.sqrt(df.words.to_numpy(dtype=float))
+    X = _design(df, ["synoptic"]).to_numpy() * r[:, None]
+    at = np.flatnonzero(df[term].to_numpy())
+    k, start, n = len(at), int(at[0]), len(df)
+    W = np.zeros((n, n - k + 1))
+    for i in range(n - k + 1):
+        W[i:i + k, i] = r[i:i + k]
+    y = df[outcome].to_numpy() * r
+    P = np.linalg.pinv(X)
+    ry, RW = y - X @ (P @ y), W - X @ (P @ W)
+    coef = RW.T @ ry / (RW ** 2).sum(0)
+    low, far = window_scan(coef, start, k, largest=False), window_scan(np.abs(coef), start, k)
+    inside = df.iloc[at]
+    return {"coef": float(coef[start]), "p": far["p"], "rank_low": low["rank"],
+            "rank_far": far["rank"], "n_windows": low["n_windows"], "n_verses": k,
+            "next_verse": df.verse_id.iloc[low["next_start"]], "next_coef": low["next_value"],
+            "rate": float(100 * inside[f"sum_{outcome}"].sum() / inside.words.sum()),
+            "n_split": int(inside.n_split.sum()), "n_variable": int(inside.n_variable.sum())}
+
+
+def shift_test(df: pd.DataFrame, outcome: str) -> dict:
+    """Slide the whole pattern of parallels along the gospel, wrapping at the end, and refit each time.
+
+    Every shift keeps how the parallels cluster and leaves controls and sections in place, so this
+    checks the parallel estimate without treating chapters as the independent units."""
+    r = np.sqrt(df.words.to_numpy(dtype=float))
+    X = _design(df, list(SECTIONS)).to_numpy() * r[:, None]
+    code, y, P = df.synoptic.to_numpy(dtype=float), df[outcome].to_numpy() * r, np.linalg.pinv(X)
+    W = np.column_stack([np.roll(code, i) for i in range(len(df))]) * r[:, None]
+    RW = W - X @ (P @ W)
+    coef = RW.T @ y / (RW ** 2).sum(0)
+    far = window_scan(np.abs(coef), 0, 1)
+    return {"coef": float(coef[0]), "rank_far": far["rank"], "n_shifts": len(coef), "p": far["p"]}
+
+
+def _sensitivity(df: pd.DataFrame, signs: np.ndarray) -> pd.DataFrame:
+    """The parallel-passage estimate for disagreement between groups under other defensible choices."""
+    focal = ["synoptic", *SECTIONS]
+    fixed = pd.get_dummies(df.chapter, prefix="ch").astype(float)
+    fe = pd.concat([_design(df, ["synoptic"]).drop(columns="intercept"), fixed], axis=1)
+    aside = df.verse_id.isin(sum((load_config()["validation"][k] for k in
+                                  ("pericope_adulterae", "known_interpolations")), []))
+    d = df.drop(columns="synoptic")
+    runs = {
+        "main model": ("between", df, _design(df, focal), df.words),
+        "within chapters (chapter fixed effects)": ("between", df, fe, df.words),
+        "without chapters 18–19": ("between", *_keep(df, ~df.chapter.isin(PASSION), focal)),
+        "with a term for the Passion (18–19)": (
+            "between", df, _design(df, [*focal, "passion"]), df.words),
+        "without 7:53–8:11 and 5:4": ("between", *_keep(df, ~aside, focal)),
+        "longer variants (overlays) left out": (
+            "cited_between", df, _design(df, focal), df.words),
+        "every verse weighted equally": (
+            "between", df, _design(df, focal), np.ones(len(df))),
+        "parallels coded as whole episodes": (
+            "between", df, _design(d.rename(columns={"episodes": "synoptic"}), focal), df.words),
     }
+    rows = []
+    for name, (y, sub, X, w) in runs.items():
+        fit = ClusterFit(sub[y], X, w, sub.chapter)
+        code = X["synoptic"]
+        rows.append({"model": name, "n": len(sub), "coef": fit.b[fit.names.index("synoptic")],
+                     **fit.wild_bootstrap("synoptic", signs[:, :fit.D.shape[1]]),
+                     "n_parallel": int(code.sum()),
+                     "n_mixed_chapters": int(code.groupby(sub.chapter).nunique().eq(2).sum())})
+    return pd.DataFrame(rows).set_index("model")
 
 
-def term_mask(df: pd.DataFrame, term: str) -> pd.Series:
-    """Boolean Series of the rows a patsy term is active on (for treated-cluster counts)."""
-    if term == "synoptic":
-        return df["synoptic"] == 1
-    if "prologue" in term:
-        return (df.chapter == 1) & (df.verse <= 18)
-    if "appendix" in term:
-        return df.chapter == 21
-    if "farewell" in term:
-        return df.chapter.between(13, 17)
-    raise ValueError(f"unknown term {term}")
+def _keep(df: pd.DataFrame, mask: pd.Series, focal: list[str]) -> tuple:
+    sub = df[mask]
+    return sub, _design(sub, focal), sub.words
 
 
-def focal_fdr(dvs: tuple[str, ...] = ("between_family_split", "family_instability"),
-              db_path: Path | None = None) -> dict:
-    """THE declared multiple-testing family: the FOCAL hypotheses (synoptic + section terms)
-    across BOTH outcomes, BH-corrected together — on the HC3 (independence-assuming) p-values.
-
-    Returns {(dv, term): {p, q, survives}}. Two of the four terms (prologue, ch21) have no
-    cluster-level alternative (single treated chapter), so this family is the only one that
-    spans all four; the multi-chapter terms additionally carry cluster-robust and wild-cluster-
-    bootstrap p-values reported beside it (see run()/'wcb_p' and the coefficient table)."""
-    from statsmodels.stats.multitest import multipletests
-
+def bh_family(p: dict) -> dict:
+    """Benjamini-Hochberg over every focal test of both outcomes: {key: {p, q, survives}}."""
     alpha = load_config()["stats"]["fdr_alpha"]
-    pool = []
-    for dv in dvs:
-        r = run(dv, db_path)
-        pool.extend((dv, t, p) for t, p in r["focal_p"].items())
-    if not pool:
-        return {}
-    qs = multipletests([p for _, _, p in pool], method="fdr_bh")[1]
-    return {(dv, t): {"p": p, "q": float(q), "survives": bool(q < alpha)}
-            for (dv, t, p), q in zip(pool, qs)}
+    q = multipletests(list(p.values()), method="fdr_bh")[1]
+    return {k: {"p": float(v), "q": float(x), "survives": bool(x < alpha)}
+            for (k, v), x in zip(p.items(), q)}
 
 
-def write_report(path: Path | None = None, db_path: Path | None = None) -> Path:
-    cfg = load_config()
-    path = path or cfg.path("reports") / "analysis" / "CONFOUNDS.md"
+def run(db_path: Path | None = None) -> dict:
+    """Keys: n, n_clusters, n_parallel, n_short_groups, treated_chapters, outcomes, family,
+    sensitivity, shift, vif.
+
+    outcomes[between|within] -> coefficients (coef, se, p_cluster, lo, hi, p_test), placement, r2,
+    r2_adj, r2_controls, chance_share, mean. family -> {(outcome, term): {p, q, survives}}."""
+    df, cfg = build_verse_table(db_path), load_config()["stats"]
+    focal = ["synoptic", *SECTIONS]
+    signs = _signs(df.chapter.nunique())
+    treated = {t: int(df[df[t] == 1].chapter.nunique()) for t in focal}
+    treated["n_groups"] = int(df[df.n_groups < df.n_groups.max()].chapter.nunique())
+    local = [t for t, n in treated.items() if n < cfg["min_treated_chapters"]]
+    outcomes, tests = {}, {}
+    for y in OUTCOMES:
+        full = ClusterFit(df[y], _design(df, focal), df.words, df.chapter)
+        table = full.table()
+        table["p_test"] = np.nan
+        table.loc[local, ["se", "p_cluster", "lo", "hi"]] = np.nan
+        placed = {}
+        for t in focal:
+            if t not in local:
+                b = full.wild_bootstrap(t, signs)
+                table.loc[t, ["lo", "hi", "p_test"]] = b["lo"], b["hi"], b["p"]
+            else:
+                placed[t] = placement(df, y, t)
+                table.loc[t, "p_test"] = placed[t]["p"]
+            tests[(y, t)] = float(table.loc[t, "p_test"])
+        outcomes[y] = {
+            "coefficients": table.drop(index="intercept"), "placement": placed, "r2": full.r2,
+            "r2_adj": full.r2_adj,
+            "r2_controls": ClusterFit(df[y], _design(df, []), df.words, df.chapter).r2,
+            "chance_share": chance_share(_units(db_path, y), cfg["chance_draws"]),
+            "mean": float(100 * df[f"sum_{y}"].sum() / df.words.sum())}
+    X = _design(df, focal)
+    return {"n": len(df), "n_clusters": int(df.chapter.nunique()), "treated_chapters": treated,
+            "n_parallel": int(df.synoptic.sum()), "outcomes": outcomes, "family": bh_family(tests),
+            "sensitivity": _sensitivity(df, signs), "shift": shift_test(df, "between"),
+            "n_short_groups": int((df.n_groups < df.n_groups.max()).sum()),
+            "vif": {c: round(float(variance_inflation_factor(X.to_numpy(), i)), 2)
+                    for i, c in enumerate(X.columns) if c != "intercept"}}
+
+
+def _p(p: float) -> str:
+    return "p < 0.001" if p < 0.001 else f"p = {p:.3f}"
+
+
+def _cell(p: float) -> str:
+    return "n/a" if pd.isna(p) else "<0.001" if p < 0.001 else f"{p:.3f}"
+
+
+def _places(x: float) -> str:
+    return f"{abs(x):.2f} {'more' if x >= 0 else 'fewer'}"
+
+
+def _ref(verse_id: str) -> str:
+    return verse_id.removeprefix("B04K").replace("V", ":")
+
+
+def chance_sentence(share: float) -> str:
+    size = "at least as large" if share >= 1 else f"about {share:.0%} as large"
+    slack = load_config()["stats"]["little_change"]
+    return (f"If the same places of disagreement fell on verses at random, the variance between verses "
+            f"would be {size} (an approximation), so {'little' if share > 1 - slack else 'a sizeable part'} is open to any verse-level model.")
+
+
+def verdict(d: dict, n_tests: int) -> str:
+    """The one sentence that says whether a focal test counts as a finding."""
+    alpha = load_config()["stats"]["fdr_alpha"]
+    return (f"This {'clears' if d['survives'] else 'does not clear'} the declared threshold "
+            f"(q = {d['q']:.3f} over {n_tests} tests, limit {alpha}).")
+
+
+def placement_sentence(name: str, d: dict, q: float | None = None) -> str:
+    k, n, p = d["n_verses"], d["n_windows"], _p(d["p"]) + (f", q = {q:.3f}" if q is not None else "")
+    if d["rank_low"] == 1:
+        rank = f"No other {k}-verse stretch of John scores as low ({n} positions, {p})"
+    elif d["rank_low"] == n:
+        rank = f"No other {k}-verse stretch of John scores as high ({n} positions, {p})"
+    else:
+        rank = (f"{d['rank_far']} of the {n} stretches of {k} verses lie at least as far from their "
+                f"expected value ({p})")
+    return (f"{name}: {_places(d['coef'])} places per 100 words than coverage, length, lectionary use "
+            f"and parallels predict. {rank}.")
+
+
+def shift_sentence(main: float, other: float, name: str) -> str:
+    """How an estimate moves under another choice, worded from its size and sign."""
+    share, slack = other / main if main else np.nan, load_config()["stats"]["little_change"]
+    if share < 0:
+        how = "reverses its sign"
+    elif share < 1 - slack:
+        how = f"shrinks it to {share:.0%} of its size"
+    elif share <= 1 + slack:
+        how = "changes it little"
+    else:
+        how = f"raises it to {share:.0%} of its size"
+    return f"{name} {how} ({other:+.2f})"
+
+
+def shift_line(d: dict) -> str:
+    return (f"Sliding the whole pattern of parallels along the gospel gives an estimate at least this "
+            f"far from zero at {d['rank_far']} of {d['n_shifts']} positions, the actual one included "
+            f"({_p(d['p'])}).")
+
+
+def same_sentence(fam: dict) -> str:
+    """Do the two outcomes agree on which terms count?"""
+    sets = [{t for (o, t), d in fam.items() if o == y and d["survives"]} for y in OUTCOMES]
+    if sets[0] == sets[1]:
+        return ("The same terms clear the threshold for variation between and inside groups."
+                if sets[0] else "No term clears the threshold for either kind of variation.")
+    names = ", ".join(LABELS[t] for t in sorted(sets[0] ^ sets[1]))
+    return f"Variation between and inside groups differ here: only one of them follows {names}."
+
+
+def summary_lines(r: dict) -> list[str]:
+    b, fam, s = r["outcomes"]["between"], r["family"], r["sensitivity"]
+    n, w = len(fam), r["outcomes"]["within"]["coefficients"]
+    syn, far = b["coefficients"].loc["synoptic"], b["coefficients"].loc["farewell"]
+    ep, wi = (s.loc[k] for k in ("parallels coded as whole episodes",
+                                 "within chapters (chapter fixed effects)"))
+    lines = [
+        f"**Parallels in other gospels.** Verses that Eusebius's tables pair with another gospel "
+        f"({r['n_parallel']} of {r['n']}) show {_places(syn.coef)} places of disagreement per 100 words "
+        f"than comparable verses (95% interval {syn.lo:+.2f} to {syn.hi:+.2f}, {_p(syn.p_test)}; gospel "
+        f"mean {b['mean']:.2f}). {verdict(fam[('between', 'synoptic')], n)}",
+        "**How firm that estimate is.** "
+        + shift_sentence(syn.coef, wi.coef, "Comparing verses only within their chapter")
+        + f", 95% interval {wi.lo:+.2f} to {wi.hi:+.2f}; " + shift_sentence(syn.coef, s.loc["without chapters 18–19", "coef"],
+                                "leaving out the Passion chapters")
+        + "; " + shift_sentence(syn.coef, ep.coef, "coding whole shared episodes instead")
+        + f", 95% interval {ep.lo:+.2f} to {ep.hi:+.2f}. " + shift_line(r["shift"])
+        + " Shared wording cannot be separated from narrative genre or church reading in these data.",
+        "**Prologue (1:1–18).** " + placement_sentence("Disagreement between groups",
+                                                       b["placement"]["prologue"])
+        + " " + verdict(fam[("between", "prologue")], n),
+        f"**Farewell discourse and chapter 21.** Chapters 13–17 show {_places(far.coef)} places per 100 "
+        f"words than comparable verses (95% interval {far.lo:+.2f} to {far.hi:+.2f}, {_p(far.p_test)}, "
+        f"q = {fam[('between', 'farewell')]['q']:.3f}). "
+        + placement_sentence("Chapter 21", b["placement"]["ch21"], fam[("between", "ch21")]["q"]),
+        "**Inside the groups.** The same model for two manuscripts of one group gives "
+        + ", ".join(f"{name} {w.loc[t, 'coef']:+.2f} (q = {fam[('within', t)]['q']:.3f})"
+                    for t, name in (("synoptic", "parallels"), ("farewell", "chapters 13–17"),
+                                    ("prologue", "the Prologue"), ("ch21", "chapter 21")))
+        + ". " + same_sentence(fam)]
+    lines.append(f"**What the model leaves open.** It accounts for {b['r2']:.0%} of the variance "
+                 f"between verses. {chance_sentence(b['chance_share'])}")
+    return lines
+
+
+def write_report(result: dict | None = None, path: Path | None = None) -> Path:
+    r = result or run()
+    path = path or load_config().path("reports") / "analysis" / "CONFOUNDS.md"
     path.parent.mkdir(parents=True, exist_ok=True)
-    alpha = cfg["stats"]["fdr_alpha"]
-
-    L = ["# RQ2 — confound-controlled regression of textual instability", "",
-         "Controls: coverage, verse length (tokens, MorphGNT), lectionary use, **and number of "
-         "families** (the between-family-split outcome mechanically rises with how many families "
-         "are co-extant, so family count is a confound, not just raw coverage). Unit of analysis = "
-         "verse.", "",
-         "**Inference under dependence.** Adjacent verses share scribes, coverage patches and "
-         "discourse structure, so the PRIMARY standard errors are chapter-cluster-robust "
-         "(Cameron & Miller 2015, *J. Hum. Res.* 50:317); HC3 addresses heteroskedasticity only "
-         "and is kept as a labelled secondary — an independence-assuming LOWER bound on "
-         "uncertainty (its p-values are smaller precisely where they assume too much). With 21 "
-         "chapters the cluster asymptotics are themselves marginal, so the focal terms that span "
-         "several chapters also carry a restricted wild cluster bootstrap p-value (Cameron, "
-         "Gelbach & Miller 2008, *REStat* 90:414). A dummy carried by a SINGLE chapter (prologue, "
-         "ch21) has a computable cluster-robust t, but it leans on that one cluster, and the wild "
-         "cluster bootstrap cannot independently validate it: with one treated cluster the "
-         "bootstrap t merely flips sign with that cluster's Rademacher weight (MacKinnon & Webb), "
-         "so those terms are excluded from the bootstrap and read with the single-cluster caveat. "
-         "BH-FDR runs over the focal hypotheses across both outcomes (independence-assuming "
-         "family).", "",
-         "An unweighted fractional quasi-binomial logit GLM with the same cluster-robust "
-         "covariance is the functional-form sensitivity check (the outcome is a bounded "
-         "proportion); where it disagrees with the OLS line, that is stated rather than buried.", ""]
-    results = {}
-    for dv in ("between_family_split", "family_instability"):
-        r = run(dv, db_path)
-        results[dv] = r
-        L += [f"## DV: {dv}  (n={r['n']} of {r['n_all_verses']} verses; "
-              f"{r['n_excluded']} excluded: no family metrics — verse not covered by any labelled "
-              f"family at a multi-family unit; {r['n_clusters']} clusters)", "",
-              f"- R² full = {r['r2_full']}, R² confounds-only = {r['r2_reduced']}",
-              f"- Section adds signal beyond confounds? **{r['section_adds_signal']}** "
-              f"(Wald χ²={r['section_wald_chi2']}, HC3 p={r['section_p']:.4g}; labelled "
-              "independence-assuming — the CRVE Wald for this test is dominated by the "
-              "single-treated-cluster prologue dummy and is not credible: "
-              f"χ²={r['section_wald_chi2_cluster']}, p={r['section_p_cluster']:.2g})",
-              f"- VIF (collinearity): {r['vif']}", "",
-              "| predictor | coef (β) | p (cluster, primary) | p (HC3, lower bound) | "
-              "p (FDR, HC3 family) |", "|--|--|--|--|--|"]
-        for name, row in r["coefficients"].iterrows():
-            L.append(f"| {name} | {row.coef:+.4f} | {row.p_cluster:.4g} | {row.p_hc3:.4g} | "
-                     f"{row.p_fdr:.4g} |")
-        if r["wcb_p"]:
-            L += ["", "Restricted wild cluster bootstrap (B="
-                  f"{cfg['stats']['wcb_bootstrap']}, Rademacher by chapter): "
-                  + ", ".join(f"{t}: p={p:.4g}" for t, p in r["wcb_p"].items())
-                  + ". Terms active in a single chapter (prologue, ch21) are omitted by design — "
-                  "see the inference note above."]
-        if isinstance(r["glm_focal"], dict) and "error" not in r["glm_focal"]:
-            L += ["", "GLM (fractional logit, cluster-robust) sensitivity on focal terms: "
-                  + ", ".join(f"{t}: β={d['coef']:+.3f}, p={d['p']:.3g}"
-                              for t, d in r["glm_focal"].items())]
+    cfg = load_config()["stats"]
+    L = ["# What does disagreement between manuscripts follow?", "",
+         *[f"- {x}" for x in summary_lines(r)], "",
+         "## Method", "",
+         f"One row per verse, all {r['n']} verses. The outcome is the number of places per 100 words "
+         "where two manuscripts from different groups are expected to differ; verses are weighted by "
+         "their words. A second model takes the same rate for two manuscripts of one group.", "",
+         f"Standard errors are clustered by chapter with a t({r['n_clusters'] - 1}) reference. For terms "
+         "spread over several chapters the test and interval come from a restricted wild cluster "
+         f"bootstrap ({cfg['wcb_bootstrap']} draws; Cameron, Gelbach & Miller 2008). The Prologue and "
+         "chapter 21 each sit in one chapter, where cluster methods have nothing to compare, so they "
+         "are placed among all stretches of John with the same number of verses. That test is exact "
+         "and assumes the text behaves alike along its length. Neighbouring positions overlap: John has "
+         "room for "
+         + " and ".join(f"{r['n'] // d['n_verses']} separate stretches of {d['n_verses']} verses"
+                        for d in r["outcomes"]["between"]["placement"].values())
+         + ", so the rank is a sturdier statement than the p-value.", "",
+         f"All {len(r['family'])} focal tests form one Benjamini–Hochberg family.", "",
+         f"Parallels span {r['treated_chapters']['synoptic']} chapters. The coding follows Eusebius's "
+         "canon tables, the parallels that many gospel manuscripts carry in their margins; some pair "
+         "verses by theme with little shared wording. An earlier version of this study coded whole shared "
+         "episodes; that coding is kept in the last table. A group is missing "
+         f"in {r['n_short_groups']} verses, so the groups control mainly marks those verses.", ""]
+    for y, label in OUTCOMES.items():
+        o = r["outcomes"][y]
+        L += [f"## Disagreement {label}", "",
+              f"Mean {o['mean']:.2f} places per 100 words. R² = {o['r2']:.3f} (adjusted "
+              f"{o['r2_adj']:.3f}; controls alone {o['r2_controls']:.3f}). "
+              + chance_sentence(o["chance_share"]), "",
+              f"| term | estimate | 95% interval | p (cluster t, {r['n_clusters'] - 1} df) | p (test) | "
+              "q |", "|--|--|--|--|--|--|"]
+        for t, c in o["coefficients"].iterrows():
+            q = r["family"].get((y, t))
+            ci = "n/a" if pd.isna(c.lo) else f"{c.lo:+.2f} to {c.hi:+.2f}"
+            test, qv = (_cell(c.p_test), _cell(q["q"])) if q else ("control", "control")
+            L.append(f"| {LABELS[t]} | {c.coef:+.2f} | {ci} | {_cell(c.p_cluster)} | {test} | {qv} |")
+        L += ["", "Controls are per standard deviation. The test is the placement test for the Prologue "
+              "and chapter 21 and the wild cluster bootstrap for the other focal terms. Cluster columns "
+              f"read n/a where a term varies in fewer than {cfg['min_treated_chapters']} chapters. For the "
+              "Prologue and chapter 21 the estimate in the table compares them with verses outside every "
+              "named section; the placement test below compares them with all other verses, so its "
+              "estimates differ slightly.", ""]
+        for t, d in o["placement"].items():
+            L.append(f"- {placement_sentence(SECTIONS[t], d)} Raw rate {d['rate']:.2f}; lowest separate "
+                     f"stretch from {_ref(d['next_verse'])} ({d['next_coef']:+.2f}).")
         L.append("")
-    # Correct multiple-testing family: the FOCAL hypotheses (synoptic + section terms) across BOTH
-    # outcomes, BH-corrected together — labelled as the independence-assuming family, since two of
-    # the four terms have no cluster-level alternative.
-    focal = focal_fdr(db_path=db_path)
-    if focal:
-        L += ["## Focal hypotheses — FDR across both outcomes (independence-assuming family)", "",
-              f"| outcome | term | p (HC3) | p (FDR) | survives at α={alpha} |", "|--|--|--|--|--|"]
-        for (dv, t), d in focal.items():
-            L.append(f"| {dv} | {t} | {d['p']:.4g} | {d['q']:.4g} | "
-                     f"{'yes' if d['survives'] else 'no'} |")
-        multi = [(dv, t) for dv in results for t in results[dv]["wcb_p"]]
-        if multi:
-            L += ["", "Multi-chapter focal terms — cluster-robust evidence (primary): "
-                  + "; ".join(
-                      f"{dv}/{t}: p_cluster="
-                      f"{results[dv]['coefficients'].loc[t, 'p_cluster']:.4g}, "
-                      f"p_wcb={results[dv]['wcb_p'][t]:.4g}"
-                      for dv, t in multi)]
-        L.append("")
+    L += ["## Parallels in other gospels: other defensible choices", "",
+          "Outcome: disagreement between groups. Chapters that mix parallel and other verses are the "
+          "only ones that inform the within-chapter estimate.", "",
+          "| model | verses | parallel | mixed chapters | estimate | 95% interval | p |",
+          "|--|--|--|--|--|--|--|"]
+    for name, s in r["sensitivity"].iterrows():
+        L.append(f"| {name} | {s.n:.0f} | {s.n_parallel:.0f} | {s.n_mixed_chapters:.0f} | "
+                 f"{s.coef:+.2f} | {s.lo:+.2f} to {s.hi:+.2f} | {_cell(s.p)} |")
+    L += ["", shift_line(r["shift"]) + " Controls and sections stay in place.", "",
+          "These checks are descriptive and carry no correction for multiple tests.", "",
+          "Variance inflation: " + ", ".join(f"{LABELS[k]} {v}" for k, v in r["vif"].items()) + ".", ""]
     path.write_text("\n".join(L), encoding="utf-8")
     return path
 
 
 def main() -> None:
-    for dv in ("between_family_split", "family_instability"):
-        r = run(dv)
-        print(f"\n=== DV: {dv} (n={r['n']}) ===")
-        print(f"R2 full={r['r2_full']}  R2 confounds-only={r['r2_reduced']}  "
-              f"section adds signal: {r['section_adds_signal']} "
-              f"(Wald χ²={r['section_wald_chi2']}, p={r['section_p']:.4g})")
-        print(r["coefficients"].to_string())
-    print("\nReport:", write_report())
+    r = run()
+    print("\n".join(summary_lines(r)))
+    print("Report:", write_report(r))
 
 
 if __name__ == "__main__":

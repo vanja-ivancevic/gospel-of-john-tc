@@ -4,87 +4,96 @@ Computational textual criticism of the **Gospel of John**.
 
 ## What this project is (and is NOT)
 
-A **transmission-history** study: where is John's text unstable across the manuscript
-tradition, and what explains it. Built on **real cross-witness collation** (the IGNTP/INTF
-ECM Greek apparatus, 214 Greek witnesses vs the NA28 base text; the editorial basetext is
-excluded from the attestation at ingest).
+A **transmission-history** study: where the manuscripts of John disagree, which ones, and what goes with
+it. Built on the word-by-word collation for the ECM of John (IGNTP/INTF, version 1.0, 2016): 214 Greek
+manuscripts, 236 witnesses with later replacement leaves counted apart.
 
 It is **NOT** an authorship or composition-dating project. Manuscript variation records *scribal
-copying*, not *authorial composition*. Do not introduce claims like "variant density =
-compositional age"; that confuses transmission with composition and the data cannot support it.
+copying*, not *authorial composition*. Do not introduce claims like "variant density = compositional
+age"; the data cannot support them.
 
 ## Commands
 
 ```bash
 uv sync --extra dev
-uv run python -m john_tc.pipeline          # raw ECM -> all tables/figures/reports/REPORT.md
-uv run python -m john_tc.pipeline --fast   # lighter bootstrap settings
-uv run pytest                              # tests + ground-truth gates
+uv run python -m john_tc.pipeline    # raw collation -> store, reports, site data (a few minutes)
+uv run pytest                        # needs the store and reports/results.json
 uv run ruff check src tests
 ```
 
 ## Architecture (`src/john_tc/`)
 
+Raw XML → DuckDB store → results (computed once, in `pipeline.analyse`) → gates → reports and site.
+Reports and the site compute nothing themselves.
+
 | Module | Role |
 |---|---|
-| `config.py` | loads `config.yaml` — the single source of constants/seeds/thresholds/paths |
-| `ingest/apparatus.py` | ECM TEI-XML → DuckDB collation store (`units`, `readings`, `attestation`); keys readings uniquely (label + varSeq), excludes the basetext, classifies hands |
-| `metrics/instability.py` | witness-normalized instability + per-verse coverage |
-| `metrics/_sql.py` | shared SQL fragments: the ONE canonical per-witness reading pick + type vocabularies |
-| `metrics/family_lists.py` | the single source of published family lists + clade-test cores |
-| `metrics/families.py` | family labels (official lists + provenance flag) + family weights |
-| `metrics/dates.py` | NTVMR Liste dates by docID; the John 5:4 early-omission test |
-| `metrics/genealogy.py` | pre-genealogical coherence → clustering → family recovery |
-| `metrics/weighted_instability.py` | family-vote + between-family-split metrics (RQ1) |
-| `metrics/stability.py` | textual-stability map (family-vote + raw consensus, anchors, homogeneity) |
-| `metrics/phylogeny.py` | Neighbor-Joining tree (PNG + Newick) + NEXUS distance/character exports |
-| `analysis/confounds.py` | RQ2 confound-controlled regression (verse-level, HC3, FDR) |
-| `analysis/stylometry.py` | RQ4 function-word Burrows's Delta with known-author controls (MorphGNT) |
-| `validate/interpolations.py` | hard gate: Pericope Adulterae must register as omitted |
-| `validate/genealogy.py` | gate: families real (silhouette/bootstrap/sensitivity; ARI reported) |
-| `validate/robustness.py` | stress-test findings (bootstrap CI, leave-one-family, confound CI) |
-| `viz/heatmap.py` | standalone self-contained HTML stability heatmap |
-| `site/export_data.py` | export precomputed JSON for the static public dashboard (`site/`) |
-| `report.py` | assembles `reports/REPORT.md` (every number traces to data) |
-| `pipeline.py` | runs all stages in dependency order |
+| `config.py` | loads `config.yaml`, the single source of thresholds, seeds and lists |
+| `ingest/sigla.py` | grammar of witness sigla; an unknown form stops the build |
+| `ingest/apparatus.py` | TEI → tables `units readings attestation pick scored verse_omission` |
+| `ingest/editions.py` | base text word by word, SBLGNT reading at each place, accents |
+| `ingest/versions.py` | verses that Latin Gospel manuscripts have or lack |
+| `ingest/transcriptions.py` | copies that have 7:53–8:11 at another place |
+| `metrics/family_lists.py`, `families.py` | published lists; profile test; `witness_metadata`, `votes` |
+| `metrics/dates.py` | Liste dates; the John 5:4 date test |
+| `metrics/diversity.py` | **the** disagreement measure: `metrics_unit`, `_verse`, `_chapter` |
+| `metrics/genealogy.py`, `phylogeny.py` | agreement matrix, clades, nearest witnesses; tree and NEXUS files |
+| `metrics/corrections.py` | which way correctors changed the text |
+| `analysis/changes.py` | kinds of change, words in dispute, eye-skip test |
+| `analysis/confounds.py` | regression and placement tests (parallels, sections) |
+| `analysis/stylometry.py` | register, and how far it depends on the manuscript |
+| `validate/` | gates: known passages and store counts, groups, robustness of the maps |
+| `report.py`, `site/export_data.py`, `pipeline.py` | writing and order of work |
 
-The public dashboard is a dependency-free static SPA in `site/` (overview → chapter → verse →
-variation unit → readings → witnesses). `site/data/` is generated; see `site/README.md`.
+## How the store reads the apparatus (get these right)
+
+- The **base reading** is the one that cites `basetext`. Where the base has no word (`is_gap`), its
+  reading is "om", and a manuscript without the word agrees with it.
+- **Subreadings** (`ao`, `bf`) belong to their parent letter. They are spelling and never scored.
+- **Overlays**: a phrase omitted or reworded as a whole cites only the manuscripts that deviate. The
+  others are filled in from the smaller places beneath it (`implied_base`). Overlapping places are
+  never summed: `diversity.select_units`.
+- `a/b` readings and damage that would fit the base are `ambiguous`; lesson openings are
+  `lesson_frame`. Both are shown and not scored.
+- **First hands only.** Correctors never stand in. **Supplements** (`032S`) are their own witnesses and
+  never inherit a date or group.
+- A verse is **left out** only where the apparatus says `Om.`; `Def.` means the page is lost.
 
 ## Conventions (keep these)
 
-- **Config-driven.** No magic constants in code; put them in `config.yaml`.
-- **DuckDB store is regenerable** (`data/derived/`, gitignored). Never commit it, and never treat
-  a pickle as a system of record.
-- **Provenance over assertion.** Family labels carry `family_source` naming the actual
-  publication (`welsby_2014`, `perrin_2018`, `igntp_iohannes_apparatus`), `manual` for our
-  Alexandrian construction, `computed` for cluster-derived labels. Never silently mix asserted
-  and computed.
-- **Validation gates before claims.** A finding ships only if the gates pass (PA, 5:4, family
-  recovery) and it survives confound controls + FDR. Report nulls and small R² honestly.
-- **Weigh, don't count.** The headline stability metric is family-vote (one family one vote); the
-  raw head-count is kept beside it as a labelled secondary, never as the lead.
-- **Determinism.** Everything seeded from `config.yaml`; a clean rebuild is byte-identical.
+- **Config-driven.** No magic constants in code; put them in `config.yaml` (group lists:
+  `metrics/family_lists.py`).
+- **One definition per quantity**, in one module. Site and reports quote it.
+- **Generated text.** No finding is typed by hand: wording branches on the result. The site gets plain
+  versions (`report.for_readers`), the report the test figures. Quoted literature figures live in `data/curated/literature.json` with their source.
+- **Provenance over assertion.** Group labels carry `family_source`. Never mix listed and computed.
+- **Gates before claims.** No report or site file is written if a gate fails, and `export` refuses a store
+  that `results.json` was not computed from. Report nulls and small effects.
+- **Weigh, don't count.** The headline measure gives each group the same weight.
+- **Tests check rules and sources, not findings.** A test may not pin a result the data could change.
+- **Determinism.** Everything seeded; a rebuild is byte-identical. The store (`data/derived/`) is
+  regenerable and never committed.
+
+## Site (`site/`)
+
+Static, no dependencies, no build: `index.html`, `style.css`, `js/*.js` (ES modules). `site/data/` and
+`site/downloads/` are generated. Key names: `site/README.md`. Colours are CSS variables at the top of
+`style.css`, light and dark. Labels for groups, kinds and changes sit in `js/core.js` and `js/text.js`.
 
 ## Writing (public-facing text)
 
-README, dashboard copy, and reports go through the `humanizer` and `stop-slop` skills. State claims
+README, site copy and reports go through the `humanizer` and `stop-slop` skills. State claims
 affirmatively (avoid the "not X, it's Y" cadence), drop em dashes and adverb crutches, vary sentence
-length, and keep a neutral register for reference text.
+length, keep a neutral register. Vocabulary: *group* (Family 1 and 13 keep their names), *place of
+variation*, *leading reading*, *leave out*, *disagreement between groups / within groups*.
 
-## Data sources (`data/raw/`)
+## Data sources
 
-- `ecm/{positive,negative}/` — IGNTP/INTF ECM Greek apparatus of John (CC BY[-NC]); the core.
-- `ntvmr/liste.csv` — INTF Kurzgefasste Liste metadata (dates).
-- `translations/web_john.json` — World English Bible (public domain); dashboard orientation text
-  that follows the verse, not aligned to the Greek variation.
-- `igntp/john_transcriptions_index.json` — GA→IGNTP/ITSEE transcription deep-link index
-  (dashboard witness links point here; NTVMR's workspace can't be deep-linked).
-- `IGNTP_greek_john_transcriptions/`, `Byzantine_john_transcriptions/`, `Family1_*`,
-  `Latin_*`, `coptic_*` — per-MS transcriptions (the Byzantine bundle is the genealogy ground truth).
+`data/raw/LICENSES.md` lists every folder, its makers and its licence. The core is `ecm/positive`
+(every witness cited at every reading); `ecm/negative` serves as a cross-check in the tests.
 
 ## Key documents
 
-- `reports/REPORT.md` — auto-generated headline findings.
-- `reports/genealogy/VALIDATION.md`, `reports/analysis/CONFOUNDS.md` — detailed results.
-- `AUDIT_2026/` — internal methodology audit and working notes; gitignored, excluded from the repo.
+- `reports/REPORT.md`: findings. `reports/results.json`: the same figures for machines.
+- `reports/genealogy/VALIDATION.md`, `reports/analysis/*.md`: detailed results.
+- `AUDIT_2026/`: internal working notes; gitignored.

@@ -1,7 +1,7 @@
 [project]
 name = "john-tc"
-version = "0.1.0"
-description = "Computational textual criticism of the Gospel of John, rebuilt on real cross-witness ECM collation data"
+version = "0.2.0"
+description = "Where the Greek manuscripts of the Gospel of John disagree, measured from the ECM collation"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "CC-BY-NC-4.0" }
@@ -12,14 +12,12 @@ dependencies = [
     "numpy>=1.26",
     "scipy>=1.13",
     "statsmodels>=0.14",
-    "matplotlib>=3.9",
-    "biopython>=1.84",
-    "pyarrow>=17.0",
     "pyyaml>=6.0",
 ]
 
 [project.optional-dependencies]
 dev = [
+    "biopython>=1.84",
     "pytest>=8.0",
     "ruff>=0.6",
 ]

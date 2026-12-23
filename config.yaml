@@ -1,121 +1,208 @@
-# Single source of truth for corpus, paths, seeds, thresholds.
-# Every "magic constant" lives here — never hard-coded mid-script.
+# Paths, seeds and thresholds. Group membership lists are in src/john_tc/metrics/family_lists.py.
 
 seed: 20260624
 
 paths:
-  ecm_negative: data/raw/ecm/negative   # records only divergent witnesses (compact)
-  ecm_positive: data/raw/ecm/positive   # every witness cited at every reading -> real denominators
-  transcriptions: data/raw/IGNTP_greek_john_transcriptions   # KEEP: per-MS, same B04KxVy IDs
-  morphgnt: data/raw/morphgnt           # lemmatised Greek NT (stylometry control corpus)
-  derived: data/derived                 # DuckDB + Parquet (gitignored, regenerable)
-  collation_db: data/derived/collation.duckdb
+  ecm_positive: data/raw/ecm/positive   # every witness cited at every reading
+  ecm_negative: data/raw/ecm/negative   # only divergent witnesses; a cross-check in the tests
+  byzantine: data/raw/Byzantine_john_transcriptions   # membership of the IGNTP Byzantine set
+  transcriptions: data/raw/IGNTP_greek_john_transcriptions   # full texts; a cross-check in the tests
+  latin: data/raw/Latin_john_transcriptions
+  morphgnt: data/raw/morphgnt           # SBLGNT with word classes and dictionary forms
+  collation_db: data/derived/collation.duckdb         # gitignored, rebuilt by the pipeline
   reports: reports
 
 corpus:
-  book: B04            # Gospel of John
   n_chapters: 21
-  # Use the POSITIVE apparatus for any density/instability metric (full attestation).
-  density_polarity: positive
-  # ECM Greek witnesses only (clean, comparable denominator) per project decision 2026-06-24.
 
 witness:
-  # Collapse hand/corrector/lection suffixes to a base Gregory-Aland number for denominators.
-  # Raw siglum is always retained; base_ga is the normalized manuscript identity.
-  base_ga_regex: '^(P\d+|L\d+|\d+)'
-  # Hand classification (coarse) by siglum suffix. Checked in this order: a corrector marker
-  # anywhere in the suffix wins; an exact match on the other lists classifies the hand.
-  corrector_markers: ['C', 'S1', 'S2', 'Z', 'corr']   # substring/startswith match
-  supplement_markers: ['S']     # exact match; IGNTP supplementum = a distinct (usually later)
-                                # portion of the codex, cited as its own text — NOT a corrector
-  videtur_markers: ['V']        # exact match; videtur = support attributed with uncertainty
-  firsthand_markers: ['*']
-  # Total pick order when one codex attests several hands at one unit (a codex must count once).
-  hand_precedence: [firsthand, vid, supplement, corrector, lection, instance, other]
+  # Siglum grammar: src/john_tc/ingest/sigla.py. A supplement (032S: replacement leaves copied later)
+  # is its own witness; in Sinaiticus S1/S2 are scriptorium correctors instead.
+  corrector_supplements: ['01S1', '01S2']
+  lettered_correctors: ['05']      # Bezae's correctors are cited by letter (05A, 05B, 05J1 ...)
+  # Rubrics that open a lectionary lesson. Readings found mostly in lectionaries that start with one
+  # of these, or in lectionaries alone at the edge of the lesson, frame a reading aloud: they are shown but
+  # not scored as textual variation.
+  lesson_formulas: ['τω καιρω εκεινω', 'ειπεν ο κυριος']
+  lesson_frame:
+    formula_lectionaries: 0.5      # a formula counts when lectionaries are more than this share of its witnesses
+    edge_lessons: 0.5              # a reading of lectionaries alone, when this share of them starts or ends here
 
 metrics:
-  # A variation unit counts toward "substantive variation" only if app type == main.
-  substantive_app_types: ['main']
-  coverage_app_types: ['lac']
-  # Reading types that are NOT substantive textual variation (spelling/sub-variants).
-  nonsubstantive_reading_types: ['subreading']
-  lacuna_reading_types: ['lac']
-  # 'om_verse' = the ECM's whole-verse omission marker (5 rows, all in lac apps today, but kept
-  # here so the substantive-divergence rule stays total if it ever appears in a main app).
-  omission_reading_types: ['om', 'om_verse']
+  # Groups whose members are compared with each other. Everything else (mixed texts, fragments)
+  # stays in the all-manuscripts measure but casts no group vote.
+  voting_groups: [f1, f13, Byz, Alexandrian]
+  divided_below: 0.60        # a group whose leading reading has less support than this is 'divided'
+  prologue_end: 18           # John 1:1-18; the rest of chapter 1 is reported apart
+  min_words_ranked: 6        # shorter verses are scored but kept out of ranked lists
+  min_group: 2               # a group counts at a place only with this many copies there
+  verse_bootstrap: 400       # manuscripts resampled within groups, per verse
+  chapter_bootstrap: 20000   # verses resampled within each chapter
+  alike_ratio: 1.5           # two correction rates closer than this factor are called alike
+  min_corrections: 10        # manuscripts with fewer corrected places are left out of the equal-weight mean
+
+changes:
+  # Surface classes of change between two readings (analysis/changes.py). Word classes come from the
+  # MorphGNT tag a form carries most often in the books listed.
+  lexicon: [61-Mt-morphgnt.txt, 63-Lk-morphgnt.txt, 64-Jn-morphgnt.txt, 66-Ro-morphgnt.txt, 83-1Jn-morphgnt.txt]
+  article: [RA]
+  connective: [C-, X-]
+  pronoun: [RP, RD, RR, RI]
+  same_word_similarity: 0.60 # edit similarity above which two unknown forms count as one word inflected
+  # Eye-skip: the last omitted word ends like the word before the gap, or the first omitted word begins
+  # like the word after it, for this many letters.
+  skip_letters: 3
+  skip_bands: [[2, 3], [4, 8], [9, 99]]   # length of the omission in words
 
 validation:
-  # Known textual phenomena the presence/absence method MUST recover in the correct direction.
-  # (verse_id list; the gate asserts these are anomalous vs. surrounding context)
+  # Known textual phenomena the explicit omission statements of the apparatus must recover.
   pericope_adulterae: [B04K7V53, B04K8V1, B04K8V2, B04K8V3, B04K8V4, B04K8V5, B04K8V6, B04K8V7, B04K8V8, B04K8V9, B04K8V10, B04K8V11]
   known_interpolations: [B04K5V4]      # angel troubling the water (omitted by earliest MSS)
-  appendix: [B04K21V1]                 # chapter 21 onset (debated later addition)
+  known_max_rank: 25                   # 5:4 must rank at least this high among all verses by omission
+  gap_departure_max: 0.2               # median departure where the base prints nothing: near 0 if right
+  min_unit_coverage: 0.5               # a scored unit has at least this share of its verse's witnesses
+  # Support counted straight from the XML in data/raw/ecm/positive, first hands only, one count per
+  # manuscript, by a separate script that shares no code with the ingest. Overlay base support counts
+  # the manuscripts that have words under the overlay and are not cited on it.
+  # `between` is given where every group is unanimous, so the value follows by hand (3 of 6 pairs).
+  unit_fixture:
+    - {unit: B04K1V18/9-9, why: gap most manuscripts fill, counts: {base: 6, b: 132, c: 1}}
+    - {unit: B04K1V18/31-31, why: gap almost all leave empty, counts: {base: 137, b: 1}}
+    - {unit: B04K1V18/12-12, why: God or Son; 04 is corrected to Son, counts: {base: 7, b: 131, c: 1}, reads: {'04': base, 'P75': base}}
+    - {unit: B04K5V3/20-28, why: overlay with 10 omitters, counts: {base: 134, b: 10}, reads: {'P66': b, '05': base}}
+    - {unit: B04K8V35/24-34, why: overlay with 33 omitters, counts: {base: 110, b: 33}}
+    - {unit: B04K10V1/32-32, why: spelling only, counts: {base: 141}}
+    - {unit: B04K4V52/22-24, why: subreading of a non-base reading; base text alone, counts: {base: 30, b: 2, c: 4, d: 101, e: 3}, reads: {'P66': b}}
+    - {unit: B04K1V3/8-8, why: one damaged witness left out, counts: {base: 134, b: 1}}
+    - {unit: B04K1V26/22-22, why: two damaged witnesses left out, counts: {base: 139, b: 3}}
+    - {unit: B04K18V28/1-1, why: lectionary opening formula left out, counts: {base: 138}}
+    - {unit: B04K10V14/24-30, why: first hand against corrector in P45 and 05, counts: {base: 8, c: 136}, reads: {'P45': base, '05': base}, between: 0.5}
+    - {unit: B04K10V25/19-19, why: gap filled by Family 13, counts: {base: 126, b: 15}}
+    - {unit: B04K11V19/2-4, why: three-way split, counts: {base: 31, b: 96, c: 20}}
+    - {unit: B04K12V40/29-29, why: added phrase, counts: {base: 125, b: 11}}
 
 stats:
   fdr_alpha: 0.05
-  n_permutations: 10000     # permutation null for the interpolation/date gates (full resolution)
+  n_permutations: 10000     # date test and chapter heterogeneity
   n_bootstrap: 10000        # default bootstrap; expensive stages override below for runtime
-  wcb_bootstrap: 5000       # restricted wild cluster bootstrap draws (few-cluster inference)
-  # Per-stage resample counts. These are smaller than the defaults above because each draw rebuilds
-  # a clustering/regression; the values are stated here so the published CIs/p-values are honest
-  # about how many resamples actually back them (rather than implying the 10k default everywhere).
+  wcb_bootstrap: 19999      # restricted wild cluster bootstrap draws, shared by p-values and intervals
+  chance_draws: 500         # shuffles behind the chance share of verse-to-verse variance
+  min_treated_chapters: 3   # a term confined to fewer chapters gets no cluster-based p or interval
+  little_change: 0.25       # an estimate that moves by at most this share is described as little changed
   genealogy_bootstrap: 100      # clade-support bootstrap in validate/genealogy
-  robustness_bootstrap: 500     # leave-one-family / chapter-bootstrap in validate/robustness
   stylometry_permutations: 5000 # size-matched section permutation in analysis/stylometry
-  flag_perturbation_draws: 2000 # Bernoulli label-perturbation draws for the confidence-flag check
-  flag_perturbation_rate: 0.05  # per-witness probability of a computed Byz<->other reclassification
+  # validate/robustness: the maps pass if every perturbed map keeps this rank correlation.
+  robust_min_spearman: 0.8
+  byz_thresholds: [0.70, 0.75, 0.80, 0.85]     # alternatives to families.byz_min
+  flag_early_dates: [400, 450, 500, 550, 600]  # alternatives to dashboard.early_witness_max_date
+  flag_max_early: [2, 3, 4]                    # alternatives to dashboard.thin_max_early
 
 genealogy:
-  # family recovery from our own collation (no magic constants in code)
   min_units: 200            # drop witnesses attested at fewer than this many units
   min_extant: 30            # a unit is "informative" only if >= this many witnesses are extant
   max_modal: 0.90           # ...and the modal reading covers < this fraction (i.e. contested)
-  min_overlap: 100          # min co-extant units before a witness pair's coherence is scored
-  n_clusters: 12            # agglomerative cut actually deployed (k)
-  clade_compactness: 0.12   # a family counts as "recovered" if its clade <= this fraction of all
-  monophyly_purity: 0.70    # ...or its monophyly purity >= this
-  validation_k_max: 30      # validation sweeps cuts up to this k (descriptive); GATE is at n_clusters
+  min_overlap: 100          # min shared informative units before a witness pair is compared at all
+  k_range: [10, 30]         # flat cuts over which agreement with the published labels is summarised
+  k_shown: 16               # the cut published as a descriptive table (15 to 19 are nearly the same)
+  clade_compactness: 0.12   # reported beside exact clade support, never instead of it
+  impute_neighbours: 5      # an unmeasured pair is estimated from this many closest relatives each
+  daylight_rounds: 6        # passes of the equal-daylight layout of the published tree
+  impute_check: 400         # measured pairs hidden to test that estimate
+  block_bootstrap: 2000     # verse resamples behind the intervals for a block-mixed witness
+  negative_control: 0.40    # share of readings scrambled within units; the gates must then fail
+  gates:                    # what validate/genealogy.py requires before labels are used
+    clade_support: 0.70     # share of verse-resampled trees with the family as an exact clade
+    silhouette: 0.15        # mean silhouette of every voting group
+    max_negative: 0.10      # share of a voting group's members closer to another group
+    median_ari: 0.40        # median adjusted Rand index over k_range
+  sensitivity:              # settings varied in the validation report
+    byz_min: [0.70, 0.75, 0.80, 0.85]
+    max_modal: [0.85, 0.90, 0.95]
+    min_overlap: [50, 100, 200]
+
+families:
+  # Unlisted witnesses are placed by a positive test, never by leftover. At DIAGNOSTIC units (where
+  # the consensus of the IGNTP Byzantine-bundle manuscripts differs from the consensus of the early
+  # Alexandrian core) each witness is scored on how often it sides with either, leaving the witness
+  # itself out of the consensus it is compared with.
+  min_diagnostic: 30         # fewer diagnostic units than this: no label, no percentage shown
+  byz_consensus: [0.70, 10]  # bundle consensus needs this share among at least this many witnesses
+  early_consensus: [0.60, 3]
+  byz_min: 0.80              # agreement with the Byzantine consensus that earns the label Byz
+  early_min: 0.65            # agreement with the early core that joins the Alexandrian group...
+  early_margin: 0.25         # ...if it also beats the Byzantine agreement by this much
+  # Fee (1968, NTS 15:23-44) assigns the text of Sinaiticus in 1:1-8:38 to another tradition than the
+  # rest. In this collation it agrees with Vaticanus there far less than the other early copies do
+  # (reports/genealogy/VALIDATION.md), so it casts no Alexandrian vote in those chapters.
+  block_mixture:
+    - {ga: '01', from: [1, 1], to: [8, 38]}
 
 stylometry:
-  n_mfw: 100              # most-frequent lemmas for Burrows's Delta (literature: 100-500)
-  window: 200            # fixed token window so Delta is not a sample-size artifact
-  sensitivity_window: 100 # window-size sensitivity rerun (power check for short sections)
-  separation_ratio: 1.3  # large-sample diff/same Δ ratio required for the power check
-  null_calibration_draws: 40        # pseudo-sections drawn from the body for the uniform-p check
-  null_calibration_permutations: 1000  # cheaper permutation budget for the calibration null
-  # Approximate DISCOURSE spans in the control gospels, for register-matched verification:
-  # windows from these chapters carry role 'control_discourse', the rest 'control_narrative'.
-  # Coarse by design (Matthew's sermons/parables-teaching; Luke's parable discourses) and only
-  # used as a register pool, never as an authorship control on their own.
-  discourse_chapters:
+  # Input is MorphGNT/SBLGNT, one modern edited text; only the witness comparison reads the store.
+  # A lemma counts as a function word when most of its tokens carry one of these part-of-speech tags.
+  function_pos: [RA, RP, RD, RR, RI, C-, P-, D-, X-, I-]
+  n_mfw: 60                 # most frequent function words used as features
+  window: 200               # tokens per window
+  window_starts: 20         # evenly spaced starting points over which distances are recomputed
+  min_section_tokens: 2000  # shorter sections are described as not testable, at any window size
+  block_permutations: 500   # label shuffles per contiguous block when calibrating the shuffle test
+  sensitivity:              # every variant reruns the whole contrast
+    window: 100
+    n_function: [40, 50, 100]
+    n_all_lemmas: [50, 100, 200, 300, 500]   # content words included
+  # Speech passages in John outside chapters 13-17, as (chapter, verse, chapter, verse). Working list
+  # of this project: continuous teaching by Jesus or the Baptist, with the short interjections inside
+  # it. It follows no single published outline. Where the speaker's words end is disputed in
+  # 3:10-21 and 3:27-36, so one variant leaves those two out.
+  john_discourse: [[3, 10, 3, 21], [3, 27, 3, 36], [5, 19, 5, 47], [6, 26, 6, 58], [8, 12, 8, 58],
+                   [10, 1, 10, 18], [10, 25, 10, 38], [12, 23, 12, 36], [12, 44, 12, 50]]
+  john_discourse_disputed: [[3, 10, 3, 21], [3, 27, 3, 36]]
+  discourse_chapters:       # whole chapters, so some narrative stays inside them
     Mt: [[5, 7], [13, 13], [23, 25]]
     Lk: [[6, 6], [12, 16]]
-  register_verification:
-    permutations: 1000   # label-permutation budget for the register-gap and imposter tests
-  books:                 # control corpus: MorphGNT lemma files (data/raw/morphgnt)
+  # Witness comparison: near-complete manuscripts whose wording is rebuilt from the collation store.
+  witnesses: ['01', '03', '05', '032', '019', '1', '13', '35']
+  witness_top_words: 16     # most frequent function words of John shown in the rate table...
+  witness_min_lookup: 0.9   # ...if unaccented spelling identifies the word at least this reliably
+  books:                    # MorphGNT files (data/raw/morphgnt)
     Mt: 61-Mt-morphgnt.txt
     Lk: 63-Lk-morphgnt.txt
     Jn: 64-Jn-morphgnt.txt
     Ro: 66-Ro-morphgnt.txt
-    1Jn: 83-1Jn-morphgnt.txt
 
-# John pericopes with Synoptic parallels, as (chapter, verse_from, verse_to). Source: Aland,
-# Synopsis Quattuor Evangeliorum; includes the empty-tomb narrative (20:1-10). Drives the
-# 'synoptic' harmonisation control in analysis/confounds.
-synoptic_ranges: [[1, 19, 34], [2, 13, 22], [6, 1, 21], [12, 1, 8], [12, 12, 19],
-                  [13, 21, 30], [18, 1, 40], [19, 1, 42], [20, 1, 10]]
-
-stability:
-  anchor_consensus: 0.99   # a unit is an "anchor" when flat consensus reaches this share
-  colour_floor_pct: 2      # heatmap colour scale floored at this percentile for contrast
+# Verses with a parallel in another gospel, as [chapter, verse_from, verse_to]; analysis/confounds.
+synoptic_ranges:
+  # Primary: every verse in a section that Eusebius's canon tables (4th c.) pair with another gospel
+  # (Canons I, III, IV, VII, IX; Canon X = John alone). The numbers stand in the margins of many gospel
+  # manuscripts, so this is the set of parallels copyists were shown. Modern verse references and
+  # tables: https://www.textusreceptusbibles.com/Eusebian_Canons (opened 2026-12-22; its 232 sections
+  # partition all 879 verses). Where its two lists disagree (sections 11, 98, 124) the canon tables
+  # decide; section 17, missing from its tables, keeps the canon of the section list. A verse divided
+  # between sections counts as parallel if any part of it is.
+  eusebius: [[1, 1, 10], [1, 14, 15], [1, 18, 18], [1, 23, 23], [1, 26, 27], [1, 30, 34], [1, 41, 42],
+             [2, 12, 16], [2, 18, 18], [3, 23, 24], [3, 28, 28], [3, 35, 35], [4, 3, 3], [4, 43, 44],
+             [4, 46, 54], [5, 1, 10], [5, 23, 23], [5, 30, 30], [5, 37, 37], [6, 1, 13], [6, 15, 21],
+             [6, 30, 30], [6, 35, 35], [6, 38, 38], [6, 41, 42], [6, 46, 46], [6, 48, 48], [6, 51, 51],
+             [6, 55, 55], [6, 62, 64], [6, 68, 69], [7, 28, 30], [7, 32, 32], [7, 40, 42], [7, 44, 44],
+             [8, 19, 20], [10, 15, 15], [10, 39, 40], [11, 53, 55], [12, 2, 8], [12, 12, 15],
+             [12, 23, 23], [12, 25, 27], [12, 39, 40], [12, 44, 45], [13, 2, 3], [13, 13, 13],
+             [13, 16, 17], [13, 20, 22], [13, 26, 27], [13, 36, 38], [14, 13, 21], [14, 24, 25],
+             [15, 7, 7], [15, 13, 13], [15, 16, 16], [15, 20, 21], [15, 23, 23], [16, 2, 4],
+             [16, 15, 15], [16, 23, 24], [16, 31, 32], [17, 25, 25], [18, 1, 1], [18, 3, 3],
+             [18, 10, 12], [18, 15, 17], [18, 20, 20], [18, 22, 22], [18, 24, 28], [18, 33, 33],
+             [18, 37, 40], [19, 1, 6], [19, 8, 9], [19, 15, 19], [19, 23, 24], [19, 28, 30],
+             [19, 38, 38], [19, 40, 42], [20, 1, 1], [20, 11, 12], [20, 19, 20], [20, 23, 23],
+             [20, 26, 27], [21, 1, 6], [21, 9, 13], [21, 15, 17]]
+  # Sensitivity: whole episodes that also occur in a Synoptic gospel (chapter-level, coarse; codes all
+  # of 18 and 19 as parallel). Compiled by hand after Aland, Synopsis Quattuor Evangeliorum.
+  episodes: [[1, 19, 34], [2, 13, 22], [6, 1, 21], [12, 1, 8], [12, 12, 19],
+             [13, 21, 30], [18, 1, 40], [19, 1, 42], [20, 1, 10]]
 
 dashboard:
-  # "Low confidence" combines EARLY-witness depth with FAMILY breadth, because raw head-count is
-  # misleading: a verse can be carried by 130 witnesses that are almost all Byzantine. A verse is
-  # flagged when its early (<=500 CE) attestation is thin, OR few distinct families survive, OR the
-  # effective (independence-weighted) family count is low. Byzantine dominance keeps the effective
-  # count near ~1.6 across most of the gospel, so the eff threshold flags only the thinnest tail.
-  low_confidence_max_early: 5          # flag verses with <= this many early witnesses
-  low_confidence_min_families: 4       # ...or fewer than this many distinct families surviving
-  low_confidence_min_eff_families: 1.6 # ...or effective (Simpson) family count below this
-  early_witness_max_date: 500          # "early" = dated at or before this year (CE)
+  # Evidence flag: how much early or varied evidence stands behind a verse. Raw head-count is no help
+  # here, because 130 witnesses can be almost all Byzantine.
+  thin_max_early: 3            # flag verses with at most this many witnesses dated early
+  thin_min_groups: 4           # ...or with fewer than this many of the voting groups present
+  early_witness_max_date: 500  # "early" = dated at or before this year (CE)
+  heat_breaks: [0.0, 2.0, 4.0, 7.0, 10.0]  # upper edges of the colour bins, places per 100 words
+  omit_breaks: [0, 1, 4, 9, 19]            # the same for the number of manuscripts that leave a verse out

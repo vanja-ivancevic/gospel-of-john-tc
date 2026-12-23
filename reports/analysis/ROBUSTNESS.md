@@ -1,27 +1,49 @@
-# Robustness / stability of the findings
+# Do the maps survive other choices?
 
-Bootstrap B=500 (seeded). **Overall robust: True**
+- **The maps hold under other choices.** Across 9 rebuilt versions the lowest rank correlation with the published chapter or verse map is 0.87 (without Alexandrian); the declared limit is 0.8.
+- **One group left out.** Chapter correlations run from 0.87 to 0.99, verse correlations from 0.88 to 0.98.
+- **Evidence flag.** 13 verses are flagged as thinly attested, 13 of them because a voting group is missing, which no date or count limit changes. Moving the early date between 400 and 600 CE and the count limit between 2 and 4 keeps 100% of those flags. The number flagged runs from 13 to 711, highest with a date of 400 and a limit of 4.
 
-## 1. Bootstrap CIs on chapter instability (within-chapter unit resampling)
-- ch21's 95% CI upper bound reaches the gospel median (ch21 is low on average but not statistically separated from mid-gospel chapters under within-chapter resampling).
-- Reconciling the two ch21 statements: the CI test is the strict one (fails: upper bound vs median); the rank test (section 2) only asks whether ch21 sits in the bottom third under each family drop (holds). The reportable claim is therefore: ch21 is among the most stable chapters on the point estimate, low in rank under every family drop, and not statistically separated from the mid-gospel level under resampling.
+## Rebuilt maps
 
-## 2. Leave-one-family-out (Spearman of chapter map vs full)
-- drop Byz: ρ=0.884
-- drop f1: ρ=0.991
-- drop f13: ρ=0.986
-- drop Alexandrian: ρ=0.983
-- drop other: ρ=0.994
-- min ρ = 0.884 (≥0.8 ⇒ not driven by any single family); ch21 stays low: True; ch19 stays high: True
+Spearman rank correlation with the published map: 21 chapters, and the 876 verses with at least 6 words.
 
-## 3. Confound coefficients (unrestricted wild cluster bootstrap, 95% CI)
-y* = fitted + v·resid with Rademacher v at the CHAPTER level: the resampled coefficient distribution is centred on the estimate and preserves within-chapter dependence; every draw yields an estimate (the previous cross-chapter case resample discarded every draw that missed chapter 1 — a selected subset).
-- Synoptic parallels: CI (0.0129, 0.0488) — robustly positive: True (the indicator spans 8+ chapters, where the design is sound).
-- Prologue: NO bootstrap CI is published. With a single treated chapter the residual-perturbation CI is degenerate-tight around the point estimate (within-cluster residual means are identically zero by the first-order conditions), i.e. it would manufacture false precision in either direction. The Prologue claim rests on the effect size (β≈-0.09), the cluster-robust t (itself leaning on one cluster — read with the single-cluster caveat), and the leave-one-family map stability above.
-- refits: 500 succeeded, 0 failed and were dropped from the CI (a high failure count would make the CI a selected subset).
+| change | chapters | verses |
+|--|--|--|
+| without f1 | 0.987 | 0.962 |
+| without f13 | 0.934 | 0.925 |
+| without Byz | 0.974 | 0.980 |
+| without Alexandrian | 0.868 | 0.880 |
+| continuous-text manuscripts only | 1.000 | 0.999 |
+| Byzantine from 70% agreement (107 manuscripts) | 1.000 | 0.999 |
+| Byzantine from 75% agreement (93 manuscripts) | 1.000 | 1.000 |
+| Byzantine from 85% agreement (65 manuscripts) | 0.999 | 0.999 |
+| longer variants (overlays) left out | 0.995 | 0.999 |
 
-## 4. Confidence-flag stability under membership perturbation
-The 'weighed' inputs depend on family labels, and the 'Byz' label is the computed non-outlier mass (only partly verified). Each draw reclassifies individual Byz / 'other' witnesses into the other bucket with probability 0.05 (B=2000, labels of published provenance held fixed) and recomputes the effective-family count and the low-confidence flag.
-- verses flagged at baseline: 63 of 879; mean flagged under perturbation: 42.3
-- verses whose flag EVER flips: 3.19%
-- median |Δ effective families| = 0.157 (95th pct 0.302)
+Every correlation reaches 0.8.
+
+32 of the 38 lectionaries belong to a voting group. The others cast no vote in this measure.
+
+Dropping a group changes the question as well as the data, since the measure averages over pairs of groups.
+
+## Evidence flag
+
+A verse is flagged when few early manuscripts have it or a voting group is missing. The published rule counts manuscripts dated to 500 or earlier and flags at 3 or fewer.
+
+| early up to (CE) | flag at or below | flagged verses | published flags kept |
+|--|--|--|--|
+| 400 | 2 | 26 | 100% |
+| 400 | 3 | 222 | 100% |
+| 400 | 4 | 711 | 100% |
+| 450 | 2 | 13 | 100% |
+| 450 | 3 | 13 | 100% |
+| 450 | 4 | 16 | 100% |
+| 500 | 2 | 13 | 100% |
+| 500 | 3 | 13 | published rule |
+| 500 | 4 | 16 | 100% |
+| 550 | 2 | 13 | 100% |
+| 550 | 3 | 13 | 100% |
+| 550 | 4 | 13 | 100% |
+| 600 | 2 | 13 | 100% |
+| 600 | 3 | 13 | 100% |
+| 600 | 4 | 13 | 100% |

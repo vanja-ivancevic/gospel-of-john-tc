@@ -1,65 +1,182 @@
-# Gospel of John — transmission-instability findings (auto-generated)
+# Where the manuscripts of John disagree
 
-Regenerate: `uv run python -m john_tc.pipeline`. Every number below traces to the
-committed ECM apparatus via the pipeline; nothing is hand-entered.
+Written by `john_tc.pipeline` from the raw collation. This is a study of how the text was copied. It makes no statement about who composed the Gospel or when.
 
+## Main findings
 
-## Data foundation (real cross-witness collation)
-- 10,947 substantive variation units, 1,519,503 witness attestations, 214 Greek witnesses, 879 verses.
-- Source: IGNTP/INTF ECM Greek apparatus of John (positive), compared against the NA28 base text (the editorial lemma is not a manuscript and is excluded at ingest); the full ECM apparatus catalogues more witnesses than the continuous-text set collated here. Snapshot hashes: data/raw/ecm/PROVENANCE.md.
+- **How much is in dispute.** For 81 of every 100 words, all the manuscript groups have the same leading reading. At 14 the groups lead with different readings, and at 5 a group is itself divided. At 5 in 100 the groups differ by more than word order, small words or the form of a word.
+- **Slips of the eye.** 30% of omissions of four to eight words sit between similar word endings or beginnings, against 8% expected for a stretch of the same length in the same verse (n = 401, p = 0.0001). That fits copying slips; it cannot rule out deliberate shortening at any one place.
+- **Corrections run toward the Byzantine text.** Hands other than the copyist’s exchanged the leading Alexandrian reading for the Byzantine one 340 times and the reverse 58 times. That is 2.9% of the Alexandrian readings in these manuscripts and 0.1% of the Byzantine ones. Most of these hands are undated. More than half of the 340 come from 04, 2193, 1582 and 2561. The balance is the reverse in 01 (7% of its Alexandrian readings changed to Byzantine, 13% of its Byzantine ones to Alexandrian).
+- **Prologue (1:1–18).** Disagreement between groups: 4.52 fewer places per 100 words than coverage, length, lectionary use and parallels predict. No other 18-verse stretch of John scores as low (862 positions, p = 0.001). This clears the declared threshold (q = 0.005 over 8 tests, limit 0.05).
+- **A few places carry most of it.** Half of all disagreement between groups sits in 713 of 10,548 places (7%). At 41% of them every manuscript has the same words, spelling aside.
+- **Chapters.** Two manuscripts from different groups differ at 5.7 places per 100 words. With 21 chapters compared at once, none lies clearly above it and chapter 3 lies clearly below it. Chapters 9 and 19 score highest, which comparing so many chapters can produce by chance. Chapter 1 stands at 4.6 with the Prologue and at 5.8 without it.
+- **John 5:4 and age.** 13 manuscripts leave out the angel at the pool. Half of the dated ones were copied by the 5th century; for the 132 that have the verse the middle date falls in the 11th.
 
-## Validation gates (must recover known phenomena in the right direction)
-- **Pericope Adulterae (7:53–8:11)**: attested by 79 vs 139 MS in THIS ECM continuous-text subset (Δ=-60, p=0.0018, block permutation) — PASS; excluding the boundary verses True (p=0.0031). Whole-tradition counts run far higher (≈1,449 including vs ≈268 absent; Knust & Wasserman 2019 lineage); f1 relocates the passage after John 21:25 and f13 after Luke 21:38, so relocators count as absent at the locus (a coverage statement, not a manuscript-count claim).
-- **John 5:4 (date test)**: omitters median 449 CE (IQR 349–1049) vs includers 1049 CE (IQR 949–1249); Δ=-600 yr, p=0.0001 — PASS (direction and significance; the same boolean the pipeline gates on). Liste dates are interval-censored palaeographic estimates (Orsini & Clarysse 2012); the censoring sensitivity (latest-possible dates) gives p=0.0001.
-- **Genealogy validation**: PASSED (silhouette + bootstrap + sensitivity; ARI reported descriptively, not gated; see reports/genealogy/VALIDATION.md).
+## The material
 
-## RQ1 — instability map (flat vs genealogy-aware)
-- Most unstable chapters, flat (1 witness=1 vote): [9, 10, 13, 19, 12]
-- Most unstable chapters, family-vote (Byz counts once): [9, 10, 19, 14, 13]
-- Deepest between-family disagreement (branches split): [19, 9, 13, 16, 10]
-- Genealogy-aware metrics separate Byzantine copying noise from deep branch-level variation; figure: reports/instability/chapter_instability_flat_vs_genealogy.png.
+The initial collation for the *Editio Critica Maior* of John (IGNTP/INTF, version 1.0, 2016; revision in progress) covers 214 manuscripts: 31 papyri, 55 majuscules, 98 minuscules and 30 lectionaries. 22 sets of later replacement leaves are counted as witnesses of their own, which gives 236. For the minuscules the editors compared test passages in chapters 1–10 and the text of chapter 18, and took 85% agreement with the majority text as the cut-off (Houghton et al. 2020). Papyri, majuscules and lectionaries are included as well. Ordinary Byzantine copies are under-represented, so the tradition as a whole is more uniform than these numbers suggest.
 
-## RQ2 — what explains the variation? (confound-controlled, verse-level, HC3, FDR)
-- Confounds explain little overall (R²=0.037) — most variation is unit-idiosyncratic.
-- **Synoptic parallels → more between-family disagreement** (β=+0.031): harmonisation pressure. Primary evidence is chapter-cluster-robust (p=0.0021; Cameron & Miller 2015) and survives the restricted wild cluster bootstrap (p=0.0296; Cameron, Gelbach & Miller 2008); the cluster-robust GLM agrees (β=+0.258, p=0.0016).
-- **Prologue distinctively stable** across branches (β=-0.091, HC3-based FDR p=4.9e-05). Caveat stated plainly: the indicator is carried by a single chapter, so no cluster-level resample can independently confirm it; the HC3 bound assumes verse-level independence and is a lower bound on uncertainty. The effect is large (≈10 points of between-family disagreement) and stable under every family drop.
-- Section adds signal beyond confounds (Wald χ²=23.469, HC3 p=3.22e-05, labelled independence-assuming) — entirely Prologue-driven; ch21/Farewell not distinctive.
+The collation compares them at 10,947 places with 1,428,137 citations. 6,274 places show variation beyond spelling. Each manuscript counts with its first hand; corrections, damaged readings and the formulas that open church lessons are kept and shown, and enter no score.
 
-## Textual-stability map (complement of instability)
-- Family-vote stability (headline, 'weighed' — one family one vote) mean = 0.963; raw consensus ('counted', every witness equal) = 0.959; 6,727/10,605 scored units (63% of the 10,947 substantive units) are near-unanimous by raw count, 8,771 have all families agreeing.
-- Most stable chapters (family-vote): [15, 3, 17, 1, 5]; least stable: [19, 10, 13, 18, 6].
-- Family internal homogeneity: {'f1': 0.745, 'f13': 0.83, 'Byz': 0.636, 'Alexandrian': 0.667}.
+## Disagreement by chapter
 
-## Robustness (do the findings survive resampling/perturbation?)
-- **Overall robust: True.** Leave-one-family Spearman ≥ 0.884 (map not driven by any one family).
-- Synoptic coefficient wild-cluster-bootstrap CI (0.0129, 0.0488) (excludes zero; 8+ treated chapters, so the design is sound). The Prologue coefficient gets no bootstrap CI by design: a single treated chapter makes the resample degenerate-tight (MacKinnon & Webb), so its claim rests on effect size and the single-cluster-robust t.
-- Ch21 stays in the bottom third of chapters under every family drop (True); its within-chapter CI overlaps the gospel median, so it is 'not elevated', not 'statistically lowest' — the two statements are reported separately in ROBUSTNESS.md.
-- Confidence flags are stable under label perturbation: reclassifying Byz/other witnesses at rate 0.05 flips only 3.19% of flags (median |Δ effective families| = 0.157).
+**Between** is the expected number of places per 100 words where two manuscripts from different groups differ, averaged over the pairs of groups (Alexandrian, Family 1, Family 13, Byzantine). **Within** is the same for two manuscripts of one group, **all** for any two. Intervals come from resampling verses.
 
-## RQ4 — stylometry (function-word Burrows's Delta; register/genre only, not authorship)
-- Method validated: large-sample same-author Δ=0.75 vs different-author Δ=1.30 (separates authors).
-- Size-matched **permutation test** (BH-corrected over 3 sections): prologue p_fdr=0.1038; farewell p_fdr=0.0006**(seam)**; ch21 p_fdr=0.7399.
-- Register-distinct sections (size-matched permutation, BH-corrected): farewell. Register-matched verification: the within-John narrative-to-discourse gap (0.918) sits in the same band as the control gospels' own gaps (Mt 0.847, Lk 0.778), consistent with a generic register effect; the imposter score (0.786, p=0.1099) leans toward clinging to its own book without reaching significance. Register reading retained; no authorship claim.
+| Chapter | Between | 95% interval | Within | All | Places where groups split | Rank (interval) |
+|---|---|---|---|---|---|---|
+| 1 | 4.61 | 3.79–5.48 | 2.74 | 3.37 | 46 | 19 (11–21) |
+| 2 | 4.58 | 3.46–5.73 | 2.55 | 3.52 | 25 | 20 (9–21) |
+| 3 | 3.98 | 3.13–4.88 | 2.03 | 3.17 | 32 | 21 (16–21) |
+| 4 | 5.26 | 4.42–6.15 | 2.70 | 3.97 | 59 | 13 (6–19) |
+| 5 | 4.90 | 3.98–5.81 | 2.78 | 4.19 | 43 | 15 (9–21) |
+| 6 | 6.17 | 5.36–7.01 | 3.24 | 5.21 | 92 | 7 (2–12) |
+| 7 | 5.69 | 4.66–6.77 | 3.35 | 4.46 | 55 | 9 (3–17) |
+| 8 | 6.50 | 5.39–7.74 | 3.92 | 5.49 | 62 | 4 (1–12) |
+| 9 | 6.92 | 5.86–7.97 | 3.53 | 5.22 | 56 | 2 (1–8) |
+| 10 | 6.18 | 4.94–7.56 | 3.24 | 4.53 | 56 | 6 (1–15) |
+| 11 | 5.78 | 4.88–6.70 | 3.07 | 4.67 | 58 | 8 (3–16) |
+| 12 | 6.31 | 5.27–7.39 | 3.29 | 4.61 | 72 | 5 (1–13) |
+| 13 | 6.73 | 5.55–7.97 | 3.79 | 5.06 | 55 | 3 (1–10) |
+| 14 | 5.31 | 4.19–6.47 | 3.21 | 3.59 | 32 | 12 (5–20) |
+| 15 | 4.79 | 3.79–5.80 | 2.96 | 2.94 | 25 | 16 (9–21) |
+| 16 | 5.14 | 4.32–6.01 | 3.17 | 3.39 | 30 | 14 (7–19) |
+| 17 | 4.62 | 3.62–5.72 | 3.06 | 3.04 | 19 | 18 (9–21) |
+| 18 | 5.68 | 4.86–6.61 | 3.14 | 4.12 | 51 | 10 (4–16) |
+| 19 | 7.12 | 5.99–8.27 | 3.88 | 5.05 | 69 | 1 (1–8) |
+| 20 | 4.73 | 3.66–6.01 | 3.18 | 2.85 | 32 | 17 (7–21) |
+| 21 | 5.54 | 4.37–6.66 | 3.26 | 3.37 | 32 | 11 (4–19) |
 
-## Notable findings
-- Chapter 21, often read as a late appendix, shows no distinctive textual instability: it was copied about as faithfully as the rest of John (mid-pack on the family-vote metric, high on the raw count), and after confound controls it is not distinctive at all.
-- Stability and instability track scribal transmission, so they speak to how the text was copied, not to when or by whom it was composed.
+Gospel: between 5.65, within 3.18, all 4.24. Differences among chapters exceed what a random allocation of verses gives (p = 0.0004).
 
-## Method in context (what the field does, and where this sits)
-- Pairwise agreement over shared variation units is the CBGM's **pre-genealogical coherence** (Mink, INTF): it yields negative genealogical statements with high objectivity and does not establish ancestry; agreement baselines run high (83–97% in Edmondson's John tables), and values are collation-dependent (Jongkind 2010; Edmondson 2019). Our contested-unit filters act as a baseline correction; distance-based claims are carried by clade/bootstrap evidence, not p-values on distances.
-- **Dendrograms are not genealogies** (Thorpe 2002); ensemble trees on a contaminated tradition carry heavy homoplasy (Spencer, Wachtel & Howe 2002: RC=0.19, 10,000+ equally parsimonious trees). The clustering here isolates the Byzantine mass for labelling and is not read as a stemma.
-- **Weighing vs counting** goes back to Griesbach; the quantitative precedents are Colwell & Tune's 70/10 grouping rule and the CBGM's texts-not-manuscripts counting (Wachtel 2015). The family-vote metric is reported beside the raw head-count for exactly the reason that literature gives.
-- **Dependence-aware inference**: verse-level HC3 errors assume independence that adjacent verses violate (Cameron & Miller 2015); chapter-cluster covariances and the wild cluster bootstrap are primary (Cameron, Gelbach & Miller 2008), with the single-treated-chapter limitation stated for the Prologue (MacKinnon & Webb).
-- **Effective number of families** is the Laakso–Taagepera (1979) inverse-Simpson index; it treats families as equally distinct (they are genealogically related) and is sensitive to membership estimates — hence the perturbation check in ROBUSTNESS.md.
-- **Stylometry**: function-word Delta at 200-token windows sits below published attribution floors (Eder 2017: ~2,000 tokens for a clear signal; 500-token verification floor), so Prologue/ch21 results are reported as underpowered; Delta responds to register as much as authorship (Kilgarriff 2001; Yoffe et al. 2024), which is how the Farewell result is read.
-- **Scribal-habits units**: the field quantifies singular readings per page (Colwell 1969; Royse 2008; Head 2004 for John), a different quantity from this project's departure-from-NA28 rate per variation unit; the two are not interchangeable.
-## Scope / honesty
-- This is a transmission-history study. Manuscript data records scribal copying, so the project makes no claim about composition date or authorship.
-- The genealogy here is our own pre-genealogical coherence, computed from the collation and checked against the published family lists.
+## Verses with the most disagreement
 
-## Sources and prior work
-- Data: IGNTP/INTF ECM apparatus of John (Parker, Morrill & Schmid 2016, CC BY-NC 2.5); INTF Kurzgefasste Liste / NTVMR (dates); NA28 base text.
-- Families: IGNTP *iohannes* + Welsby 2014 (ANTF 45) for Family 1; Perrin 2018 (NTTSD 58) for Family 13.
-- Genealogy/phylogenetics: CBGM (Wasserman & Gurry 2017); Edmondson 2019 (Birmingham PhD) on the ECM of John, used as the independent-method comparison; open-cbgm and teiphy (McCollum & Turnbull) for tooling.
-- Pericope Adulterae: Knust & Wasserman 2019. Orientation text: World English Bible (PD).
-- Methods are standard; the contribution is the reproducible, validation-gated, family-weighted stability map. Not peer-reviewed.
+Verses with at least 6 words and all four groups. Word order and small words count, so a high value does not by itself mean a difference in sense.
+
+| Verse | Between | 95% interval | Places where groups split | Words |
+|---|---|---|---|---|
+| 8:38 | 22.9 | 21.3–24.5 | 5 | 16 |
+| 10:22 | 19.9 | 16.2–22.7 | 3 | 9 |
+| 20:23 | 19.5 | 13.9–24.1 | 1 | 11 |
+| 4:51 | 17.4 | 16.5–18.6 | 4 | 15 |
+| 12:29 | 17.3 | 14.7–20.1 | 4 | 15 |
+| 19:28 | 17.2 | 15.6–18.8 | 3 | 15 |
+| 6:43 | 17.0 | 15.0–18.9 | 2 | 9 |
+| 17:7 | 16.6 | 14.4–18.8 | 2 | 10 |
+| 6:71 | 16.0 | 14.3–17.6 | 3 | 15 |
+| 13:26 | 16.0 | 13.8–18.1 | 5 | 23 |
+| 10:38 | 15.8 | 15.1–16.6 | 6 | 23 |
+| 18:34 | 15.4 | 13.4–17.1 | 3 | 13 |
+
+## Verses some manuscripts leave out
+
+- **John 7:53–8:11.** Its 12 verses are the 12 most omitted of 879: 45 to 47 manuscripts leave each one out by explicit statement of the apparatus (36% to 39%), against 17% at 14:14, the highest verse outside the passage. 12 manuscripts with the passage have it at another place: after Luke 21:38 (13, 69, 124, 346, 543, 788, 826, 828 and 983); after John 21:25 (1 and 1582); after John 7:36 (1128). The apparatus collates them here, so they count as having it.
+- **Attestation.** No other 12-verse stretch of John is found in so few manuscripts: 78 on average, rank 1 of 868 positions; the lowest separate stretch, from 13:18, has 110.
+- **John 5:4.** 13 manuscripts leave it out (9%); rank 17 of 879 verses, 16 when lectionaries are set aside.
+- **Counts behind the measures.** 6 of 6 store checks pass, including 14 units counted from the XML by a separate script.
+- Across the whole tradition Maurice Robinson counts 1,495 continuous-text manuscripts with all or part of the passage (cited in Knust and Wasserman 2020, n. 38).
+
+Outside 7:53–8:11:
+
+| Verse | Leave it out | Have it | Early, without it | Early, with it |
+|---|---|---|---|---|
+| 14:14 | 24 | 115 | 0 | 8 |
+| 5:12 | 17 | 127 | 1 | 7 |
+| 12:45 | 14 | 122 | 0 | 7 |
+| 16:14 | 14 | 124 | 0 | 7 |
+| 5:4 | 13 | 132 | 7 | 1 |
+| 8:22 | 6 | 138 | 0 | 8 |
+| 16:17 | 6 | 135 | 0 | 7 |
+| 7:35 | 5 | 112 | 0 | 7 |
+| 7:36 | 5 | 112 | 0 | 7 |
+| 11:46 | 5 | 110 | 0 | 9 |
+| 6:55 | 4 | 113 | 0 | 8 |
+| 8:46 | 4 | 139 | 1 | 6 |
+
+## What kind of change
+
+- **How much is in dispute.** For 81 of every 100 words, all the manuscript groups have the same leading reading. At 14 the groups lead with different readings, and at 5 a group is itself divided. At 5 in 100 the groups differ by more than word order, small words or the form of a word.
+- **What scribes changed.** The commonest differences from the printed text are words left out (16%), connectives (13%), rewritten phrases (13%). 54% of all divergent readings stand in a single manuscript.
+- **Slips of the eye.** 30% of omissions of four to eight words sit between similar word endings or beginnings, against 8% expected for a stretch of the same length in the same verse (n = 401, p = 0.0001). That fits copying slips; it cannot rule out deliberate shortening at any one place.
+- **Modern editions.** NA28 and the SBL edition print different words at 53 of 5,518 places with variation compared. There the manuscripts disagree more than usual: the chance that two groups differ is 49% there and 15% elsewhere (p = 0.0001).
+
+Details: [CHANGES.md](analysis/CHANGES.md).
+
+## What goes with disagreement
+
+- **Parallels in other gospels.** Verses that Eusebius's tables pair with another gospel (230 of 879) show 1.01 more places of disagreement per 100 words than comparable verses (95% interval +0.41 to +1.62, p = 0.003; gospel mean 5.65). This clears the declared threshold (q = 0.007 over 8 tests, limit 0.05).
+- **How firm that estimate is.** Comparing verses only within their chapter changes it little (+0.83), 95% interval +0.09 to +1.60; leaving out the Passion chapters changes it little (+1.13); coding whole shared episodes instead changes it little (+1.06), 95% interval +0.14 to +2.01. Sliding the whole pattern of parallels along the gospel gives an estimate at least this far from zero at 1 of 879 positions, the actual one included (p = 0.001). Shared wording cannot be separated from narrative genre or church reading in these data.
+- **Prologue (1:1–18).** Disagreement between groups: 4.52 fewer places per 100 words than coverage, length, lectionary use and parallels predict. No other 18-verse stretch of John scores as low (862 positions, p = 0.001). This clears the declared threshold (q = 0.005 over 8 tests, limit 0.05).
+- **Farewell discourse and chapter 21.** Chapters 13–17 show 0.37 fewer places per 100 words than comparable verses (95% interval -1.50 to +0.63, p = 0.454, q = 0.727). Chapter 21: 0.19 fewer places per 100 words than coverage, length, lectionary use and parallels predict. 722 of the 855 stretches of 25 verses lie at least as far from their expected value (p = 0.844, q = 0.965).
+- **Inside the groups.** The same model for two manuscripts of one group gives parallels +0.54 (q = 0.007), chapters 13–17 +0.01 (q = 0.974), the Prologue -2.14 (q = 0.005), chapter 21 -0.35 (q = 0.756). The same terms clear the threshold for variation between and inside groups.
+- **What the model leaves open.** It accounts for 11% of the variance between verses. If the same places of disagreement fell on verses at random, the variance between verses would be about 90% as large (an approximation), so little is open to any verse-level model.
+
+Details: [CONFOUNDS.md](analysis/CONFOUNDS.md).
+
+## The groups
+
+- All checks on the groups pass. 117 manuscripts vote in a group.
+- Exact clade in resampled trees: Family 1 (13 members) 98%; Family 13 (10 members) 100% of 100 verse resamples.
+- Mean silhouette of the voting groups: Alexandrian 0.38, Byzantine 0.35, Family 1 0.48, Family 13 0.61. Median adjusted Rand index against the published labels: 0.75.
+- After 8:38, the agreement of 01 with 03, relative to the other early witnesses, rises (+11.4 points, 95% interval +5.5 to +17.4).
+- After 8:38, the agreement of 01 with 05, relative to the other early witnesses, shows no clear change (-3.8 points, 95% interval -10.2 to +2.5).
+- Negative control: with 40% of the readings redrawn at random within their place (15% altered), the checks fail, as they should.
+
+Details: [VALIDATION.md](genealogy/VALIDATION.md).
+
+## Other choices, same map?
+
+- **The maps hold under other choices.** Across 9 rebuilt versions the lowest rank correlation with the published chapter or verse map is 0.87 (without Alexandrian); the declared limit is 0.8.
+- **One group left out.** Chapter correlations run from 0.87 to 0.99, verse correlations from 0.88 to 0.98.
+- **Evidence flag.** 13 verses are flagged as thinly attested, 13 of them because a voting group is missing, which no date or count limit changes. Moving the early date between 400 and 600 CE and the count limit between 2 and 4 keeps 100% of those flags. The number flagged runs from 13 to 711, highest with a date of 400 and a limit of 4.
+
+Details: [ROBUSTNESS.md](analysis/ROBUSTNESS.md).
+
+## Style and register
+
+- Over the 504 verses complete in all 8 manuscripts compared (01, 03, 05, 032, 019, 1, 13, 35), the rates of 15 common function words differ between the highest and the lowest manuscript by 2% (ἐν) to 11% (δέ) of their mean. Per 1,000 words, δέ runs from 12.8 (03) to 14.3 (35) and οὖν runs from 13.5 (019) to 14.7 (05).
+- Counted verse by verse against the edition's base text, so that an addition in one verse does not offset an omission in another, the function words a manuscript adds or lacks number 13 per 1,000 words in 03 and 75 in 05.
+- The spread between manuscripts is wider than the difference between chapters 13-17 and the other verses for 1 of the 15 words (ὅτι).
+- The distance between chapters 13-17 and John's narrative, recomputed from each manuscript over the same verses and averaged over 20 window starts, runs from 0.142 (13) to 0.175 (05); the base text gives 0.150. In the base text alone, moving the window start takes the figure from 0.106 to 0.174, a wider range than the one between manuscripts.
+- In the printed text, chapters 13-17 stand 0.233 from John's narrative and 0.073 from John's other speeches (energy distance, 60 function words); those speeches stand 0.150 from the narrative. Comparing speech with speech removes 69% of the distance; the cause of the remainder is not identified.
+- Not testable, too short: 1:1-18 (252 words) and chapter 21 (549 words). These figures describe wording and register. They carry no information about who wrote a passage or when.
+
+Details: [STYLOMETRY.md](analysis/STYLOMETRY.md).
+
+## Checks that must hold before anything is written
+
+| Check | Result |
+|---|---|
+| John 7:53–8:11 is the passage most often left out | Its 12 verses are the 12 most omitted of 879. |
+| Copies without John 5:4 are older than copies with it | 13 omit it, 132 have it; permutation p = 0.0001, treating the copies as independent. |
+| John 5:4 is among the verses most often left out | Number 17 of 879; it must be among the first 25. |
+| Family 1 and Family 13 come out of the data as published | Each is an exact branch in 98% and 100% of 100 resampled trees. |
+| The groups test fails on scrambled data | With 40% of the readings redrawn at random, the same checks reject the groups. |
+| The maps hold when a choice is changed | Lowest rank correlation 0.87 over 9 rebuilt versions; the limit is 0.8. |
+| The counts match the source files | 6 of 6 checks on the store hold. |
+
+## Limits
+
+- Few copies are older than the fifth century, and most of those are damaged.
+- Dates come from handwriting and are mostly good to a century. Some are disputed by more: P66 and P75, dated to the third century in the Liste, have also been placed in the fourth (Nongbri 2014, 2016). A date tells when a copy was made. The text it carries can be older.
+- Copies made from one another are not independent evidence. p-values that treat them as separate describe a contrast and overstate the evidence for it.
+- Agreement between manuscripts shows likeness. It does not show which was copied from which (Thorpe 2002; Wasserman and Gurry 2017).
+- Greek only, apart from a table of verses that Latin Gospel manuscripts lack. Coptic, Syriac and patristic evidence is not used.
+- The work has not been peer reviewed.
+
+## References
+
+- Cameron, A. C., Gelbach, J. B. and Miller, D. L. 2008. Bootstrap-Based Improvements for Inference with Clustered Errors. Review of Economics and Statistics 90: 414–427.
+- Eder, M. 2015. Does size matter? Authorship attribution, small samples, big problem. Digital Scholarship in the Humanities 30(2): 167–182.
+- Edmondson, A. C. 2019. An Analysis of the Coherence-Based Genealogical Method Using Phylogenetics. PhD thesis, University of Birmingham.
+- Fee, G. D. 1968. Codex Sinaiticus in the Gospel of John. New Testament Studies 15: 23–44.
+- Houghton, H. A. G., Parker, D. C., Robinson, P. and Wachtel, K. 2020. The Editio Critica Maior of the Greek New Testament: Twenty Years of Digital Collaboration. Early Christianity 11: 97–117.
+- INTF. Kurzgefasste Liste, through the New Testament Virtual Manuscript Room.
+- Knust, J. and Wasserman, T. 2020. The Pericope of the Adulteress (John 7:53–8:11): A New Chapter in Its Textual Transmission. Svensk Exegetisk Årsbok 85: 22–55.
+- Nei, M. 1987. Molecular Evolutionary Genetics. Columbia University Press.
+- Nongbri, B. 2014. The Limits of Palaeographic Dating of Literary Papyri: Some Observations on the Date and Provenance of P. Bodmer II (P66). Museum Helveticum 71: 1–35.
+- Nongbri, B. 2016. Reconsidering the Place of Papyrus Bodmer XIV–XV (P75) in the Textual Criticism of the New Testament. Journal of Biblical Literature 135: 405–437.
+- Parker, D. C., Morrill, B. and Schmid, U. 2016. An Apparatus of the Greek Manuscripts for the Editio Critica Maior of the Gospel of John. Version 1.0. https://epapers.bham.ac.uk/id/eprint/3277/
+- Perrin, J. D. 2018. Family 13 in Saint John’s Gospel. NTTSD 58. Brill.
+- Thorpe, J. C. 2002. Multivariate Statistical Analysis for Manuscript Classification. TC 7.
+- Wasserman, T. and Gurry, P. J. 2017. A New Approach to Textual Criticism: An Introduction to the Coherence-Based Genealogical Method. SBL Press.
+- Welsby, A. S. 2014. A Textual Study of Family 1 in the Gospel of John. ANTF 45. De Gruyter.

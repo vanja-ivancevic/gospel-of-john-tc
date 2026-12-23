@@ -1,0 +1,525 @@
+{
+ "corpus": {
+  "units_main": 10947,
+  "units_scored": 10548,
+  "units_varying": 6274,
+  "units_overlay": 1073,
+  "readings": 29915,
+  "citations": 1428137,
+  "observations": 1355698,
+  "witnesses": 236,
+  "manuscripts": 214,
+  "verses": 879,
+  "verses_omitted_by_some": 298,
+  "chapters": 21,
+  "supplements": 22,
+  "papyri": 31,
+  "lectionaries": 30,
+  "majuscules": 55,
+  "minuscules": 98
+ },
+ "disagreement": {
+  "between": 5.65009,
+  "within": 3.17716,
+  "all": 4.23985,
+  "within_share": 0.56232,
+  "n_units": 10548,
+  "n_unanimous": 4274,
+  "kinds": {
+   "none": 4274,
+   "minor": 2656,
+   "single": 2277,
+   "split": 1001,
+   "divided": 326,
+   "edition": 14
+  },
+  "half_units": 713,
+  "half_share": 0.0733388,
+  "mean_departure": 0.0768354,
+  "above": [],
+  "below": [
+   3
+  ],
+  "highest": [
+   19,
+   9
+  ],
+  "lowest": [
+   2,
+   3
+  ],
+  "chapters_compared": 21,
+  "chapter_1": 4.60597,
+  "chapter_1_after_prologue": 5.78242,
+  "heterogeneity_p": 0.00039996,
+  "n_thin": 13,
+  "omitted_verses": 298
+ },
+ "changes": {
+  "readings": 11929,
+  "single": 0.540029,
+  "classes": {
+   "order": 0.0797217,
+   "article": 0.0704166,
+   "connective": 0.127588,
+   "pronoun": 0.120882,
+   "small": 0.0238914,
+   "form": 0.119541,
+   "word": 0.0901165,
+   "added": 0.0845,
+   "omitted": 0.15718,
+   "rewritten": 0.126163
+  },
+  "dispute": {
+   "words": 15669,
+   "divided_words": 828,
+   "divided_share": 0.0528432,
+   "same_share": 0.811475,
+   "added_units": 138,
+   "split_units": 1001,
+   "split_words": 2126,
+   "wording_words": 741,
+   "split_share": 0.135682,
+   "wording_share": 0.0472908,
+   "split_kinds": {
+    "added or left out": 139,
+    "article": 85,
+    "connective": 163,
+    "form": 155,
+    "order": 133,
+    "pronoun": 112,
+    "rewritten": 52,
+    "several": 53,
+    "small": 13,
+    "word": 96
+   }
+  },
+  "skip": [
+   {
+    "band": "all",
+    "n": 975,
+    "observed": 0.204103,
+    "expected": 0.0598216,
+    "excess_lo": 0.122824,
+    "excess_hi": 0.166179,
+    "p": 9.999e-05
+   },
+   {
+    "band": "2–3",
+    "n": 389,
+    "observed": 0.0771208,
+    "expected": 0.0276381,
+    "excess_lo": 0.0253609,
+    "excess_hi": 0.0752849,
+    "p": 9.999e-05
+   },
+   {
+    "band": "4–8",
+    "n": 401,
+    "observed": 0.299252,
+    "expected": 0.0812352,
+    "excess_lo": 0.181549,
+    "excess_hi": 0.255052,
+    "p": 9.999e-05
+   },
+   {
+    "band": "9 or more",
+    "n": 185,
+    "observed": 0.264865,
+    "expected": 0.0810788,
+    "excess_lo": 0.133122,
+    "excess_hi": 0.236823,
+    "p": 9.999e-05
+   },
+   {
+    "band": "two or more manuscripts",
+    "n": 319,
+    "observed": 0.288401,
+    "expected": 0.0801954,
+    "excess_lo": 0.167401,
+    "excess_hi": 0.249837,
+    "p": 9.999e-05
+   }
+  ]
+ },
+ "corrections": {
+  "min_corrections": 10,
+  "copyist": {
+   "rate_to_byzantine": 0.00408521,
+   "rate_to_alexandrian": 0.000510412,
+   "each": {
+    "P66": {
+     "to_byzantine": 12,
+     "to_alexandrian": 8,
+     "rate_to_byzantine": 0.0333333,
+     "rate_to_alexandrian": 0.125
+    }
+   },
+   "n": 384,
+   "manuscripts": 67,
+   "ends_on_byzantine": 263,
+   "alexandrian_to_byzantine": 28,
+   "byzantine_to_alexandrian": 10,
+   "share_to_byzantine": 0.736842,
+   "share_equal_manuscripts": 0.6,
+   "manuscripts_weighed": 1
+  },
+  "other_hands": {
+   "rate_to_byzantine": 0.0290028,
+   "rate_to_alexandrian": 0.00145203,
+   "each": {
+    "04": {
+     "to_byzantine": 73,
+     "to_alexandrian": 3,
+     "rate_to_byzantine": 0.439759,
+     "rate_to_alexandrian": 0.125
+    },
+    "2193": {
+     "to_byzantine": 54,
+     "to_alexandrian": 9,
+     "rate_to_byzantine": 0.415385,
+     "rate_to_alexandrian": 0.026393
+    },
+    "01": {
+     "to_byzantine": 24,
+     "to_alexandrian": 13,
+     "rate_to_byzantine": 0.0691643,
+     "rate_to_alexandrian": 0.131313
+    },
+    "1582": {
+     "to_byzantine": 36,
+     "to_alexandrian": 1,
+     "rate_to_byzantine": 0.185567,
+     "rate_to_alexandrian": 0.0035461
+    },
+    "2561": {
+     "to_byzantine": 30,
+     "to_alexandrian": 0,
+     "rate_to_byzantine": 0.227273,
+     "rate_to_alexandrian": 0.0
+    },
+    "1278": {
+     "to_byzantine": 21,
+     "to_alexandrian": 4,
+     "rate_to_byzantine": 0.538462,
+     "rate_to_alexandrian": 0.00873362
+    },
+    "1242": {
+     "to_byzantine": 17,
+     "to_alexandrian": 0,
+     "rate_to_byzantine": 0.168317,
+     "rate_to_alexandrian": 0.0
+    },
+    "799": {
+     "to_byzantine": 14,
+     "to_alexandrian": 2,
+     "rate_to_byzantine": 0.115702,
+     "rate_to_alexandrian": 0.00557103
+    },
+    "041": {
+     "to_byzantine": 10,
+     "to_alexandrian": 5,
+     "rate_to_byzantine": 0.10989,
+     "rate_to_alexandrian": 0.0143266
+    }
+   },
+   "n": 2423,
+   "manuscripts": 124,
+   "ends_on_byzantine": 1704,
+   "alexandrian_to_byzantine": 340,
+   "byzantine_to_alexandrian": 58,
+   "share_to_byzantine": 0.854271,
+   "share_equal_manuscripts": 0.868995,
+   "manuscripts_weighed": 9
+  },
+  "most_corrected": {
+   "01": 444,
+   "P66": 245,
+   "2193": 206,
+   "2561": 178,
+   "04": 165,
+   "1278": 134
+  }
+ },
+ "editions": {
+  "compared": 5518,
+  "differ": 53,
+  "at_differences": 0.487332,
+  "elsewhere": 0.151349,
+  "p": 9.999e-05
+ },
+ "five_four": {
+  "omitters": [
+   "01",
+   "029",
+   "03",
+   "032S",
+   "04",
+   "05",
+   "1321",
+   "157",
+   "2718",
+   "33",
+   "821",
+   "P66",
+   "P75"
+  ],
+  "n_omit": 13,
+  "n_incl": 132,
+  "n_omit_dated": 13,
+  "n_incl_dated": 132,
+  "median_omitter_date": 449.0,
+  "median_includer_date": 1049.0,
+  "omitter_iqr": [
+   349.0,
+   1049.0
+  ],
+  "includer_iqr": [
+   949.0,
+   1249.0
+  ],
+  "difference_years": -600.0,
+  "omitters_earlier": true,
+  "p_value": 9.999e-05,
+  "mannwhitney_p": 0.000470062,
+  "p_value_latest_date": 9.999e-05
+ },
+ "elsewhere": {
+  "1": "John 21:25",
+  "1128": "John 7:36",
+  "13": "Luke 21:38",
+  "1582": "John 21:25",
+  "346": "Luke 21:38",
+  "543": "Luke 21:38",
+  "788": "Luke 21:38",
+  "826": "Luke 21:38",
+  "828": "Luke 21:38",
+  "983": "Luke 21:38",
+  "124": "Luke 21:38",
+  "69": "Luke 21:38"
+ },
+ "elsewhere_by_verse": {
+  "B04K7V53": {
+   "1": "John 21:25",
+   "1128": "John 7:36",
+   "13": "Luke 21:38",
+   "1582": "John 21:25",
+   "346": "Luke 21:38",
+   "543": "Luke 21:38",
+   "788": "Luke 21:38",
+   "826": "Luke 21:38",
+   "828": "Luke 21:38",
+   "983": "Luke 21:38"
+  },
+  "B04K8V1": {
+   "1": "John 21:25",
+   "1128": "John 7:36",
+   "124": "Luke 21:38",
+   "13": "Luke 21:38",
+   "1582": "John 21:25",
+   "346": "Luke 21:38",
+   "543": "Luke 21:38",
+   "69": "Luke 21:38",
+   "788": "Luke 21:38",
+   "826": "Luke 21:38",
+   "828": "Luke 21:38",
+   "983": "Luke 21:38"
+  },
+  "B04K8V2": {
+   "1": "John 21:25",
+   "1128": "John 7:36",
+   "124": "Luke 21:38",
+   "13": "Luke 21:38",
+   "1582": "John 21:25",
+   "346": "Luke 21:38",
+   "543": "Luke 21:38",
+   "69": "Luke 21:38",
+   "788": "Luke 21:38",
+   "826": "Luke 21:38",
+   "828": "Luke 21:38",
+   "983": "Luke 21:38"
+  },
+  "B04K8V3": {
+   "1": "John 21:25",
+   "1128": "John 7:36",
+   "124": "Luke 21:38",
+   "13": "Luke 21:38",
+   "1582": "John 21:25",
+   "346": "Luke 21:38",
+   "543": "Luke 21:38",
+   "69": "Luke 21:38",
+   "788": "Luke 21:38",
+   "826": "Luke 21:38",
+   "828": "Luke 21:38",
+   "983": "Luke 21:38"
+  },
+  "B04K8V4": {
+   "1": "John 21:25",
+   "1128": "John 7:36",
+   "124": "Luke 21:38",
+   "13": "Luke 21:38",
+   "1582": "John 21:25",
+   "346": "Luke 21:38",
+   "543": "Luke 21:38",
+   "69": "Luke 21:38",
+   "788": "Luke 21:38",
+   "826": "Luke 21:38",
+   "828": "Luke 21:38",
+   "983": "Luke 21:38"
+  },
+  "B04K8V5": {
+   "1": "John 21:25",
+   "1128": "John 7:36",
+   "124": "Luke 21:38",
+   "13": "Luke 21:38",
+   "1582": "John 21:25",
+   "346": "Luke 21:38",
+   "543": "Luke 21:38",
+   "69": "Luke 21:38",
+   "788": "Luke 21:38",
+   "826": "Luke 21:38",
+   "828": "Luke 21:38",
+   "983": "Luke 21:38"
+  },
+  "B04K8V6": {
+   "1": "John 21:25",
+   "1128": "John 7:36",
+   "124": "Luke 21:38",
+   "13": "Luke 21:38",
+   "1582": "John 21:25",
+   "346": "Luke 21:38",
+   "543": "Luke 21:38",
+   "69": "Luke 21:38",
+   "788": "Luke 21:38",
+   "826": "Luke 21:38",
+   "828": "Luke 21:38",
+   "983": "Luke 21:38"
+  },
+  "B04K8V7": {
+   "1": "John 21:25",
+   "1128": "John 7:36",
+   "124": "Luke 21:38",
+   "13": "Luke 21:38",
+   "1582": "John 21:25",
+   "346": "Luke 21:38",
+   "543": "Luke 21:38",
+   "69": "Luke 21:38",
+   "788": "Luke 21:38",
+   "826": "Luke 21:38",
+   "828": "Luke 21:38",
+   "983": "Luke 21:38",
+   "1582S": "John 21:25"
+  },
+  "B04K8V8": {
+   "1": "John 21:25",
+   "1128": "John 7:36",
+   "124": "Luke 21:38",
+   "13": "Luke 21:38",
+   "346": "Luke 21:38",
+   "543": "Luke 21:38",
+   "69": "Luke 21:38",
+   "788": "Luke 21:38",
+   "826": "Luke 21:38",
+   "828": "Luke 21:38",
+   "983": "Luke 21:38",
+   "1582S": "John 21:25"
+  },
+  "B04K8V9": {
+   "1": "John 21:25",
+   "1128": "John 7:36",
+   "124": "Luke 21:38",
+   "13": "Luke 21:38",
+   "346": "Luke 21:38",
+   "543": "Luke 21:38",
+   "69": "Luke 21:38",
+   "788": "Luke 21:38",
+   "826": "Luke 21:38",
+   "828": "Luke 21:38",
+   "983": "Luke 21:38",
+   "1582S": "John 21:25"
+  },
+  "B04K8V10": {
+   "1": "John 21:25",
+   "1128": "John 7:36",
+   "124": "Luke 21:38",
+   "13": "Luke 21:38",
+   "346": "Luke 21:38",
+   "543": "Luke 21:38",
+   "69": "Luke 21:38",
+   "788": "Luke 21:38",
+   "826": "Luke 21:38",
+   "828": "Luke 21:38",
+   "983": "Luke 21:38",
+   "1582S": "John 21:25"
+  },
+  "B04K8V11": {
+   "1": "John 21:25",
+   "1128": "John 7:36",
+   "124": "Luke 21:38",
+   "13": "Luke 21:38",
+   "346": "Luke 21:38",
+   "543": "Luke 21:38",
+   "69": "Luke 21:38",
+   "788": "Luke 21:38",
+   "826": "Luke 21:38",
+   "828": "Luke 21:38",
+   "983": "Luke 21:38",
+   "1582S": "John 21:25"
+  }
+ },
+ "checks": [
+  {
+   "name": "John 7:53–8:11 is the passage most often left out",
+   "passed": true,
+   "result": "Its 12 verses are the 12 most omitted of 879."
+  },
+  {
+   "name": "Copies without John 5:4 are older than copies with it",
+   "passed": true,
+   "result": "13 omit it, 132 have it; permutation p = 0.0001, treating the copies as independent."
+  },
+  {
+   "name": "John 5:4 is among the verses most often left out",
+   "passed": true,
+   "result": "Number 17 of 879; it must be among the first 25."
+  },
+  {
+   "name": "Family 1 and Family 13 come out of the data as published",
+   "passed": true,
+   "result": "Each is an exact branch in 98% and 100% of 100 resampled trees."
+  },
+  {
+   "name": "The groups test fails on scrambled data",
+   "passed": true,
+   "result": "With 40% of the readings redrawn at random, the same checks reject the groups."
+  },
+  {
+   "name": "The maps hold when a choice is changed",
+   "passed": true,
+   "result": "Lowest rank correlation 0.87 over 9 rebuilt versions; the limit is 0.8."
+  },
+  {
+   "name": "The counts match the source files",
+   "passed": true,
+   "result": "6 of 6 checks on the store hold."
+  }
+ ],
+ "median_agreement": 0.608187,
+ "store": "3b119e33eda3b0fa",
+ "findings": [
+  "**Slips of the eye.** 30% of omissions of four to eight words fall between two similar word endings or beginnings. Chance alone would give 8%. That fits copying slips; it cannot rule out deliberate shortening at any one place.",
+  "**Corrections run toward the Byzantine text.** Hands other than the copyist’s exchanged the leading Alexandrian reading for the Byzantine one 340 times and the reverse 58 times. That is 2.9% of the Alexandrian readings in these manuscripts and 0.1% of the Byzantine ones. Most of these hands are undated. More than half of the 340 come from 04, 2193, 1582 and 2561. The balance is the reverse in 01 (7% of its Alexandrian readings changed to Byzantine, 13% of its Byzantine ones to Alexandrian).",
+  "**Prologue (1:1–18).** The manuscript groups differ less here than in any other stretch of 18 verses, also when the length of the verses and the number of surviving copies are taken into account.",
+  "**A few places carry most of it.** Half of all disagreement between groups sits in 713 of 10,548 places (7%). At 41% of them every manuscript has the same words, spelling aside.",
+  "**Chapters.** Two manuscripts from different groups differ at 5.7 places per 100 words. With 21 chapters compared at once, none lies clearly above it and chapter 3 lies clearly below it. Chapters 9 and 19 score highest, which comparing so many chapters can produce by chance. Chapter 1 stands at 4.6 with the Prologue and at 5.8 without it.",
+  "**John 5:4 and age.** 13 manuscripts leave out the angel at the pool. Half of the dated ones were copied by the 5th century; for the 132 that have the verse the middle date falls in the 11th."
+ ],
+ "more_findings": [
+  "**What scribes changed.** The commonest differences from the printed text are words left out (16%), connectives (13%), rewritten phrases (13%). 54% of all divergent readings stand in a single manuscript.",
+  "**The woman taken in adultery.** 12 manuscripts that have 7:53–8:11 have it at another place: 9 after Luke 21:38, 2 after John 21:25, 1 after John 7:36.",
+  "**Parallels in other gospels.** Verses with a parallel in another gospel have about 1 more place of disagreement per 100 words than comparable verses. Copyists may have been drawn to the wording they knew from the other gospel; storytelling and church reading could have the same effect, and these data cannot tell them apart.",
+  "**Farewell discourse and chapter 21.** For chapters 13–17 and chapter 21 the comparison finds no measurable difference from the rest of the Gospel. A small one cannot be ruled out.",
+  "**Modern editions.** NA28 and the SBL edition print different words at 53 of 5,518 places with variation compared. At such places two groups differ 49% of the time, elsewhere 15%.",
+  "**Other choices, same map?** The map was rebuilt 9 times with a group left out or a threshold moved. The order of chapters and verses stays close to the one shown."
+ ]
+}

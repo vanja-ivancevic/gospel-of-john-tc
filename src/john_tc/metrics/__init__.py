@@ -1,1 +1,1 @@
-"""Metrics layer: witness-normalized instability + coverage from the collation store."""
+"""Groups, dates, disagreement, corrections, and the tree."""

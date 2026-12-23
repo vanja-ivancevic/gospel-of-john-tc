@@ -3,38 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Unstable John: textual instability of the Gospel of John</title>
-<meta name="description" content="An interactive map of where the Greek text of the Gospel of John is unstable across the manuscript tradition, built on the IGNTP/INTF ECM apparatus.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23ffffff'/%3E%3Crect x='2' y='2' width='3.6' height='3.6' fill='%23ca0020'/%3E%3Crect x='6.2' y='2' width='3.6' height='3.6' fill='%23f4a582'/%3E%3Crect x='10.4' y='2' width='3.6' height='3.6' fill='%230571b0'/%3E%3Crect x='2' y='6.2' width='3.6' height='3.6' fill='%2392c5de'/%3E%3Crect x='6.2' y='6.2' width='3.6' height='3.6' fill='%23ca0020'/%3E%3Crect x='10.4' y='6.2' width='3.6' height='3.6' fill='%230571b0'/%3E%3Crect x='2' y='10.4' width='3.6' height='3.6' fill='%230571b0'/%3E%3Crect x='6.2' y='10.4' width='3.6' height='3.6' fill='%2392c5de'/%3E%3Crect x='10.4' y='10.4' width='3.6' height='3.6' fill='%23f4a582'/%3E%3C/svg%3E">
+<title>Unstable John: where the manuscripts of the Gospel disagree</title>
+<meta name="description" content="Every place where the Greek manuscripts of the Gospel of John read differently, verse by verse, with the manuscripts behind each reading.">
+<meta property="og:title" content="Unstable John">
+<meta property="og:description" content="Every place where the Greek manuscripts of the Gospel of John read differently, verse by verse.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://gospel-of-john-tc.vercel.app/">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#FBF8F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1B1814" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23FBF8F1'/%3E%3Crect x='2' y='3' width='12' height='2' fill='%23C4643F'/%3E%3Crect x='2' y='7' width='8' height='2' fill='%238E2B1F'/%3E%3Crect x='2' y='11' width='10' height='2' fill='%23DE9F6E'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<script type="module" src="js/main.js"></script>
 </head>
 <body>
-<header>
+<a class="skip" href="#app">Skip to content</a>
+<header class="top">
   <a class="brand" href="#/">Unstable John</a>
-  <nav>
-    <a href="#/" data-nav="">Overview</a>
+  <nav aria-label="Main">
+    <a href="#/" data-nav="overview">Map</a>
     <a href="#/verses" data-nav="verses">Verses</a>
-    <a href="#/families" data-nav="families">Manuscripts &amp; families</a>
-    <a href="#/about" data-nav="about">Method</a>
+    <a href="#/manuscripts" data-nav="manuscripts">Manuscripts</a>
+    <a href="#/method" data-nav="method">Method</a>
   </nav>
-  <form class="jump" id="jump" role="search">
-    <input id="jumpq" type="text" inputmode="numeric" autocomplete="off"
-           placeholder="Go to verse, e.g. 3:16" aria-label="Go to verse, e.g. 3:16">
+  <form id="jump" role="search">
+    <label class="sr" for="jumpq">Go to a verse</label>
+    <input id="jumpq" type="text" autocomplete="off" placeholder="Go to, e.g. 3:16"
+           aria-describedby="jumpmsg">
+    <p id="jumpmsg" role="alert" hidden></p>
   </form>
 </header>
-<div class="crumb" id="crumb"></div>
-<main id="app">
-  <noscript><p class="note">This dashboard needs JavaScript. It reads precomputed JSON files and
-  renders every view in your browser; without JavaScript there is nothing to show. The underlying
-  data ships in <code>site/data/</code> as plain JSON if you want to read it directly.</p></noscript>
-  <p class="loading">Loading…</p>
+<main id="app" tabindex="-1">
+  <noscript><p>These pages are drawn in the browser and need JavaScript. The same data is available
+  as <a href="downloads/README.md">CSV files</a>.</p></noscript>
+  <p class="quiet">Loading…</p>
 </main>
 <footer>
-  Source: IGNTP/INTF <i>Editio Critica Maior</i> Greek apparatus of John (vs NA28), CC&nbsp;BY(-NC).
-  Orientation translation: World English Bible (public domain). Genealogy computed from the
-  collation and validated against the published IGNTP family lists. A transmission-history study:
-  it tracks how scribes <i>copied</i> John, and stays silent on who composed it.
+  <p>Collation: D. C. Parker, B. Morrill and U. Schmid,
+    <a href="https://epapers.bham.ac.uk/id/eprint/3277/">An Apparatus of the Greek Manuscripts for the
+    <i>Editio Critica Maior</i> of the Gospel of John</a> (version 1.0, 2016),
+    © International Greek New Testament Project,
+    <a href="https://creativecommons.org/licenses/by-nc/2.5/">CC BY-NC 2.5</a>. Restructured and scored
+    by this project. Latin and Greek transcriptions: IGNTP,
+    <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. English: World English Bible,
+    public domain.</p>
+  <p>The study follows how the text was copied. It says nothing about who wrote it or when.
+    <a href="#/method">Method and sources</a> ·
+    <a href="https://github.com/vanja-ivancevic/gospel-of-john-tc">Code</a>
+    <span id="version"></span></p>
 </footer>
-<script src="app.js"></script>
 </body>
 </html>

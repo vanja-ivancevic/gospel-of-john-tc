@@ -18,8 +18,8 @@ def project_root() -> Path:
 
 
 # Sections every config.yaml must define; a missing one should fail at load, not deep in a stage.
-_REQUIRED_SECTIONS = ("seed", "paths", "corpus", "witness", "metrics", "validation", "stats",
-                      "genealogy", "stylometry", "synoptic_ranges", "stability", "dashboard")
+_REQUIRED_SECTIONS = ("seed", "paths", "corpus", "witness", "metrics", "changes", "validation", "stats",
+                      "genealogy", "families", "stylometry", "synoptic_ranges", "dashboard")
 
 
 def _validate_config(raw: dict) -> None:
@@ -44,7 +44,7 @@ def _validate_config(raw: dict) -> None:
             raise KeyError(f"config stats.{key} missing")
     if not (0 < stats["fdr_alpha"] < 1):
         raise ValueError("stats.fdr_alpha must be in (0, 1)")
-    for key in ("n_permutations", "n_bootstrap", "genealogy_bootstrap", "robustness_bootstrap",
+    for key in ("n_permutations", "n_bootstrap", "genealogy_bootstrap",
                 "stylometry_permutations"):
         if key in stats and (not isinstance(stats[key], int) or stats[key] < 1):
             raise ValueError(f"stats.{key} must be a positive integer")
@@ -52,21 +52,29 @@ def _validate_config(raw: dict) -> None:
     g = raw["genealogy"]
     if not (0 < g["max_modal"] < 1):
         raise ValueError("genealogy.max_modal must be in (0, 1)")
-    if not (2 <= g["n_clusters"] <= g.get("validation_k_max", g["n_clusters"])):
-        raise ValueError("genealogy.n_clusters must be >= 2 and <= validation_k_max")
-    for key in ("min_units", "min_extant", "min_overlap", "n_clusters"):
+    lo, hi = g["k_range"]
+    if not (2 <= lo <= g["k_shown"] <= hi):
+        raise ValueError("genealogy.k_range must be ordered, >= 2, and contain k_shown")
+    for key in ("min_units", "min_extant", "min_overlap"):
         if not isinstance(g[key], int) or g[key] < 1:
             raise ValueError(f"genealogy.{key} must be a positive integer")
+
+    f = raw["families"]
+    for key in ("byz_min", "early_min", "early_margin"):
+        if not (0 < f[key] <= 1):
+            raise ValueError(f"families.{key} must be in (0, 1]")
+
+    m = raw["metrics"]
+    if len(set(m["voting_groups"])) < 2:
+        raise ValueError("metrics.voting_groups needs at least two groups to compare")
+    if not (0.5 <= m["divided_below"] < 1):
+        raise ValueError("metrics.divided_below must be in [0.5, 1)")
 
     d = raw["dashboard"]
     if not isinstance(d["early_witness_max_date"], int) or d["early_witness_max_date"] <= 0:
         raise ValueError("dashboard.early_witness_max_date must be a positive year")
-    if not (0 < d["low_confidence_min_eff_families"]):
-        raise ValueError("dashboard.low_confidence_min_eff_families must be > 0")
-    if not (0 <= raw["stability"]["colour_floor_pct"] < 100):
-        raise ValueError("stability.colour_floor_pct must be in [0, 100)")
-    if not (0 < raw["stability"]["anchor_consensus"] <= 1):
-        raise ValueError("stability.anchor_consensus must be in (0, 1]")
+    if list(d["heat_breaks"]) != sorted(set(d["heat_breaks"])):
+        raise ValueError("dashboard.heat_breaks must be strictly increasing")
 
 
 @dataclass(frozen=True)

@@ -1,10 +1,7 @@
-"""Known-answer tests for the hand-rolled adjusted Rand index and V-measure (validate/genealogy).
+"""Known answers for the adjusted Rand index and the V-measure in validate/genealogy.
 
-The family-recovery gate leans on these two numbers; a silent regression in the pair-counting or
-entropy arithmetic would corrupt every reported ARI/V. Small examples with hand-checkable answers
-pin the implementations. Note the cross-partition answer: a naive expectation is ARI == 0, but the
-Hubert–Arabie formula gives -1/2 there — observed co-assignment (0 agreeing pairs) sits BELOW its
-chance expectation (2/3). ARI == 0 means agreement at exactly the chance level.
+Zero means chance agreement. The crossed partition scores -1/2 because no pair agrees where chance
+would give 2/3 of one.
 """
 from __future__ import annotations
 
@@ -25,14 +22,12 @@ def test_ari_known_answers(true, pred, expected):
 
 
 def test_ari_is_label_permutation_invariant():
-    """Relabelling clusters must not move ARI (it counts pairs, not label identities) — and a
-    fully anticorrelated-looking relabel of an identical partition is still perfect agreement."""
+    """Relabelling clusters must not move ARI, which counts pairs."""
     assert adjusted_rand_index([0, 0, 1, 1], [1, 1, 0, 0]) == 1.0
 
 
 def test_ari_anticorrelated_is_negative():
-    """A pairing where NO pair is co-assigned in both partitions must score below chance (ARI<0):
-    this is the 'worse than random' regime the gate should never enter."""
+    """A pairing where NO pair is co-assigned in both partitions scores below chance."""
     ari = adjusted_rand_index([0, 0, 1, 1, 2, 2, 3, 3], [0, 1, 0, 1, 2, 3, 2, 3])
     assert ari < 0
 

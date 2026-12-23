@@ -1,382 +1,470 @@
-"""Export precomputed analysis to static JSON for the public dashboard.
+"""Write the public dashboard's data: JSON for the pages, CSV for download.
 
-Writes to site/data/:
-  summary.json          gospel stats, per-chapter metrics, families, validation gates
-  verses.json           per-verse metric index (drives the heatmap + nav)
-  families.json         families (size, homogeneity, source) + witness list (family, date, NTVMR)
-  chapters/<n>.json     per-verse drill-down: running text -> variation units -> readings -> wits
+site/data/
+  summary.json       corpus facts, gospel-wide values, chapters, lists for the overview, checks, licences
+  verses.json        one row per verse (drives the map and the verse lists)
+  witnesses.json     every witness: date, group and why, profile, nearest relatives
+  chapters/<n>.json  text, places of variation, readings and witnesses, verse by verse
+  notes.json         editorial notes on well-known places (data/curated/notes.json)
+  tree.json          layout of the manuscript tree
+site/downloads/      the same facts as CSV, with a data dictionary
 
-The site is fully static (no backend), so these files ARE the database the browser queries.
+Everything shown on the site comes from these files, and every number in them from the store. Key
+names are explained in site/README.md.
 """
 from __future__ import annotations
 
+import csv
+import hashlib
 import json
+import re
+import shutil
+from importlib.metadata import version
 from pathlib import Path
 
 import duckdb
+import pandas as pd
 
 from john_tc.config import load_config
+from john_tc.analysis.changes import omissions, reading_classes
+from john_tc.ingest.apparatus import fingerprint
+from john_tc.ingest.editions import accented, missing_verses
 
-FAMILIES = ["f1", "f13", "Byz", "Alexandrian", "other"]
-
-# Named witnesses (the ones a reader is likely to recognise); GA -> common name.
-WITNESS_NAMES = {
-    "P45": "Chester Beatty I", "P52": "Rylands fragment", "P66": "Bodmer II",
-    "P75": "Bodmer XIV–XV", "P90": "Oxyrhynchus 3523",
-    "01": "Sinaiticus (ℵ)", "02": "Alexandrinus (A)", "03": "Vaticanus (B)",
-    "04": "Ephraemi Rescriptus (C)", "05": "Bezae (D)", "019": "Regius (L)",
-    "022": "Petropolitanus Purpureus (N)", "032": "Washingtonianus (W)",
-    "038": "Koridethi (Θ)", "044": "Athous Lavrensis (Ψ)",
-    "0141": "Codex 0141", "0162": "Oxyrhynchus 847",
-    "1": "Minuscule 1", "13": "Minuscule 13", "1582": "Minuscule 1582",
-    "33": "Codex 33 (queen of the minuscules)", "565": "Minuscule 565",
-    "579": "Minuscule 579", "700": "Minuscule 700", "892": "Minuscule 892",
-}
-def _igntp_index() -> tuple[str, set]:
-    """Per-manuscript IGNTP/ITSEE transcription links (deep-link to the exact MS, renders via
-    XSLT). Returns (url_template, available GA set). NTVMR's workspace can't be reliably
-    deep-linked, so we point at the IGNTP transcriptions instead — the same source as our data."""
-    p = load_config().root / "data/raw/igntp/john_transcriptions_index.json"
-    if not p.exists():
-        return "", set()
-    d = json.loads(p.read_text(encoding="utf-8"))
-    return d["url_template"], set(d["available"])
+KIND_WITH_CARD = {"split", "divided", "edition", "minor", "single"}
+LIST_LENGTH = 12        # rows in the overview lists
 
 
-def _round(x, n=4):
-    return round(float(x), n) if x is not None else None
+def _json(rel: str) -> dict:
+    return json.loads((load_config().root / rel).read_text(encoding="utf-8"))
 
 
-def _english() -> dict:
-    """Public-domain orientation translation (World English Bible), if vendored."""
-    p = load_config().root / "data/raw/translations/web_john.json"
-    if not p.exists():
-        return {}
-    return json.loads(p.read_text(encoding="utf-8")).get("verses", {})
+def _r(x, n: int = 2):
+    return None if x is None or pd.isna(x) else round(float(x), n)
 
 
-def _verse_index(con) -> list[dict]:
-    # Confidence is genealogical, not a head-count: "witnesses are weighed, not counted".
-    #   coverage     = raw distinct manuscripts (shown, but redundant under the Byzantine mass)
-    #   n_families   = distinct families extant (genealogical breadth, 0-5)
-    #   eff_families = Simpson effective number of families, 1/Σ p_f² (independence-aware)
-    #   n_early      = witnesses dated <= 500 CE (the text-critically weighty early evidence)
-    rows = con.execute("""
-        WITH att AS (
-            SELECT DISTINCT u.verse_id, a.base_ga
-            FROM units u JOIN readings r ON r.app_id=u.app_id
-            JOIN attestation a ON a.app_id=r.app_id AND a.reading_id=r.reading_id
-            WHERE u.app_type='main' AND r.reading_type IS DISTINCT FROM 'lac'),
-        fam AS (SELECT v.verse_id, coalesce(m.family,'other') AS family, count(*) AS n
-                FROM att v LEFT JOIN witness_metadata m ON m.base_ga=v.base_ga GROUP BY 1,2),
-        tot AS (SELECT verse_id, sum(n) AS total, count(*) AS n_families FROM fam GROUP BY 1),
-        simp AS (SELECT f.verse_id, sum((f.n::DOUBLE/t.total)*(f.n::DOUBLE/t.total)) AS sumsq
-                 FROM fam f JOIN tot t USING(verse_id) GROUP BY 1),
-        early AS (SELECT a.verse_id, count(*) AS n_early FROM att a
-                  JOIN witness_metadata m ON m.base_ga=a.base_ga
-                  WHERE m.date_mid IS NOT NULL AND m.date_mid<=500 GROUP BY 1),
-        conf AS (SELECT t.verse_id, t.n_families, 1.0/simp.sumsq AS eff_families,
-                        coalesce(e.n_early,0) AS n_early
-                 FROM tot t JOIN simp USING(verse_id) LEFT JOIN early e USING(verse_id))
-        SELECT mv.verse_id, mv.chapter, mv.verse,
-               mv.extant_base_ms AS coverage,
-               vs.stability, vs.family_stability,
-               uf.between_family_split,
-               conf.n_families, conf.eff_families, conf.n_early
-        FROM metrics_verse mv
-        LEFT JOIN metrics_verse_stability vs USING (verse_id)
-        LEFT JOIN (SELECT verse_id, avg(CAST(between_family_split AS DOUBLE)) AS between_family_split
-                   FROM metrics_unit_family GROUP BY verse_id) uf USING (verse_id)
-        LEFT JOIN conf USING (verse_id)
-        ORDER BY mv.chapter, mv.verse
-    """).fetchall()
-    cols = ["verse_id", "chapter", "verse", "coverage",
-            "stability", "family_stability", "between_family_split",
-            "n_families", "eff_families", "n_early"]
+def _int(x):
+    return None if x is None or pd.isna(x) else int(x)
+
+
+def shown(text: str | None) -> str:
+    """Reading text for display: damage and gap markers as printed editions write them."""
+    s = re.sub(r"⟨lac[^⟩]*⟩", "[…]", text or "")
+    return re.sub(r"\s+", " ", s).strip()
+
+
+def verse_id(ref: str) -> str:
+    ch, v = ref.split(":")
+    return f"B04K{ch}V{v}"
+
+
+# ---------------------------------------------------------------- witnesses
+
+def witness_rows(con, nearest: dict[str, list[dict]]) -> list[dict]:
+    idx = _json("data/raw/igntp/john_transcriptions_index.json")
+    names, available = _json("data/curated/witness_names.json"), set(idx["available"])
+    fam, last = load_config()["families"], load_config()["corpus"]["n_chapters"]
+    per_chapter: dict[str, list[int]] = {}
+    for ga, c, n in con.execute("""SELECT base_ga, chapter, count(DISTINCT verse_id) FROM pick
+                                   JOIN units USING (app_id) GROUP BY 1,2 ORDER BY 1,2""").fetchall():
+        per_chapter.setdefault(ga, [0] * last)[c - 1] = n
     out = []
-    for r in rows:
-        d = dict(zip(cols, r))
-        d["ref"] = f"John {d['chapter']}:{d['verse']}"
-        for k in ("stability", "family_stability", "between_family_split"):
-            d[k] = _round(d[k])
-        d["eff_families"] = _round(d["eff_families"], 2)
-        for k in ("n_families", "n_early"):
-            d[k] = int(d[k]) if d[k] is not None else 0
-        out.append(d)
-    # Confidence flag (config-driven): thin EARLY attestation, OR few distinct families, OR a low
-    # effective (independence-weighted) family count -- so a verse carried by 130 near-identical
-    # Byzantine copies is not mistaken for well-attested.
-    dash = load_config()["dashboard"]
-    for d in out:
-        d["low_conf"] = bool(d["n_early"] <= dash["low_confidence_max_early"]
-                             or d["n_families"] < dash["low_confidence_min_families"]
-                             or d["eff_families"] < dash["low_confidence_min_eff_families"])
+    for m in con.execute("SELECT * FROM witness_metadata ORDER BY base_ga").df().itertuples():
+        own = m.base_ga in available
+        placed = _int(m.n_diag) or 0
+        out.append(dict(
+            ga=m.base_ga, name=names.get(m.base_ga), group=m.family, source=m.family_source,
+            sub=m.subgroup if isinstance(m.subgroup, str) else None, votes=bool(m.votes),
+            early=_int(m.date_early), late=_int(m.date_late), mid=_int(m.date_mid),
+            of=m.parent_ga if m.parent_ga != m.base_ga else None,
+            verses=int(m.n_verses), ch=per_chapter.get(m.base_ga, []),
+            # Too few diagnostic places gives a percentage nobody should read, so only counts go out.
+            diag=placed, byz=int(m.n_byz), alx=int(m.n_early),
+            placed=placed >= fam["min_diagnostic"],
+            url=idx["url_template"].format(ga=m.base_ga) if own else None,
+            near=nearest.get(m.base_ga, [])))
     return out
 
 
-def _chapter_detail(con, chapter: int, english: dict) -> dict:
-    # coalesce NULL family (witnesses with no metadata row, e.g. versions/lectionaries) into 'other'
-    # IN SQL, so they share one group with real 'other' — otherwise two groups collapse to the same
-    # python key and the count is overwritten in a row-order-dependent (nondeterministic) way.
-    fam = con.execute("""
-        SELECT r.app_id, r.reading_id, coalesce(m.family,'other') AS family,
-               count(DISTINCT a.base_ga) AS n
-        FROM units u JOIN readings r ON r.app_id=u.app_id
-        JOIN attestation a ON a.app_id=r.app_id AND a.reading_id=r.reading_id
-        LEFT JOIN witness_metadata m ON m.base_ga=a.base_ga
-        WHERE u.chapter=? AND u.app_type='main' AND r.reading_type IS DISTINCT FROM 'lac'
-        GROUP BY 1,2,3
-    """, [chapter]).fetchall()
-    fam_map: dict[tuple, dict] = {}
-    for app_id, rid, family, n in fam:
-        d = fam_map.setdefault((app_id, rid), {})
-        d[family] = d.get(family, 0) + int(n)  # accumulate (never overwrite)
-    wit = con.execute("""
-        SELECT r.app_id, r.reading_id, list(DISTINCT a.base_ga) AS wits
-        FROM units u JOIN readings r ON r.app_id=u.app_id
-        JOIN attestation a ON a.app_id=r.app_id AND a.reading_id=r.reading_id
-        WHERE u.chapter=? AND u.app_type='main' AND r.reading_type IS DISTINCT FROM 'lac'
-        GROUP BY 1,2
-    """, [chapter]).fetchall()
-    wit_map = {(a, r): sorted(w) for a, r, w in wit}
+# ---------------------------------------------------------------- verses
 
-    # Per-unit genealogical weight, from the VALIDATED family metric (firsthand plurality, one
-    # witness one vote per unit — so a codex's corrector can't double-count). This is the same
-    # between_family_split / family_instability used for the verse headline, joined per app_id.
-    umf = {aid: (bool(bfs), finst or 0.0, int(nfam or 0)) for aid, nfam, finst, bfs in con.execute(
-        "SELECT app_id, n_families, family_instability, between_family_split "
-        "FROM metrics_unit_family WHERE chapter=?", [chapter]).fetchall()}
+def verse_rows(con, elsewhere: dict[str, dict[str, str]]) -> list[dict]:
+    not_printed = set(missing_verses(Path(con.execute("PRAGMA database_list").fetchone()[2])))
+    voting = load_config()["metrics"]["voting_groups"]
+    divided = dict(con.execute("""SELECT verse_id, count(*) FROM metrics_unit WHERE kind<>'split'
+                                  AND contains(group_reading, '=divided') GROUP BY 1""").fetchall())
+    against = dict(con.execute("""SELECT verse_id, count(*) FROM metrics_unit WHERE kind='edition'
+                                  GROUP BY 1""").fetchall())
+    noted = {verse_id(n["verse"]) for n in _json("data/curated/notes.json")["notes"]}
+    out = []
+    for v in con.execute("SELECT * FROM metrics_verse ORDER BY chapter, verse").df().itertuples():
+        row = dict(id=v.verse_id, c=int(v.chapter), v=int(v.verse), words=int(v.words),
+                   d=_r(v.between), lo=_r(v.lo), hi=_r(v.hi), wd=_r(v.within), all=_r(v.all),
+                   split=int(v.n_split), places=int(v.n_variable), text=int(v.n_text),
+                   omit=int(v.n_omit), early=int(v.n_early), early_omit=int(v.n_early_omit))
+        if v.verse_id in divided:
+            row["divided"] = int(divided[v.verse_id])
+        if v.verse_id in against:
+            row["edition"] = int(against[v.verse_id])
+        if elsewhere.get(v.verse_id):
+            row["elsewhere"] = elsewhere[v.verse_id]
+        groups = {g: [int(getattr(v, f"omit_{g}")), int(getattr(v, f"text_{g}"))] for g in voting}
+        if any(o for o, _ in groups.values()):
+            row["omit_by"] = groups
+        why = []
+        if v.thin_early:
+            why.append(f"{int(v.n_early)} early manuscript{'' if v.n_early == 1 else 's'} with text")
+        if v.thin_groups:
+            why.append(f"{int(v.n_groups)} of {len(voting)} groups with text")
+        if why:
+            row["thin"] = "; ".join(why)
+        if v.short:
+            row["short"] = True
+        if v.verse_id in noted:
+            row["note"] = True
+        if v.verse_id in not_printed:
+            row["not_in_sbl"] = True
+        out.append(row)
+    return out
 
-    rdg = con.execute("""
-        SELECT u.verse_id, u.verse, u.app_id, u.app_from, u.app_to, u.lemma_text,
-               r.reading_id, r.reading_type, r.reading_text, r.is_lemma
-        FROM units u JOIN readings r ON r.app_id=u.app_id
-        WHERE u.chapter=? AND u.app_type='main' AND r.reading_type IS DISTINCT FROM 'lac'
-        ORDER BY u.verse, u.app_from, r.reading_id
-    """, [chapter]).fetchall()
 
-    units: dict[str, dict] = {}
-    for (vid, verse, app_id, a_from, a_to, lemma, rid, rtype, rtext, is_lem) in rdg:
-        # verse_id/verse are internal (verse grouping); trim() pops them before export
-        u = units.setdefault(app_id, dict(
-            app_id=app_id, verse_id=vid, verse=verse, app_from=a_from, app_to=a_to,
-            lemma=lemma, readings=[]))
-        fams = fam_map.get((app_id, rid), {})
-        wits = wit_map.get((app_id, rid), [])
-        u["readings"].append(dict(
-            type=rtype, text=rtext, is_lemma=bool(is_lem), n_wit=len(wits),
-            families={f: fams.get(f, 0) for f in FAMILIES if fams.get(f)}, wits=wits))
+# ---------------------------------------------------------------- chapters
 
-    # A GENUINE variation unit has >=2 readings with real manuscript support. The ECM also has
-    # unanimous spans (lemma only) and whole-verse container units -> not "instability" per se.
-    def has_variation(u):
-        return len([r for r in u["readings"] if r["n_wit"] > 0]) >= 2
+def _readings(rd: pd.DataFrame, wits: dict, correctors: dict, implied: list[str], change: dict,
+              skip: dict) -> list[dict]:
+    """Readings of one place: base first, then by support. Spellings are listed inside their reading."""
+    groups: dict[str, dict] = {}
+    for r in rd.itertuples():
+        w = wits.get((r.app_id, r.reading_id), [])
+        c = correctors.get((r.app_id, r.reading_id), [])
+        key = r.reading_group if r.status == "text" else f"{r.status}:{shown(r.reading_text)}"
+        if not (w or c or key == "base"):
+            continue
+        g = groups.setdefault(key, dict(key=key, forms={}, c=set()))
+        text = "" if r.reading_type in ("om", "om_verse") else shown(r.reading_text)
+        g["forms"].setdefault(text, [set(), r.reading_type == "subreading"])[0].update(w)
+        g["c"].update(c)
+        if r.status != "text":
+            g["note"] = {"lesson_frame": "lectionary", "ambiguous": "unclear"}.get(r.status, r.status)
+    out = []
+    for key, g in groups.items():
+        # The edited form of a reading leads; its spellings follow by support.
+        forms = sorted(g["forms"].items(), key=lambda f: (f[1][1], -len(f[1][0]), f[0]))
+        everyone = set().union(*(f[1][0] for f in forms))
+        if key == "base":
+            everyone |= set(implied)
+        row = dict(t=forms[0][0], n=len(everyone), w=sorted(everyone))
+        if key == "base":
+            row["base"] = True
+            if implied:
+                row["implied"] = len(implied)
+        if len(forms) > 1:
+            row["forms"] = [dict(t=t, w=sorted(w)) for t, (w, _) in forms if w]
+        if g["c"]:
+            row["c"] = sorted(g["c"])
+        if "note" in g:
+            row["note"] = g["note"]
+        app = rd.app_id.iloc[0]
+        if (app, key) in change:
+            row["change"] = change[app, key]
+        if not row["t"] and app in skip:
+            row["skip"] = skip[app]
+        out.append(row)
+    return sorted(out, key=lambda r: ("note" in r, not r.get("base"), -r["n"], r["t"]))
 
-    def orth_only(u):  # supported divergences are all orthographic/sub-readings (spelling, not text)
-        div = [r for r in u["readings"] if r["n_wit"] > 0 and not r["is_lemma"]]
-        return bool(div) and all(r["type"] == "subreading" for r in div)
 
-    def trim(u):  # drop unsupported readings (keep the lemma for context); annotate witness count
-        u["readings"] = [r for r in u["readings"] if r["n_wit"] > 0 or r["is_lemma"]]
-        u["n_variant_wit"] = sum(r["n_wit"] for r in u["readings"] if not r["is_lemma"])
-        u["orthographic"] = orth_only(u)
-        # internal-only keys (verse grouping) stay out of the exported payload
-        u.pop("verse_id", None)
-        u.pop("verse", None)
-        # genealogical weight tier (see umf above): a transmission study ranks variation by how
-        # far it reaches across the family tree, NOT by raw witness head-count. Singular readings
-        # are kept (they ARE the scribal-habit signal) but tiered as low-weight, never hidden.
-        bfs, finst, nfam = umf.get(u["app_id"], (False, 0.0, 0))
-        u["n_fam"], u["n_fam_div"] = nfam, round(finst * nfam)
-        if bfs:
-            u["weight"] = "branch"        # families divide as blocs — branch-level divergence
-        elif finst > 0:
-            u["weight"] = "tradition"     # families agree on a reading that departs the NA28 base
-        elif u["n_variant_wit"] <= 1:
-            u["weight"] = "singular"      # one witness diverges — a scribal idiosyncrasy
-        else:
-            u["weight"] = "subfamily"     # minority variation inside families
-        return u
+def chapter_detail(con, chapter: int, english: dict, latin: dict, accents: dict, change: dict,
+                   skip: dict) -> dict:
+    units = con.execute("""
+        SELECT u.*, m.kind, m.between, m.n, m.group_reading, m.counted, s.reading_group AS sbl
+        FROM units u LEFT JOIN metrics_unit m USING (app_id)
+        LEFT JOIN sblgnt s ON s.app_id=u.app_id AND s.matched
+        WHERE u.chapter=? AND u.app_type='main'
+        ORDER BY u.verse, u.app_from, u.app_to""", [chapter]).df()
+    readings = con.execute("""SELECT r.* FROM readings r JOIN units u USING (app_id)
+        WHERE u.chapter=? AND u.app_type='main' AND r.status IN ('text','ambiguous','lesson_frame')
+        ORDER BY r.app_id, r.reading_id""", [chapter]).df()
+    wits: dict = {}
+    for a, r, g in con.execute("""SELECT p.app_id, p.reading_id, p.base_ga FROM pick p
+            JOIN units u USING (app_id) WHERE u.chapter=? AND p.status<>'divided'
+            ORDER BY 1,2,3""", [chapter]).fetchall():
+        wits.setdefault((a, r), []).append(g)
+    split_lessons: dict = {}
+    for a, g in con.execute("""SELECT app_id, base_ga FROM pick JOIN units USING (app_id)
+                               WHERE chapter=? AND status='divided'""", [chapter]).fetchall():
+        split_lessons.setdefault(a, []).append(g)
+    correctors: dict = {}
+    for a, r, w in con.execute("""SELECT DISTINCT a.app_id, a.reading_id, a.witness_raw
+            FROM attestation a JOIN units u USING (app_id)
+            WHERE u.chapter=? AND a.hand='corrector' ORDER BY 1,2,3""", [chapter]).fetchall():
+        correctors.setdefault((a, r), []).append(w)
+    implied: dict = {}
+    for a, g in con.execute("""SELECT app_id, base_ga FROM implied_base JOIN units USING (app_id)
+                               WHERE chapter=? ORDER BY 1,2""", [chapter]).fetchall():
+        implied.setdefault(a, []).append(g)
+    omit: dict = {}
+    for v, g, c in con.execute("""SELECT verse_id, base_ga, supplied_by_corrector FROM verse_omission
+                                  ORDER BY 1,2""").fetchall():
+        omit.setdefault(v, []).append((g, c))
+    notes: dict = {}
+    for n in _json("data/curated/notes.json")["notes"]:
+        notes.setdefault(verse_id(n["verse"]), []).append(
+            {k: n[k] for k in ("title", "text", "units")})
+    by_app = {k: g for k, g in readings.groupby("app_id")}
 
-    by_verse: dict[int, list] = {}
-    for u in units.values():
-        by_verse.setdefault(u["verse"], []).append(u)
-
-    verses_out = []
-    for verse_no in sorted(by_verse):
-        ulist = sorted(by_verse[verse_no], key=lambda u: (u["app_from"] or 0, u["app_to"] or 0))
-
-        def nests(outer, inner):  # inner strictly inside outer
-            return (inner["app_from"] >= outer["app_from"] and inner["app_to"] <= outer["app_to"]
-                    and (inner["app_from"], inner["app_to"]) != (outer["app_from"], outer["app_to"]))
-
-        containers = [u for u in ulist if any(nests(u, o) for o in ulist if o is not u)]
-        cset = {id(u) for u in containers}
-        atomic = [u for u in ulist if id(u) not in cset]
-
-        # slots tile the verse: each is plain lemma text, or a clickable variation point
+    verses = []
+    for (no, vid), vu in units.groupby(["verse", "verse_id"]):
+        present = sorted({g for a in vu.app_id for r in by_app.get(a, readings.iloc[:0]).reading_id
+                          for g in wits.get((a, r), [])})
         slots, cards = [], []
-        for u in atomic:
-            var = has_variation(u)
-            major = var and bool(umf.get(u["app_id"], (False, 0.0, 0))[0]
-                                  or umf.get(u["app_id"], (False, 0.0, 0))[1] > 0)
-            slots.append(dict(app=u["app_id"] if var else None, text=u["lemma"],
-                              om=(u["lemma"] == "om"), var=var,
-                              orth=(var and orth_only(u)),
-                              wt=("major" if major else "minor") if var else None))
-            if var:
-                cards.append(trim(u))
-        # whole-verse variation (PA omission, 5:4 ...) shown as a banner, not an inline slot
-        whole = [trim(u) for u in containers if has_variation(u)]
-
-        vid = f"B04K{chapter}V{verse_no}"
-        verses_out.append(dict(
-            verse=verse_no, verse_id=vid, ref=f"John {chapter}:{verse_no}",
-            english=english.get(vid), slots=slots,
-            units=cards, whole_verse=whole,
-            n_units_total=len(ulist),
-            n_variation_units=len(cards) + len(whole)))
-    return dict(chapter=chapter, verses=verses_out)
-
-
-def _families(con) -> dict:
-    from john_tc.metrics.stability import family_homogeneity
-    sizes = dict(con.execute(
-        "SELECT family, count(*) FROM witness_metadata GROUP BY 1").fetchall())
-    src = dict(con.execute(
-        "SELECT family, string_agg(DISTINCT family_source, ',' ORDER BY family_source) "
-        "FROM witness_metadata GROUP BY 1").fetchall())
-    homog = family_homogeneity()
-    fams = [dict(family=f, n=int(sizes.get(f, 0)), source=src.get(f),
-                 homogeneity=homog.get(f)) for f in FAMILIES if sizes.get(f)]
-    wits = con.execute("""
-        SELECT base_ga, family, date_early, date_late, date_mid
-        FROM witness_metadata ORDER BY family, base_ga""").fetchall()
-    tmpl, avail = _igntp_index()
-    witnesses = []
-    for g, fa, de, dl, dm in wits:
-        url = tmpl.format(ga=g) if (tmpl and g in avail) else None
-        witnesses.append(dict(ga=g, family=fa, date_early=de, date_late=dl, date_mid=dm,
-                              name=WITNESS_NAMES.get(g), url=url))
-    return dict(families=fams, witnesses=witnesses)
-
-
-def _summary(con, verses: list[dict], fams: dict) -> dict:
-    chapters = con.execute("""
-        SELECT c.chapter, c.n_verses, c.n_units, c.instability, c.coverage_mean,
-               cf.family_instability, cf.between_family_split
-        FROM metrics_chapter c
-        LEFT JOIN metrics_chapter_family cf USING (chapter)
-        ORDER BY c.chapter""").fetchall()
-    chap = [dict(chapter=r[0], n_verses=r[1], n_units=r[2], instability=_round(r[3]),
-                 coverage=_round(r[4], 1), family_instability=_round(r[5]),
-                 between_family_split=_round(r[6])) for r in chapters]
-    # gospel stability per chapter (from verse index): both metrics
-    import statistics as st
-    def chap_mean(key):
-        by = {}
-        for v in verses:
-            by.setdefault(v["chapter"], []).append(v.get(key))
-        return {c: ([x for x in vs if x is not None]) for c, vs in by.items()}
-    flat_by, fam_by = chap_mean("stability"), chap_mean("family_stability")
-    for c in chap:
-        fv = flat_by.get(c["chapter"], [])
-        fa = fam_by.get(c["chapter"], [])
-        c["stability"] = _round(st.mean(fv)) if fv else None
-        c["family_stability"] = _round(st.mean(fa)) if fa else None
-    meta = con.execute("""SELECT
-        (SELECT count(*) FROM units WHERE app_type='main'),
-        (SELECT count(*) FROM attestation),
-        (SELECT count(DISTINCT base_ga) FROM attestation),
-        (SELECT count(DISTINCT verse_id) FROM units)""").fetchone()
-    # gospel-wide "weighed, not counted" headline: ~141 witnesses but ~N effective family-voices
-    eff = [v["eff_families"] for v in verses if v.get("eff_families") is not None]
-    dash = load_config()["dashboard"]
-    return dict(
-        meta=dict(n_units=meta[0], n_attestations=meta[1], n_witnesses=meta[2],
-                  n_verses=meta[3], source="IGNTP/INTF ECM Greek apparatus of John (vs NA28)",
-                  median_witnesses_per_verse=int(st.median(
-                      [v["coverage"] for v in verses if v.get("coverage")])),
-                  eff_families_median=_round(st.median(eff), 2) if eff else None,
-                  confidence_rule=(f"flagged when a verse has ≤{dash['low_confidence_max_early']} early "
-                                   f"(≤{dash['early_witness_max_date']} CE) witnesses, fewer than "
-                                   f"{dash['low_confidence_min_families']} families surviving, or an "
-                                   f"effective family count below {dash['low_confidence_min_eff_families']} "
-                                   f"(near-identical Byzantine copies counted as one voice)")),
-        chapters=chap,
-    )
+        for u in vu.itertuples():
+            varies = u.kind in KIND_WITH_CARD
+            lesson = bool((by_app[u.app_id].status == "lesson_frame").any()) if u.app_id in by_app else False
+            card = varies or (u.spelling_varies and not u.is_overlay) or (lesson and not u.is_overlay)
+            if not u.is_overlay and (card or not u.is_gap):
+                slots.append([_accented(u, accents.get(vid, {})), len(cards) if card else None])
+            if not card:
+                continue
+            rd = _readings(by_app[u.app_id], wits, correctors, implied.get(u.app_id, []),
+                           change, skip)
+            if u.is_overlay and not varies:
+                continue
+            seen = set().union(*(r["w"] for r in rd))
+            c = dict(id=u.app_id.split("/")[1], lemma="" if u.is_gap else u.lemma_text,
+                     kind=u.kind if varies else "lectionary" if lesson and not u.spelling_varies else "spelling",
+                     n=int(u.n), d=_r(u.between, 3), r=rd)
+            if u.is_overlay:
+                c["over"] = True
+            lessons = sorted(split_lessons.get(u.app_id, []))
+            if lessons:
+                c["lessons"] = lessons       # lectionaries whose lessons disagree with each other
+            gone = [g for g in present if g not in seen]
+            if gone:
+                c["gone"] = gone             # has text in this verse, no usable reading here
+            if varies and u.group_reading:
+                c["lead"] = _leads(u.group_reading, by_app[u.app_id])
+            if isinstance(u.sbl, str) and u.sbl != "base":
+                c["sbl"] = _text_of(by_app[u.app_id], u.sbl)
+            for r in rd:                     # the base reading's witnesses are everyone else
+                if r.get("base"):
+                    r.pop("w")
+            cards.append(c)
+        row = dict(v=int(no), en=english.get(vid), slots=slots, units=cards, present=present)
+        if vid in omit:
+            row["omit"] = [g for g, _ in omit[vid]]
+            supplied = [g for g, c in omit[vid] if c]
+            if supplied:
+                row["omit_supplied"] = supplied
+        if vid in notes:
+            row["notes"] = notes[vid]
+        if vid in latin:
+            row["latin"] = latin[vid]
+        verses.append(row)
+    return dict(chapter=chapter, verses=verses)
 
 
-def _gates() -> dict:
-    """Validation-gate facts for the overview (recovered known phenomena).
-
-    'passed' for BOTH gates is the same boolean the pipeline enforces (direction + significance),
-    via the shared dates.five_four_passed / interpolations run_gate 'passed' fields."""
-    from john_tc.metrics.dates import five_four_date_signal, five_four_passed
-    from john_tc.validate.interpolations import run_gate
-
-    g = run_gate(n_perm=load_config()["stats"]["n_permutations"])["pericope_adulterae"]
-    f = five_four_date_signal()
-    geneal = "unknown"
-    vp = load_config().path("reports") / "genealogy" / "VALIDATION.md"
-    if vp.exists():
-        for line in vp.read_text(encoding="utf-8").splitlines():
-            if "VERDICT" in line:
-                geneal = line.replace("*", "").split(":")[-1].strip()
-    return dict(
-        pericope_adulterae=dict(passed=bool(g["passed"]), target=round(g["target_mean"]),
-                                rest=round(g["rest_mean"]), p=g["p_value"]),
-        john_5_4=dict(passed=five_four_passed(f),
-                      omit_date=round(f.get("median_omitter_date", 0)),
-                      incl_date=round(f.get("median_includer_date", 0)), p=f.get("p_value")),
-        genealogy=geneal,
-    )
+def _accented(u, accents: dict[int, str]) -> str:
+    """The unit's base words, accented where SBLGNT has the same word in the same place."""
+    if u.is_gap:
+        return ""
+    return " ".join(accents.get(int(u.app_from) // 2 + i, w) for i, w in enumerate(u.lemma_text.split()))
 
 
-def export(out_dir: Path | None = None, db_path: Path | None = None) -> Path:
+def _text_of(rd: pd.DataFrame, group: str) -> str:
+    """The edited text of a reading group ('' for an omission)."""
+    g = rd[(rd.reading_group == group) & (rd.status == "text")]
+    g = g[g.reading_type != "subreading"] if (g.reading_type != "subreading").any() else g
+    first = g.iloc[0]
+    return "" if first.reading_type in ("om", "om_verse") else shown(first.reading_text)
+
+
+def _leads(group_reading: str, rd: pd.DataFrame) -> dict:
+    """Leading reading text per voting group; None where the group has no clear majority."""
+    pairs = (p.split("=", 1) for p in group_reading.split(";"))
+    return {g: None if r == "divided" else _text_of(rd, r) for g, r in pairs}
+
+
+# ---------------------------------------------------------------- overview
+
+def _edition_rows(con) -> list[dict]:
+    """Places where the manuscripts most often differ from the printed text and agree on what to read."""
+    df = con.execute("""
+        SELECT m.app_id, u.chapter, u.verse, u.lemma_text, u.is_gap, m.departure, m.n, m.n_variant
+        FROM metrics_unit m JOIN units u USING (app_id)
+        WHERE NOT u.is_overlay ORDER BY m.departure DESC, m.app_id LIMIT ?""", [LIST_LENGTH]).df()
+    out = []
+    for u in df.itertuples():
+        rd = con.execute("SELECT * FROM readings WHERE app_id=? ORDER BY reading_id", [u.app_id]).df()
+        top, n = con.execute("""SELECT reading_group, count(*) AS n FROM scored WHERE app_id=?
+            AND reading_group<>'base' GROUP BY 1 ORDER BY n DESC, 1 LIMIT 1""", [u.app_id]).fetchone()
+        out.append(dict(c=int(u.chapter), v=int(u.verse), unit=u.app_id.split("/")[1],
+                        base="" if u.is_gap else u.lemma_text, n_base=int(u.n - u.n_variant),
+                        top=_text_of(rd, top), n_top=int(n), n=int(u.n)))
+    return out
+
+
+def _latin() -> dict:
+    """Verses some Latin Gospel copies leave out. Canon tables quote openings only, so they are out."""
+    from john_tc.ingest.versions import latin_presence, latin_witnesses
+
+    tables = {w["siglum"] for w in latin_witnesses() if w["canon_table"]}
+    df = latin_presence()
+    out = {}
+    for vid, g in df[~df.siglum.isin(tables)].groupby("verse_id"):
+        lacks = sorted(g[g.state == "lacks"].siglum)
+        if lacks:
+            out[vid] = dict(lacks=lacks, has=sorted(g[g.state == "has"].siglum))
+    return out
+
+
+def summary(con, verses: list[dict], witnesses: list[dict], results: dict) -> dict:
     cfg = load_config()
+    dash, m, gospel = cfg["dashboard"], cfg["metrics"], results["disagreement"]["between"]
+    chapters = [dict(c=int(c.chapter), verses=int(c.n_verses), words=int(c.words), d=_r(c.between),
+                     lo=_r(c.lo), hi=_r(c.hi), wd=_r(c.within), all=_r(c.all), split=int(c.n_split),
+                     rank=int(c.rank), rank_lo=int(c.rank_lo), rank_hi=int(c.rank_hi),
+                     versus=c.versus_gospel, outside=bool(c.lo > gospel or c.hi < gospel))
+                for c in con.execute("SELECT * FROM metrics_chapter ORDER BY chapter").df().itertuples()]
+    ranked = sorted((v for v in verses if not v.get("short") and "thin" not in v), key=lambda v: (-v["d"], v["c"], v["v"]))
+    omitted = sorted((v for v in verses if v["omit"]), key=lambda v: (-v["omit"], v["c"], v["v"]))
+    groups: dict[str, dict] = {}
+    for w in witnesses:
+        g = groups.setdefault(w["group"], dict(n=0, votes=0))
+        g["n"] += 1
+        g["votes"] += w["votes"]
+    ref = lambda v: dict(c=v["c"], v=v["v"])                                         # noqa: E731
+    return dict(
+        corpus=results["corpus"], gospel=results["disagreement"], chapters=chapters, groups=groups,
+        early_until=dash["early_witness_max_date"], heat_breaks=dash["heat_breaks"],
+        omit_breaks=dash["omit_breaks"],
+        min_words=m["min_words_ranked"], min_diag=cfg["families"]["min_diagnostic"],
+        most=[ref(v) for v in ranked[:LIST_LENGTH]],
+        omitted=[ref(v) for v in omitted[:2 * LIST_LENGTH]],
+        edition=_edition_rows(con), corrections=results["corrections"], checks=results["checks"],
+        changes=results["changes"],
+        median_agreement=results["median_agreement"], findings=results["findings"], more_findings=results["more_findings"],
+        **{k: _json("data/curated/literature.json")[k] for k in ("selection", "dates")}, divided_below=m["divided_below"],
+        translation="World English Bible (public domain)")
+
+
+# ---------------------------------------------------------------- downloads
+
+def downloads(con, out: Path) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+
+    def write(name: str, sql: str) -> None:
+        cur = con.execute(sql)
+        with open(out / name, "w", newline="", encoding="utf-8") as fh:
+            w = csv.writer(fh, lineterminator="\n")
+            w.writerow([d[0] for d in cur.description])
+            for row in cur.fetchall():
+                w.writerow([round(x, 4) if isinstance(x, float) else x for x in row])
+
+    write("verses.csv", """SELECT chapter, verse, words, between, lo AS between_lo, hi AS between_hi,
+        within, "all" AS all_manuscripts, n_split, n_variable, n_text, n_omit, n_early, n_early_omit,
+        thin FROM metrics_verse ORDER BY chapter, verse""")
+    write("places.csv", """SELECT m.app_id, m.chapter, m.verse, m.app_from::INT AS app_from,
+        m.app_to::INT AS app_to, u.lemma_text AS base_text, m.is_overlay, m.n AS n_manuscripts,
+        m.n_variant, m.kind, m.between, m.within, m.departure, m.counted, m.group_reading,
+        s.reading_group AS sblgnt_reading
+        FROM metrics_unit m JOIN units u USING (app_id) LEFT JOIN sblgnt s USING (app_id)
+        WHERE m.kind<>'none' ORDER BY m.chapter, m.verse, m.app_from, m.app_to""")
+    write("readings.csv", """SELECT r.app_id, r.reading_id, r.reading_group, r.status, r.reading_type,
+        r.reading_text, count(p.base_ga)
+            + CASE WHEN r.reading_id='a@1' THEN coalesce(any_value(i.n), 0) ELSE 0 END AS n_first_hands,
+        string_agg(p.base_ga, ' ' ORDER BY p.base_ga) FILTER (WHERE r.reading_id<>'a@1') AS first_hands
+        FROM readings r JOIN metrics_unit m ON m.app_id=r.app_id AND m.kind<>'none'
+        LEFT JOIN pick p ON p.app_id=r.app_id AND p.reading_id=r.reading_id AND p.status<>'divided'
+        LEFT JOIN (SELECT app_id, count(*) AS n FROM implied_base GROUP BY 1) i ON i.app_id=r.app_id
+        WHERE r.status IN ('text','ambiguous','lesson_frame')
+        GROUP BY 1,2,3,4,5,6 ORDER BY 1,2""")
+    write("witnesses.csv", """SELECT base_ga AS witness, parent_ga AS manuscript, family AS "group",
+        family_source AS group_source, subgroup, votes, date_early, date_late, n_verses, n_units,
+        n_diag AS n_diagnostic, n_byz AS n_byzantine_side, n_early AS n_alexandrian_side
+        FROM witness_metadata ORDER BY base_ga""")
+    (out / "README.md").write_text(_DICTIONARY, encoding="utf-8")
+
+
+_DICTIONARY = """# Downloads
+
+All files are UTF-8 CSV, derived from the IGNTP/INTF collation of John (version 1.0, 2016; CC BY-NC
+2.5) with changes: see the Method page. Cite the collation as well as this site. Licence: CC BY-NC 4.0.
+
+**verses.csv**: one row per verse. `between` is the expected number of places per 100 words where two
+manuscripts from different groups differ, with a 95% interval; `within` is the same for two
+manuscripts of one group, `all_manuscripts` for any two. `n_split`: places where groups have different
+leading readings. `n_variable`: places with any substantive variation. `n_text`, `n_omit`: manuscripts
+that have or leave out the verse; `n_early`, `n_early_omit`: the same for early ones. `thin`: little
+early or varied evidence.
+
+**places.csv**: one row per place of variation. `app_id` is book, chapter, verse / first-last address
+(even numbers are words, odd numbers the spaces between). `base_text` is the printed text, `om` where
+it has nothing. `is_overlay`: a longer stretch lying over other places. `kind`: split (groups differ),
+divided (a group has no clear majority), edition (the groups agree against the printed text), minor,
+single (one manuscript). `departure`: share of manuscripts that differ from the printed text.
+`counted`: used in the verse score. `group_reading`: leading reading of each group.
+
+**readings.csv**: every reading at those places. Readings with the same `reading_group` differ in
+spelling only. `first_hands` lists the witnesses; for the printed reading (`a@1`) only the number is
+given, and its witnesses are the manuscripts with text that appear under no other reading. On a longer
+stretch (`is_overlay`) that number includes manuscripts counted from the smaller places inside it.
+Lectionaries whose lessons disagree at a place are left out there.
+
+**witnesses.csv**: one row per witness. A supplement (`032S`) is listed apart from its manuscript.
+`n_byzantine_side`, `n_alexandrian_side`: how often the witness agrees with each side at the
+`n_diagnostic` places where the Byzantine and early Alexandrian consensus differ.
+"""
+
+
+# ---------------------------------------------------------------- export
+
+def export(results: dict, out_dir: Path | None = None, db_path: Path | None = None) -> Path:
+    """Write site/data and site/downloads. `results` is reports/results.json (see pipeline.py)."""
+    from john_tc.metrics.genealogy import nearest
+
+    cfg = load_config()
+    db_path = db_path or cfg.path("collation_db")
+    if results["store"] != fingerprint(db_path):
+        raise SystemExit("The store has changed since reports/results.json was written, or its checks "
+                         "failed. Run `python -m john_tc.pipeline`.")
     out_dir = out_dir or cfg.root / "site" / "data"
     (out_dir / "chapters").mkdir(parents=True, exist_ok=True)
-    english = _english()
-    con = duckdb.connect(str(db_path or cfg.path("collation_db")), read_only=True)
-    verses = _verse_index(con)
-    fams = _families(con)
-    summary = _summary(con, verses, fams)
-    chapters = {c: _chapter_detail(con, c, english) for c in range(1, cfg["corpus"]["n_chapters"] + 1)}
+    english = _json("data/raw/translations/web_john.json")["verses"]
+    near, latin, accents = nearest(db_path), _latin(), accented(db_path)
+    change = {(r.app_id, r.reading_group): r.change for r in reading_classes(db_path).itertuples()}
+    skip = {r.app_id: r.skip for r in omissions(db_path).itertuples() if isinstance(r.skip, str)}
+    con = duckdb.connect(str(db_path), read_only=True)
+    con.execute("SET threads=1")                       # stable order inside aggregates
+    verses, witnesses = verse_rows(con, results["elsewhere_by_verse"]), witness_rows(con, near)
+    files = {f"chapters/{c}.json": chapter_detail(con, c, english, latin, accents, change, skip)
+             for c in range(1, cfg["corpus"]["n_chapters"] + 1)}
+    files |= {"verses.json": verses, "witnesses.json": witnesses,
+              "notes.json": _json("data/curated/notes.json")}
+    top = summary(con, verses, witnesses, results)
+    top["latin"] = {v: dict(lacks=len(x["lacks"]), has=len(x["has"])) for v, x in latin.items()}
+    downloads(con, out_dir.parent / "downloads")
     con.close()
-    # gates open their own (read-write) connections -> only after the export con is closed
-    summary["gates"] = _gates()
-    summary["translation"] = ({"name": "World English Bible", "license": "Public Domain"}
-                              if english else None)
 
-    def dump(name, obj):
-        (out_dir / name).write_text(json.dumps(obj, ensure_ascii=False, separators=(",", ":")),
-                                    encoding="utf-8")
-
-    dump("summary.json", summary)
-    dump("verses.json", verses)
-    dump("families.json", fams)
-    for c, data in chapters.items():
-        dump(f"chapters/{c}.json", data)
-
-    # copy genealogy artefacts into the site assets (if built): NJ tree PNG, distance + character
-    # NEXUS (SplitsTree/MrBayes/PAUP*), and the Neighbor-Joining Newick string
-    import shutil
-    assets = out_dir.parent / "assets"
-    assets.mkdir(parents=True, exist_ok=True)
-    for fn in ("john_witness_tree.png", "john_witnesses.nex",
-               "john_witnesses_characters.nex", "john_witnesses_nj.nwk"):
+    tree = cfg.path("reports") / "genealogy" / "witness_tree.json"
+    if tree.exists():
+        files["tree.json"] = json.loads(tree.read_text(encoding="utf-8"))
+    text = {k: json.dumps(v, ensure_ascii=False, separators=(",", ":")) for k, v in files.items()}
+    digest = hashlib.sha256("".join(text[k] for k in sorted(text)).encode()).hexdigest()
+    top["version"] = {"code": version("john-tc"), "data": digest[:10]}
+    text["summary.json"] = json.dumps(top, ensure_ascii=False, separators=(",", ":"))
+    for name, body in text.items():
+        (out_dir / name).write_text(body, encoding="utf-8")
+    for fn in ("john_witnesses.nex", "john_witnesses_characters.nex", "john_witnesses_nj.nwk"):
         src = cfg.path("reports") / "genealogy" / fn
         if src.exists():
-            shutil.copy(src, assets / fn)
+            shutil.copy(src, out_dir.parent / "downloads" / fn)
     return out_dir
 
 
 def main() -> None:
-    out = export()
+    results = json.loads((load_config().path("reports") / "results.json").read_text(encoding="utf-8"))
+    out = export(results)
     total = sum(f.stat().st_size for f in out.rglob("*.json"))
-    print(f"Exported site data to {out} ({total/1e6:.1f} MB across "
-          f"{len(list(out.rglob('*.json')))} files)")
+    print(f"Exported site data to {out} ({total / 1e6:.1f} MB)")
 
 
 if __name__ == "__main__":

@@ -1,16 +1,12 @@
-"""Recover manuscript families from the collation itself (pre-genealogical coherence).
+"""Witness-to-witness agreement in John (pre-genealogical coherence) and what clusters out of it.
 
-The discipline's tool for this is the INTF Coherence-Based Genealogical Method (CBGM),
-but its published genealogical data covers Mark/Acts/Catholic Letters/Revelation — NOT
-John (ECM John unpublished). We don't have to wait: the full ECM collation already
-contains the signal. This module computes **pre-genealogical coherence** — pairwise
-agreement between witnesses over the units where both are extant — then clusters it into
-families and validates the clusters against textbook groups (Family 1, Family 13,
-the Alexandrian witnesses).
+The INTF's Coherence-Based Genealogical Method publishes no data for John, but the full collation
+holds the raw signal: how often two witnesses agree where both are extant. This module measures that
+over CONTESTED units, and offers the clusterings and clade tests that check it against the published
+families. Labels do not come from here (see metrics/families.py).
 
-Why it matters: our coverage/instability metrics currently count witnesses as a flat pool,
-which over-weights the numerous Byzantine manuscripts (this is why John 5:4's early-witness
-omission was missed). Family structure lets us weight/stratify by text-type instead.
+Readings are compared by `reading_group`, so spelling forms of one reading agree, damaged readings
+count for nothing, and overlay units are left out (they repeat evidence from the units under them).
 """
 from __future__ import annotations
 
@@ -20,59 +16,39 @@ from pathlib import Path
 import duckdb
 import numpy as np
 import pandas as pd
-from scipy.cluster.hierarchy import fcluster, linkage
+from scipy.cluster.hierarchy import fcluster, linkage, to_tree
 from scipy.spatial.distance import squareform
 
 from john_tc.config import load_config
-from john_tc.metrics import _sql
-# Benchmark cores (single source of truth in family_lists): subsets of the published lists used
-# ONLY by the clade-level tests, so gate and labels cannot drift apart.
-from john_tc.metrics.family_lists import KNOWN_FAMILIES  # noqa: F401 (re-exported)
+from john_tc.metrics.family_lists import CLADE_BENCHMARK
 
 
 def reading_matrix(db_path: Path | None = None, min_units: int | None = None):
-    """(witnesses, units x witnesses int matrix). One firsthand reading per (unit, witness)."""
-    wits, codes, _texts = _reading_matrix_internal(db_path, min_units)
+    """(witnesses, units x witnesses int matrix). One first-hand reading per (unit, witness)."""
+    wits, codes, _texts, _apps = _reading_matrix_internal(db_path, min_units)
     return wits, codes
 
 
 def _reading_matrix_internal(db_path: Path | None = None, min_units: int | None = None):
-    """As reading_matrix, but also returns per-unit reading texts: a list (one entry per matrix
-    row, BEFORE the informative mask) of {code: reading_text}. Needed for the
-    Levenshtein-weighted agreement variant (Edmondson 2019)."""
+    """As reading_matrix, plus per row {code: reading_text} and the row's app_id."""
     cfg = load_config()
     if min_units is None:
         min_units = cfg["genealogy"]["min_units"]
     con = duckdb.connect(str(db_path or cfg.path("collation_db")), read_only=True)
-    df = con.execute(
-        f"""
-        WITH {_sql.PICK_CTE}
-        SELECT pick.app_id, pick.base_ga, pick.reading_id, r.reading_text
-        FROM pick JOIN readings r
-          ON r.app_id=pick.app_id AND r.reading_id=pick.reading_id
-        WHERE rn=1
-        ORDER BY pick.app_id, pick.base_ga
-        """
-    ).df()
+    df = con.execute("""
+        SELECT p.app_id, p.base_ga, p.reading_group, r.reading_text
+        FROM pick p JOIN units u USING (app_id) JOIN readings r USING (app_id, reading_id)
+        WHERE p.status='text' AND NOT u.is_overlay ORDER BY p.app_id, p.base_ga""").df()
     con.close()
-    # drop sparse witnesses
     counts = df.groupby("base_ga").size()
-    keep = counts[counts >= min_units].index
-    df = df[df.base_ga.isin(keep)].copy()
-    # Determinism: DuckDB's parallel scan has no stable row order, and factorize-by-appearance +
-    # pivot "first" + linkage tie-breaks all depend on it (the source of the +/-1 family flips).
-    # GLOBAL factorize with sort=True assigns codes by sorted reading_id value (order-independent);
-    # the same reading_id maps to the same code everywhere, so within a unit (row) two witnesses
-    # sharing a reading compare equal. Then fix a canonical row/column order before clustering.
-    df["code"] = pd.factorize(df["reading_id"], sort=True)[0]
-    mat = df.pivot_table(index="app_id", columns="base_ga", values="code", aggfunc="first")
+    df = df[df.base_ga.isin(counts[counts >= min_units].index)].copy()
+    # sort=True makes the codes independent of row order, hence every tie-break downstream too.
+    df["code"] = pd.factorize(df["reading_group"], sort=True)[0]
+    mat = df.pivot(index="app_id", columns="base_ga", values="code")
     mat = mat.sort_index().reindex(sorted(mat.columns), axis=1)
-    arr = mat.to_numpy(dtype=float)
-    codes = np.where(np.isnan(arr), -1, arr).astype(np.int32)  # missing -> -1
-    # per-unit {code -> reading text}, aligned with the matrix row order (sorted app_id)
-    texts = [dict(zip(g.code, g.reading_text))
-             for _, g in df.groupby("app_id", sort=True)]
-    return list(mat.columns), codes, texts
+    codes = mat.fillna(-1).to_numpy().astype(np.int32)
+    texts = [dict(zip(g.code, g.reading_text)) for _, g in df.groupby("app_id", sort=True)]
+    return list(mat.columns), codes, texts, list(mat.index)
 
 
 def informative_mask(codes: np.ndarray, min_extant: int | None = None,
@@ -111,32 +87,18 @@ def coherence_with_overlap(witnesses: list[str], codes: np.ndarray,
     """
     if min_overlap is None:
         min_overlap = load_config()["genealogy"]["min_overlap"]
-    W = len(witnesses)
-    dist = np.ones((W, W), dtype=float)
-    overlap = np.zeros((W, W), dtype=int)
+    present = (codes >= 0).astype(np.float32)
+    overlap = (present.T @ present).round().astype(int)
+    agree = np.zeros(overlap.shape, dtype=np.float32)
+    for c in np.unique(codes[codes >= 0]):
+        same = (codes == c).astype(np.float32)
+        agree += same.T @ same
+    with np.errstate(divide="ignore", invalid="ignore"):
+        dist = 1.0 - agree.astype(float) / overlap
+    dist[overlap < min_overlap] = 1.0
     np.fill_diagonal(dist, 0.0)
     np.fill_diagonal(overlap, codes.shape[0])
-    present = codes >= 0  # units x W boolean
-    for i in range(W):
-        ai = codes[:, i]
-        pi = present[:, i]
-        for j in range(i + 1, W):
-            both = pi & present[:, j]
-            n = int(both.sum())
-            overlap[i, j] = overlap[j, i] = n
-            if n < min_overlap:
-                continue
-            agree = (ai[both] == codes[both, j]).mean()
-            d = 1.0 - agree
-            dist[i, j] = dist[j, i] = d
     return dist, overlap
-
-
-def coherence_distance(witnesses: list[str], codes: np.ndarray, min_overlap: int | None = None):
-    """Pairwise distance = 1 - (agreement over co-extant units). Returns (W x W) array.
-
-    Pairs with insufficient co-extant overlap stay at 1.0 (see coherence_with_overlap)."""
-    return coherence_with_overlap(witnesses, codes, min_overlap)[0]
 
 
 def _lev_sim(a: str, b: str) -> float:
@@ -205,131 +167,119 @@ def coherence_distance_weighted(witnesses: list[str], codes: np.ndarray,
     return dist, overlap
 
 
+def connected(overlap: np.ndarray, min_overlap: int) -> np.ndarray:
+    """Witnesses whose MEDIAN shared evidence with the others reaches min_overlap.
+
+    A fragment below it is at the 'no data' distance from nearly everyone; clustering would read that
+    as extreme divergence and spend its first cuts splitting off scraps of papyrus."""
+    o = overlap.astype(float).copy()
+    np.fill_diagonal(o, np.nan)
+    return np.nanmedian(o, axis=1) >= min_overlap
+
+
 @lru_cache(maxsize=2)
-def _bundle_cached(db_path: str, min_units: int | None):
-    wits, codes, texts = _reading_matrix_internal(db_path, min_units=min_units)
+def _bundle_cached(db_path: str, _mtime: float):
+    g = load_config()["genealogy"]
+    wits, codes, texts, apps = _reading_matrix_internal(db_path)
     mask = informative_mask(codes)
-    dist, overlap = coherence_with_overlap(wits, codes[mask])
-    return wits, codes, mask, dist, overlap, texts
+    _, overlap = coherence_with_overlap(wits, codes[mask])
+    keep = connected(overlap, g["min_overlap"])
+    wits_c, codes_c = [w for w, k in zip(wits, keep) if k], codes[:, keep]
+    dist, overlap = coherence_with_overlap(wits_c, codes_c[mask])
+    if ((overlap < g["min_overlap"]).sum(1) >= len(wits_c) - 1).any():
+        raise ValueError("a witness with no measured distance entered the clustering")
+    fragments = [w for w, k in zip(wits, keep) if not k]
+    return wits_c, codes_c, mask, dist, overlap, texts, apps, fragments
 
 
 def bundle(db_path: Path | None = None) -> dict:
-    """The coherence pipeline computed ONCE per store (it is ~O(W^2 x units) in pure Python and
-    was previously recomputed ~5x per run by families/stability/phylogeny/genealogy). All
-    consumers must take their matrix from here so they can never see different distances.
-    Treat the returned arrays as read-only (they are shared)."""
-    p = str(db_path or load_config().path("collation_db"))
-    wits, codes, mask, dist, overlap, texts = _bundle_cached(p, None)
+    """The coherence computation, once per store. Treat the returned arrays as read-only."""
+    p = Path(db_path or load_config().path("collation_db"))
+    wits, codes, mask, dist, overlap, texts, apps, frag = _bundle_cached(str(p), _source_mtime(p))
     return {"witnesses": wits, "codes": codes, "mask": mask, "dist": dist, "overlap": overlap,
-            "unit_texts": texts}
+            "unit_texts": texts, "app_ids": apps, "fragments": frag}
+
+
+def _source_mtime(p: Path) -> float:
+    """Changes when the collation is rebuilt, not when a later stage adds a metric table."""
+    con = duckdb.connect(str(p), read_only=True)
+    n = con.execute("SELECT sum(hash(app_id, base_ga, reading_group) % 1000003) FROM pick").fetchone()
+    con.close()
+    return float(n[0])
 
 
 def median_pairwise_agreement(db_path: Path | None = None) -> float:
-    """The agreement BASELINE the informative signal lives below: pre-genealogical coherence
-    values run high (83-97% in Edmondson's John tables), so report the median alongside the
-    metric (Mink's framing: coherence makes NEGATIVE genealogical statements with high
-    objectivity)."""
     b = bundle(db_path)
-    W = len(b["witnesses"])
-    tri = b["dist"][np.triu_indices(W, 1)]
-    return float(1.0 - np.median(tri))
+    i, j = np.triu_indices(len(b["witnesses"]), 1)
+    ok = b["overlap"][i, j] >= load_config()["genealogy"]["min_overlap"]
+    return float(1.0 - np.median(b["dist"][i, j][ok]))
 
 
-def cluster_families(witnesses, dist, n_clusters: int | None = None):
-    """Average-linkage hierarchical clustering of the coherence distance."""
-    if n_clusters is None:
-        n_clusters = load_config()["genealogy"]["n_clusters"]
-    condensed = squareform(dist, checks=False)
-    Z = linkage(condensed, method="average")
-    labels = fcluster(Z, t=n_clusters, criterion="maxclust")
-    return pd.DataFrame({"base_ga": witnesses, "cluster": labels}), Z
+def linkage_tree(dist: np.ndarray) -> np.ndarray:
+    return linkage(squareform(dist, checks=False), method="average")
 
 
-def family_monophyly(witnesses: list[str], Z: np.ndarray) -> dict:
-    """Monophyly test: does each known family form its own clean subtree?
+def cut(witnesses: list[str], Z: np.ndarray, k: int) -> pd.Series:
+    """Cluster id per witness at a flat cut into k clusters."""
+    return pd.Series(fcluster(Z, t=k, criterion="maxclust"), index=witnesses, name="cluster")
 
-    For a family, find the smallest subtree (clade) containing all its present members and
-    measure purity = members / clade-size. A genuine family is (near-)monophyletic: its
-    minimal clade contains few or no non-members. This is robust to the Byzantine trunk that
-    defeats flat `maxclust` cutting — f1/f13 are shallow but real clades.
-    """
-    from scipy.cluster.hierarchy import to_tree
 
-    g = load_config()["genealogy"]
-    purity_thr, compact_frac = g["monophyly_purity"], g["clade_compactness"]
-    _, nodes = to_tree(Z, rd=True)
+def smallest_clade(witnesses: list[str], Z: np.ndarray, members: list[str]) -> set[str]:
+    """Leaves of the smallest subtree holding every member that is present."""
     idx = {w: i for i, w in enumerate(witnesses)}
+    target = {idx[m] for m in members if m in idx}
+    best: set[int] = set(range(len(witnesses)))
+    for node in to_tree(Z, rd=True)[1]:
+        if len(target) <= node.count < len(best):
+            leaves = set(node.pre_order(lambda x: x.id))
+            if target <= leaves:
+                best = leaves
+    return {witnesses[i] for i in best}
+
+
+def clade_tests(witnesses: list[str], Z: np.ndarray) -> dict[str, dict]:
+    """For each benchmark family: is it an EXACT clade, and if not, who intrudes?"""
+    frac = load_config()["genealogy"]["clade_compactness"]
     out = {}
-    clades = {}
-    for fam, members in KNOWN_FAMILIES.items():
-        present = [m for m in members if m in idx]
-        if len(present) < 2:
-            out[fam] = {"present": present, "passed": None}
-            continue
-        target = {idx[m] for m in present}
-        best = None
-        for node in nodes:
-            if node.is_leaf():
-                continue
-            leafset = set(node.pre_order(lambda x: x.id))
-            if target.issubset(leafset) and (best is None or len(leafset) < len(best)):
-                best = leafset
-        purity = len(target) / len(best)
-        intruders = sorted(witnesses[i] for i in (best - target))
-        clades[fam] = best
-        # "Recovered" = either (near-)monophyletic OR a compact clade: the family's common
-        # ancestor spans a small, distinct slice of the tree (core + textual associates),
-        # not the whole Byzantine trunk. Compactness threshold = 12% of all witnesses.
-        compact = len(best) <= compact_frac * len(witnesses)
-        out[fam] = {
-            "present": present, "clade_size": len(best), "purity": round(purity, 3),
-            "intruders": intruders[:12],
-            "monophyletic": bool(purity >= purity_thr), "compact": bool(compact),
-            "recovered": bool(purity >= purity_thr or compact),
-        }
-    # Separation: the families' minimal clades must be disjoint.
-    fams = list(clades)
-    disjoint = all(clades[a].isdisjoint(clades[b])
-                   for i, a in enumerate(fams) for b in fams[i + 1:])
-    out["families_disjoint"] = bool(disjoint)
-    out["all_passed"] = bool(
-        disjoint and all(v["recovered"] for v in out.values()
-                         if isinstance(v, dict) and "recovered" in v)
-    )
+    for fam, members in CLADE_BENCHMARK.items():
+        present = [m for m in members if m in witnesses]
+        clade = smallest_clade(witnesses, Z, present)
+        out[fam] = {"present": present, "clade_size": len(clade), "exact": len(clade) == len(present),
+                    "compact": len(clade) <= frac * len(witnesses),
+                    "intruders": sorted(clade - set(present))}
     return out
 
 
-def build(db_path: Path | None = None, n_clusters: int | None = None) -> dict:
-    cfg = load_config()
-    db_path = db_path or cfg.path("collation_db")
+def nearest(db_path: Path | None = None, n: int = 10) -> dict[str, list[dict]]:
+    """The n closest witnesses of each witness: agreement at contested units and units shared."""
     b = bundle(db_path)
-    wits, dist = b["witnesses"], b["dist"]
-    assign, Z = cluster_families(wits, dist, n_clusters=n_clusters)
-    sizes = assign.cluster.value_counts().sort_index()
-    return {
-        "witnesses": len(wits), "informative_units": int(b["mask"].sum()),
-        "total_units": len(b["mask"]),
-        "cluster_sizes": sizes.to_dict(), "validation": family_monophyly(wits, Z),
-    }
+    wits, dist, ov = b["witnesses"], b["dist"], b["overlap"]
+    m = load_config()["genealogy"]["min_overlap"]
+    out = {}
+    for i, w in enumerate(wits):
+        order = sorted((j for j in range(len(wits)) if j != i and ov[i, j] >= m),
+                       key=lambda j: (dist[i, j], wits[j]))[:n]
+        out[w] = [dict(ga=wits[j], agree=round(1 - float(dist[i, j]), 4), shared=int(ov[i, j]))
+                  for j in order]
+    return out
+
+
+def build(db_path: Path | None = None) -> dict:
+    from john_tc.metrics.phylogeny import completed   # fills pairs too sparse to measure
+
+    b = bundle(db_path)
+    Z = linkage_tree(completed(b))
+    return {"witnesses": len(b["witnesses"]), "fragments": b["fragments"],
+            "informative_units": int(b["mask"].sum()), "clades": clade_tests(b["witnesses"], Z)}
 
 
 def main() -> None:
     res = build()
-    print(f"Clustered {res['witnesses']} witnesses over {res['informative_units']} "
-          f"informative units (of {res['total_units']}).")
-    print(f"Cluster sizes: {res['cluster_sizes']}")
-    v = res["validation"]
-    for fam in KNOWN_FAMILIES:
-        d = v[fam]
-        if d.get("recovered") is None:
-            print(f"  {fam:12s} insufficient members: {d['present']}")
-        else:
-            tag = "MONOPHYLETIC" if d["monophyletic"] else ("COMPACT-CLADE" if d["compact"]
-                                                            else "NOT-CLEAN")
-            extra = f" +associates={d['intruders']}" if d["intruders"] else ""
-            print(f"  {fam:12s} clade={d['clade_size']} purity={d['purity']:.0%} {tag}{extra}")
-    print(f"  families_disjoint: {v['families_disjoint']}")
-    print(f"\nFAMILY RECOVERY: {'PASSED' if v['all_passed'] else 'FAILED'}")
+    print(f"{res['witnesses']} witnesses over {res['informative_units']} contested units; "
+          f"too fragmentary: {' '.join(res['fragments'])}")
+    for fam, d in res["clades"].items():
+        print(f"  {fam}: clade of {d['clade_size']} for {len(d['present'])} members, "
+              f"exact={d['exact']} intruders={d['intruders']}")
 
 
 if __name__ == "__main__":
