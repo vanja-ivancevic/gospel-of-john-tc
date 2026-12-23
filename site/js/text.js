@@ -117,7 +117,7 @@ function reading(v, u, r, wits, s, all) {
   if (keeps(r)) {                                          // copies that keep the phrase but not all its words
     const inside = within(v, u).map(x => `<a href="${verseHref(u.c, v.v, x.id)}">${x.lemma ? `<span class="gk" lang="grc">${esc(x.lemma)}</span>` : "words added ⸆"}</a>`);
     return `<div class="rd"><div class="what">${KEPT}</div>${groupBar(list, wits, total, all, "phrase not changed as a whole")}<div class="n">${r.n}</div>
-      <div class="who"><div>${r.exact ? `${r.exact} of them ${r.exact === 1 ? "has" : "have"} exactly the printed words` : "None of them has exactly the printed words"}${inside.length ? `; the others differ or are damaged inside the phrase. Places inside it: ${inside.join(", ")}` : ""}.</div><details><summary>All ${r.n}</summary>${witnessList(list, wits, s.early_until, 0)}</details>${r.c ? corrections(r.c) : ""}</div></div>`;
+      <div class="who"><div>Spelling aside, ${r.exact || "none"} of them ${r.exact < 2 ? "has" : "have"} exactly the printed words${inside.length ? `; the others differ or are damaged inside the phrase. Places inside it: ${inside.join(", ")}` : ""}.</div><details><summary>All ${r.n}</summary>${witnessList(list, wits, s.early_until, 0)}</details>${r.c ? corrections(r.c) : ""}</div></div>`;
   }
   const greek = r.t ? (r.base || !u.lemma ? shownText(r.t) : diff(u.lemma, r.t)) : `<i lang="en">${say(r.t, u)}</i>`;
   const tags = [r.base ? (u.not28 ? "base text" : "printed") : "", r.note === "lectionary" ? "opening formula" : r.note === "unclear" ? "damaged" : "",
@@ -141,7 +141,7 @@ function unitCard(v, u, wits, s) {
   const lead = u.lead && ["split", "divided"].includes(u.kind) ? `<div class="lead"><span>Most copies of each group read:</span>${GROUPS.filter(g => g in u.lead).map(g =>
     `<span>${grp(g)} ${u.lead[g] == null ? "<i>divided</i>" : text(u.lead[g], u)}</span>`).join("")}</div>` : "";
   const sbl = u.sbl != null ? `<p class="small quiet">The SBL Greek New Testament prints ${u.sbl ? `<span class="gk" lang="grc">${esc(u.sbl)}</span>` : "nothing"} here.</p>` : "";
-  const lessons = u.lessons ? `<p class="small quiet">Counted under no reading, because their lessons differ here: ${u.lessons.sort(bySiglum).map(g => wit(g)).join(", ")}.</p>` : "";
+  const lessons = u.lessons ? `<p class="small quiet">Counted under no reading, because they have the passage more than once, with different readings: ${u.lessons.sort(bySiglum).map(g => wit(g)).join(", ")}.</p>` : "";
   const note = v.notes?.filter(n => n.units.some(x => x.endsWith(`/${u.id}`))).map(noteBox).join("") ?? "";
   const all = tally(u.r.flatMap(r => witnessesOf(v, u, r)), wits), draw = r => reading(v, u, r, wits, s, all);
   // Readings of a single later copy step back when there are many of them.
@@ -238,7 +238,7 @@ export async function verse(c, n, q) {
   ${v.latin ? `<h2>In Latin</h2><p>${v.latin.lacks.length} of ${v.latin.lacks.length + v.latin.has} Latin Gospel manuscripts whose text runs on before and after this verse lack it:</p><ul>${v.latin.lacks.map(l =>
     `<li>${esc(l.name ?? l.siglum)} <span class="quiet">(${[l.letter, l.siglum].filter(Boolean).map(esc).join(", ")})</span>${l.date ? `, ${esc(l.date.replace(/\.$/, "").replace(/^[A-Z]/, x => x.toLowerCase()))}` : ""}</li>`).join("")}</ul><p class="small quiet">VL is the number in the Vetus Latina register of Old Latin manuscripts. The Latin copies stand beside the Greek and enter none of the numbers above.</p>` : ""}
   <nav class="onward" aria-label="More verses">${steps(...near)}</nav>
-  <p><button class="btn" type="button" id="link">Copy link</button> <button class="btn" type="button" id="cite">Copy citation</button> <span id="said" role="status" class="small quiet"></span></p>`;
+  <p><button class="btn" type="button" id="link">Copy link</button> <button class="btn" type="button" id="cite">Copy citation</button> <a href="john/${c}/${n}/">Plain page</a> <span id="said" role="status" class="small quiet"></span></p>`;
   return {
     title: ref(c, n), html, keepScroll: !!hit, keepFocus: !!hit, ready() {
       const copy = async text => {

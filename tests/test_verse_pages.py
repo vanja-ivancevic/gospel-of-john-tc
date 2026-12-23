@@ -55,7 +55,7 @@ def _j(name: str):
 def data():
     return dict(chapters=[_j(f"chapters/{c['c']}.json") for c in _j("summary.json")["chapters"]],
                 verses=_j("verses.json"), witnesses=_j("witnesses.json"),
-                until=_j("summary.json")["early_until"])
+                top=_j("summary.json"))
 
 
 @pytest.fixture(scope="module")
@@ -76,14 +76,25 @@ def pages(data, written):
     return out
 
 
+@pytest.fixture(scope="module")
+def lists(written):
+    """Address -> the page that lists the chapters, and those that list the verses of one."""
+    out = {}
+    for path in ["/john/", *(f"/john/{c}/" for c in range(1, 22))]:
+        html = (written / path.strip("/") / "index.html").read_text(encoding="utf-8")
+        out[path] = html, Page(html)
+    return out
+
+
 def _files(root: Path) -> dict[str, bytes]:
     return {str(f.relative_to(root)): f.read_bytes()
             for f in [*sorted((root / "john").rglob("*")), root / "sitemap.xml"] if f.is_file()}
 
 
 def test_every_verse_has_a_page_and_nothing_else_does(data, written):
-    want = {f"john/{v['c']}/{v['v']}/index.html" for v in data["verses"]} | {"sitemap.xml"}
-    assert len(want) == 879 + 1
+    want = {f"john/{v['c']}/{v['v']}/index.html" for v in data["verses"]}
+    assert len(want) == 879
+    want |= {f"john/{c}/index.html" for c in range(1, 22)} | {"john/index.html", "sitemap.xml"}
     assert set(_files(written)) == want == set(_files(_live()))
 
 
@@ -146,13 +157,13 @@ def test_text_is_the_text_of_the_data(pages):
         assert all(n["text"] in unescape(html) for n in verse.get("notes", []))
 
 
-def test_links_resolve(pages, data):
+def test_links_resolve(pages, lists, data):
     root, js = _live(), (_live() / "js" / "main.js").read_text(encoding="utf-8")
     verses = {(v["c"], v["v"]) for v in data["verses"]}
-    own = {vp.path_of(v) for v in data["verses"]}
-    for row, _, _, p in pages:
+    own = {vp.path_of(v) for v in data["verses"]} | set(lists)
+    assert all(f"/#/john/{row['c']}/{row['v']}" in p.links for row, _, _, p in pages)
+    for p in [*(p for *_, p in pages), *(p for _, p in lists.values())]:
         assert len(p.ids) == len(set(p.ids))
-        assert f"/#/john/{row['c']}/{row['v']}" in p.links
         for x in set(p.links):
             if x.startswith("/#/"):
                 path = x[3:].split("?")[0].split("/")
@@ -169,20 +180,120 @@ def test_links_resolve(pages, data):
                 assert x.startswith(("https://", "data:")), x
 
 
-def test_sitemap_lists_the_canonical_addresses_and_robots_names_it(pages, written):
+def test_sitemap_lists_the_canonical_addresses_and_robots_names_it(pages, lists, written):
     ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
     locs = [x.text for x in ElementTree.parse(written / "sitemap.xml").iter(f"{ns}loc")]
     front = re.search(r'<link rel="canonical" href="([^"]+)">',
                       (_live() / "index.html").read_text(encoding="utf-8")).group(1)
-    assert locs == [front, *(p.canonical for *_, p in pages)]
+    assert locs == [front, *(p.canonical for _, p in lists.values()), *(p.canonical for *_, p in pages)]
     assert f"Sitemap: {front}sitemap.xml" in (_live() / "robots.txt").read_text().splitlines()
 
 
 def test_names_are_those_of_the_interactive_pages():
     js = "".join((_live() / "js" / f).read_text(encoding="utf-8") for f in ("core.js", "text.js"))
-    for k, name in (vp.GROUP_NAME | vp.KIND | vp.CHANGE).items():
+    kinds = {k: n for k, n in vp.KIND.items() if k != "edition_base"}
+    assert vp.KIND["edition_base"] in js
+    for k, name in (vp.GROUP_NAME | kinds | vp.CHANGE).items():
         assert re.search(rf'\b{k}: "{re.escape(name)}"', js), k
 
 
 def test_numbers_round_as_in_the_browser():
     assert [vp.num(x) for x in (0.25, 0.75, 6.12, 0.0, 1.15)] == ["0.3", "0.8", "6.1", "0.0", "1.1"]
+
+
+def _parts(html):
+    return dict(re.findall(r'<section class="unit" id="u([\d-]+)">(.*?)</section>', html, re.S))
+
+
+def test_a_phrase_kept_only_as_a_whole_carries_no_meaning(pages):
+    """Copies that keep the phrase can differ inside it. At 7:8 that is "not" against "not yet"."""
+    seen = 0
+    for _, verse, html, _ in pages:
+        parts = _parts(html)
+        for u in verse["units"]:
+            first = re.search(r"<dt>.*?</dt>", parts[u["id"]], re.S).group()
+            b = u["r"][0]
+            partly = b.get("exact", b["n"]) < b["n"]
+            assert (vp.WHOLE in first) == partly
+            assert ('class="gloss"' in first) == ("g" in b and not partly)
+            assert ("Spelling aside, " in parts[u["id"]]) == partly
+            seen += partly and "g" in b
+    assert seen                                          # the case exists, so the rule is tested
+
+
+def test_correctors_are_named_in_words(data):
+    hands = {w["ga"]: {h["hand"]: h.get("when") for h in w["hands"]} for w in data["witnesses"] if "hands" in w}
+
+    def say(raw):
+        return vp.corrector(raw, hands)[1:]
+
+    assert say("01S1r") == (False, f"01 (hand S1, {hands['01']['S1']})")
+    assert say("05B") == (False, f"05 (hand B, {hands['05']['B']})")
+    assert say("05secunda") == (False, "05 (second hand)")
+    assert say("05C")[1].startswith("05 (hand C") and say("1582C") == (False, "1582")
+    assert say("P66C*V") == (True, "P66 (probably)")
+    assert say("032SC1") == (False, "032S (hand C1)")
+    assert say("2193CAV") == (False, "2193 (probably)")
+    assert say("L141-R8CV") == (False, "L141 (one lesson) (probably)")
+    assert say("69-2C") == (False, "69 (one of its copies)")
+
+
+def test_every_corrector_of_the_data_is_on_the_page(pages, data):
+    known = {w["ga"] for w in data["witnesses"]}
+    for _, verse, html, _ in pages:
+        parts = _parts(html)
+        for u in verse["units"]:
+            shown = re.findall(r'<dd class="small">(.*?)</dd>', parts[u["id"]], re.S)
+            for r, dd in zip(u["r"], shown):
+                said = ", ".join(re.findall(r"<div>Corrected to this(?: by the copyist)? in (.*?)</div>", dd))
+                named = {x.split(" ")[0] for x in re.split(r", (?=[PL]?\d+S?\b(?!th|–))", said) if x}
+                want = {vp.corrector(raw, {})[0] for raw in r.get("c", [])}
+                assert named == want and want <= known
+
+
+def test_words_that_na28_leaves_out_are_called_base_text(pages):
+    for row, verse, html, _ in pages:
+        for u in verse["units"]:
+            part, here = _parts(html)[u["id"]] if row["c"] == 5 else "", vp.base_only(row, u)
+            if row["c"] != 5:
+                assert not here
+                continue
+            assert here == (row["v"] == 4 or row["v"] == 3 and int(u["id"].split("-")[0]) >= 20)
+            assert ('<span class="tag">base text</span>' in part) == here
+            assert ('<span class="tag">printed</span>' in part) != here
+
+
+def test_references_stand_apart_from_manuscript_numbers(pages):
+    n = 0
+    for row, _, html, _ in pages:
+        for said in re.findall(r"have it at another place: (.*?)\.</p>", html):
+            for x in said.split("; "):
+                assert re.fullmatch(r"after \w+ \d+:\d+ in [\w<>/]+(, [\w<>/]+)*", x), x
+            n += 1
+        assert ("elsewhere" in row) >= ("at another place" in html)
+    assert n == 12
+
+
+def test_lists_give_the_numbers_of_the_data(lists, data):
+    chapters = data["top"]["chapters"]
+    rows = re.findall(r'<tr><td><a href="/john/(\d+)/">.*?</a></td><td class="n">(\d+)</td><td class="n">(\d+)</td>',
+                      lists["/john/"][0])
+    assert [tuple(map(int, x)) for x in rows] == [(c["c"], c["verses"], c["split"]) for c in chapters]
+    for ch in chapters:
+        rows = re.findall(r'<tr><td><a href="/john/(\d+)/(\d+)/">.*?</a></td>' + r'<td class="n">(\d+)</td>' * 3,
+                          lists[f"/john/{ch['c']}/"][0])
+        assert [tuple(map(int, x)) for x in rows] == [
+            (v["c"], v["v"], v["places"], v["split"], v["omit"]) for v in data["verses"] if v["c"] == ch["c"]]
+        assert ch["split"] == sum(int(x[3]) for x in rows)
+
+
+def test_the_site_leads_to_the_plain_pages():
+    noscript = re.search("<noscript>(.*?)</noscript>", (_live() / "index.html").read_text(encoding="utf-8"), re.S)
+    assert 'href="john/"' in noscript.group(1)
+    assert 'href="john/${c}/${n}/"' in (_live() / "js" / "text.js").read_text(encoding="utf-8")
+
+
+def test_folds_open_in_print(pages):
+    css = (_live() / "style.css").read_text(encoding="utf-8").split("@media print")[1]
+    assert ".plain details::details-content{content-visibility:visible" in css
+    assert all('class="plain"' in html for _, _, html, _ in pages)

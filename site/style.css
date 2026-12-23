@@ -297,5 +297,6 @@ th:last-child,td:last-child{padding-right:0}
   .top nav,#jump,.btn,.seg,.skip,.crumb nav{display:none}.top{position:static}
   .card{break-inside:avoid}h1,h2,h3,.stick,.unit header{break-after:avoid}.rd{break-inside:avoid}
   .stick{position:static}.onward,.skip-map,.toc{display:none!important}thead th{position:static}
+  .plain details::details-content{content-visibility:visible;block-size:auto}  /* no script there to open the folds */
 }
 @media (prefers-reduced-motion:no-preference){.unit{transition:box-shadow .3s}}

@@ -684,7 +684,7 @@ def export(results: dict, out_dir: Path | None = None, db_path: Path | None = No
         src = cfg.path("reports") / "genealogy" / fn
         if src.exists():
             shutil.copy(src, out_dir.parent / "downloads" / fn)
-    verse_pages.write(out_dir.parent, chapters, verses, witnesses, top["early_until"])
+    verse_pages.write(out_dir.parent, chapters, verses, witnesses, top)
     return out_dir
 
 

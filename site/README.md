@@ -18,7 +18,8 @@ last results, if the store is still the one they came from: `uv run python -m jo
 | `js/overview.js`, `text.js`, `places.js`, `verses.js`, `manuscripts.js`, `method.js`, `find.js` | the pages |
 | `preview.png` | picture for shared links: the verse map |
 | `john/5/4/index.html` | plain page of one verse, one for each, without scripts |
-| `sitemap.xml` | the front page and every verse page; `robots.txt` names it |
+| `john/5/index.html`, `john/index.html` | the verses of a chapter, the chapters |
+| `sitemap.xml` | the front page and every page under `john/`; `robots.txt` names it |
 
 Addresses: `#/`, `#/john/5`, `#/john/5/4?u=2-10`, `#/verses?show=omit`, `#/manuscripts?group=f1`,
 `#/ms/01?c=8&with=03`, `#/places?show=wording&c=5`, `#/find?q=love`, `#/method?s=dates`. Addresses from before the redesign redirect.
@@ -43,11 +44,11 @@ another place, `early` `early_omit` the same for early ones,
 witnesses with text, `omit` witnesses that leave the verse out, `latin`, `notes`, and `units`:
 `id` first-last address, `lemma` printed text ('' where it has nothing), `kind`, `n` manuscripts, `d`
 disagreement, `over` a longer stretch lying over other places, `gone` present but unusable here, `lessons`
-lectionaries whose lessons differ, `lead`
+witnesses that have the passage more than once with different readings (mostly lectionaries), `lead`
 leading reading per group (null: divided), `sbl` what SBLGNT prints if it differs, and `r` readings:
 `t` text ('' left out), `n`, `w` witnesses, `base`, `forms` spellings, `c` corrected to this in, `change`
 kind of change, `skip` letters shared by an eye-skip, `implied` manuscripts counted from smaller places,
-`exact` how many of them have the printed words throughout a longer stretch, `vid` witnesses with damaged
+`exact` how many of them have the printed words, spelling aside, throughout a longer stretch, `vid` witnesses with damaged
 letters and a probable reading, `g` its meaning in English. `same` on a place: the readings mean the same.
 The printed reading has no `w`: its witnesses are those in `present` and in no other list.
 
