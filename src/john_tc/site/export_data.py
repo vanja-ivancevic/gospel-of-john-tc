@@ -34,7 +34,9 @@ from john_tc.ingest.apparatus import fingerprint
 from john_tc.ingest.editions import accented, missing_verses, plain
 from john_tc.ingest.sigla import kind_of
 from john_tc.ingest.transcriptions import books, holdings
+from john_tc.metrics.corrections import correctors
 from john_tc.metrics.dates import load_curated
+from john_tc.site import verse_pages
 
 KIND_WITH_CARD = {"split", "divided", "edition", "minor", "single"}
 LIST_LENGTH = 12        # rows in the overview lists
@@ -86,6 +88,9 @@ def witness_rows(con, nearest: dict[str, list[dict]], corrections: dict) -> list
     dated, kept, fixed = load_curated(), holdings(), corrections["other_hands"]["each"]
     text = books()
     hands, notes = corrections["hands"], _json("data/curated/manuscript_notes.json")["notes"]
+    when: dict[str, dict[str, str]] = {}               # every dated hand, also one that only supplied lost words
+    for (ga, hand), k in correctors().items():
+        when.setdefault(ga, {})[hand] = k["when"]
     out = []
     for m in con.execute("SELECT * FROM witness_metadata ORDER BY base_ga").df().itertuples():
         own = m.base_ga in available
@@ -117,6 +122,8 @@ def witness_rows(con, nearest: dict[str, list[dict]], corrections: dict) -> list
             row["kept"] = kept.get(m.base_ga) or kept[m.parent_ga]
         if m.base_ga in hands:
             row["hands"] = hands[m.base_ga]
+        if m.base_ga in when:
+            row["hands_when"] = when[m.base_ga]
         if m.base_ga in notes:
             row["note"] = notes[m.base_ga]
         if m.base_ga in fixed:
@@ -615,7 +622,7 @@ or use the column `siglum` (`GA 01`).
   that appear under no other reading. On a longer stretch (`is_overlay`) that number counts the
   manuscripts that do not change the stretch as a whole. They can differ inside it, at the smaller places.
 - `uncertain`: manuscripts among them whose letters are damaged, so that the reading is probable only.
-- Lectionaries whose lessons disagree at a place are left out there.
+- Manuscripts that have the passage more than once, with different readings, are left out there.
 
 ## witnesses.csv: one row per witness
 
@@ -640,7 +647,7 @@ or use the column `siglum` (`GA 01`).
 # ---------------------------------------------------------------- export
 
 def export(results: dict, out_dir: Path | None = None, db_path: Path | None = None) -> Path:
-    """Write site/data and site/downloads. `results` is reports/results.json (see pipeline.py)."""
+    """Write site/data, site/downloads and the verse pages. `results` is reports/results.json (see pipeline.py)."""
     from john_tc.metrics.genealogy import nearest
 
     cfg = load_config()
@@ -683,6 +690,7 @@ def export(results: dict, out_dir: Path | None = None, db_path: Path | None = No
         src = cfg.path("reports") / "genealogy" / fn
         if src.exists():
             shutil.copy(src, out_dir.parent / "downloads" / fn)
+    verse_pages.write(out_dir.parent, chapters, verses, witnesses, top)
     return out_dir
 
 

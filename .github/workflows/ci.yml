@@ -25,7 +25,7 @@ jobs:
       - name: Committed reports and site data are what the code writes
         # Not yet shown to hold across operating systems, so a difference warns and does not fail.
         continue-on-error: true
-        run: git diff --stat --exit-code -- reports site/data site/downloads
+        run: git diff --stat --exit-code -- reports site/data site/downloads site/john site/sitemap.xml
       - name: Test
         env:
           REQUIRE_STORE: "1"          # a missing store is a failure here, not a reason to skip

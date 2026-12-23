@@ -100,12 +100,13 @@ export const wit = (ga, cls = "", unsure = false) => {
 export function corrector(raw) {
   const m = /^(P\d+|L\d+|\d+)(S\d*)?(?:-([^C*]+?))?(secunda|C(?:ca|cb\d*|sm|[abcd]|\d+)?\*?A?|[A-K]\d*)?([rV]*)$/.exec(raw);
   if (!m) return { ga: null, raw, own: false, text: esc(raw) };
-  const [, ga, sup = "", place, hand = "", flags] = m;
-  const of = WITS?.has(ga + sup) ? ga + sup : ga, known = WITS?.get(of)?.hands ?? [];
-  const when = h => { const x = known.find(k => k.hand === h); return x?.when ? `, ${x.when}` : ""; };
+  const [, ga, sup = "", place, letters = "", flags] = m;
+  const hand = ga === "05" ? letters : letters.replace(/A$/, "");       // A marks an alternative reading; in 05 it is a man
+  const of = WITS?.has(ga + sup) ? ga + sup : ga, known = WITS?.get(of)?.hands_when ?? {};
+  const when = h => known[h] ? `, ${known[h]}` : "";
   const own = hand.includes("*");
-  const named = !own && (/^C.|^[A-K]/.test(hand) || (ga === "05" && hand === "C"));     // C is one man’s name in 05 only
-  return { ga: of, raw, own, text: `${wit(of)}${sup && of === ga ? ` (hand ${sup}${when(sup)})` : named ? ` (hand ${esc(hand)}${when(hand)})` : ""}${place ? " (one lesson)" : ""}${flags.includes("V") ? " (probably)" : ""}` };
+  const named = !own && hand && (hand !== "C" || ga === "05");          // C is one man’s name in 05 only
+  return { ga: of, raw, own, text: `${wit(of)}${sup && of === ga ? ` (hand ${sup}${when(sup)})` : named ? ` (${hand === "secunda" ? "second hand" : `hand ${esc(hand)}`}${when(hand)})` : ""}${place ? (ga[0] === "L" ? " (one lesson)" : " (one of its copies)") : ""}${flags.includes("V") ? " (probably)" : ""}` };
 }
 
 /** Later witnesses, one row for each group. */
