@@ -286,6 +286,10 @@ def test_site_on_disk_is_the_exported_one(site):
     live = load_config().root / "site" / "data"
     for f in sorted(site.rglob("*.json")):
         assert f.read_bytes() == (live / f.relative_to(site)).read_bytes(), f.name
+    pages = [*(site.parent / "john").rglob("*.html"), site.parent / "sitemap.xml"]
+    assert len(pages) == 880                            # tests/test_verse_pages.py looks inside them
+    for f in pages:
+        assert f.read_bytes() == (live.parent / f.relative_to(site.parent)).read_bytes(), f
 
 
 def test_pages_use_only_fields_the_export_writes(site):

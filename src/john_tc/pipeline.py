@@ -117,7 +117,7 @@ def run() -> None:
     _step("reports", lambda: report.write_all(results))
     published = write_results(results)
     _step("site data", lambda: export(published))
-    print("\nDone: reports/REPORT.md, reports/results.json, site/data/, site/downloads/")
+    print("\nDone: reports/REPORT.md, reports/results.json, site/data/, site/downloads/, site/john/")
 
 
 def write_results(results: dict) -> dict:

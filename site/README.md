@@ -6,7 +6,7 @@ Static files, no build step and no dependencies. Serve the folder:
 cd site && python3 -m http.server 8777    # http://localhost:8777
 ```
 
-`data/` and `downloads/` are written by `uv run python -m john_tc.pipeline`. To rewrite them from the
+`data/`, `downloads/`, `john/` and `sitemap.xml` are written by `uv run python -m john_tc.pipeline`. To rewrite them from the
 last results, if the store is still the one they came from: `uv run python -m john_tc.site.export_data`.
 
 | File | Contents |
@@ -17,9 +17,18 @@ last results, if the store is still the one they came from: `uv run python -m jo
 | `js/dates.js` | the chart of dates and Byzantine readings |
 | `js/overview.js`, `text.js`, `places.js`, `verses.js`, `manuscripts.js`, `method.js`, `find.js` | the pages |
 | `preview.png` | picture for shared links: the verse map |
+| `john/5/4/index.html` | plain page of one verse, one for each, without scripts |
+| `sitemap.xml` | the front page and every verse page; `robots.txt` names it |
 
 Addresses: `#/`, `#/john/5`, `#/john/5/4?u=2-10`, `#/verses?show=omit`, `#/manuscripts?group=f1`,
 `#/ms/01?c=8&with=03`, `#/places?show=wording&c=5`, `#/find?q=love`, `#/method?s=dates`. Addresses from before the redesign redirect.
+
+## Verse pages
+
+Search engines and link previews see one page behind all `#` addresses, so each verse also has a plain page
+at `/john/5/4/`. `src/john_tc/site/verse_pages.py` writes them from the rows that go into `data/`. The site
+address, menu, icon and credits come from `index.html`: after changing those, run the export again. Links in
+these pages start at the root (`/style.css`), so serve the folder itself and not its parent.
 
 ## Keys in `data/`
 

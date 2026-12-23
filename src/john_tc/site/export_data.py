@@ -35,6 +35,7 @@ from john_tc.ingest.editions import accented, missing_verses, plain
 from john_tc.ingest.sigla import kind_of
 from john_tc.ingest.transcriptions import books, holdings
 from john_tc.metrics.dates import load_curated
+from john_tc.site import verse_pages
 
 KIND_WITH_CARD = {"split", "divided", "edition", "minor", "single"}
 LIST_LENGTH = 12        # rows in the overview lists
@@ -640,7 +641,7 @@ or use the column `siglum` (`GA 01`).
 # ---------------------------------------------------------------- export
 
 def export(results: dict, out_dir: Path | None = None, db_path: Path | None = None) -> Path:
-    """Write site/data and site/downloads. `results` is reports/results.json (see pipeline.py)."""
+    """Write site/data, site/downloads and the verse pages. `results` is reports/results.json (see pipeline.py)."""
     from john_tc.metrics.genealogy import nearest
 
     cfg = load_config()
@@ -683,6 +684,7 @@ def export(results: dict, out_dir: Path | None = None, db_path: Path | None = No
         src = cfg.path("reports") / "genealogy" / fn
         if src.exists():
             shutil.copy(src, out_dir.parent / "downloads" / fn)
+    verse_pages.write(out_dir.parent, chapters, verses, witnesses, top["early_until"])
     return out_dir
 
 
