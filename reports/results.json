@@ -14,9 +14,9 @@
   "chapters": 21,
   "supplements": 22,
   "papyri": 31,
-  "lectionaries": 30,
-  "majuscules": 55,
-  "minuscules": 98
+  "majuscules": 54,
+  "minuscules": 99,
+  "lectionaries": 30
  },
  "disagreement": {
   "between": 5.65009,
@@ -144,6 +144,1971 @@
  },
  "corrections": {
   "min_corrections": 10,
+  "hands": {
+   "01": [
+    {
+     "hand": "Cca",
+     "own": false,
+     "n": 390,
+     "byz": 20,
+     "alx": 12,
+     "when": "5th–7th century",
+     "who": "later corrector"
+    },
+    {
+     "hand": "S1",
+     "own": false,
+     "n": 44,
+     "byz": 2,
+     "alx": 1,
+     "when": "workshop",
+     "who": "a hand of the workshop that made the book"
+    },
+    {
+     "hand": "Ccb2",
+     "own": false,
+     "n": 9,
+     "byz": 2,
+     "alx": 0,
+     "when": "5th–7th century",
+     "who": "later corrector"
+    },
+    {
+     "hand": "Ccb",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0,
+     "when": "5th–7th century",
+     "who": "later corrector"
+    },
+    {
+     "hand": "S2",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0,
+     "when": "workshop",
+     "who": "a hand of the workshop that made the book"
+    }
+   ],
+   "0109": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 4,
+     "byz": 1,
+     "alx": 0
+    }
+   ],
+   "011": [
+    {
+     "hand": "C1",
+     "own": false,
+     "n": 3,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "0141": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 13,
+     "byz": 1,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "017": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 8,
+     "byz": 1,
+     "alx": 0
+    }
+   ],
+   "019": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 11,
+     "byz": 3,
+     "alx": 0
+    }
+   ],
+   "02": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 7,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C1",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "0211": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 10,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "022": [
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 8,
+     "byz": 2,
+     "alx": 0
+    },
+    {
+     "hand": "C",
+     "own": false,
+     "n": 1,
+     "byz": 1,
+     "alx": 0
+    }
+   ],
+   "028": [
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 5,
+     "byz": 1,
+     "alx": 0
+    },
+    {
+     "hand": "C",
+     "own": false,
+     "n": 3,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C1",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "0290": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "03": [
+    {
+     "hand": "C2",
+     "own": false,
+     "n": 10,
+     "byz": 1,
+     "alx": 1,
+     "when": "about the 6th century",
+     "who": "later corrector"
+    },
+    {
+     "hand": "C1",
+     "own": false,
+     "n": 5,
+     "byz": 0,
+     "alx": 0,
+     "when": "contemporary",
+     "who": "contemporary with the copyist"
+    },
+    {
+     "hand": "C",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "Csm",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "032": [
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 6,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C1",
+     "own": false,
+     "n": 3,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C2",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "033": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 3,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "037": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 15,
+     "byz": 1,
+     "alx": 1
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "038": [
+    {
+     "hand": "Ca",
+     "own": false,
+     "n": 5,
+     "byz": 1,
+     "alx": 0
+    },
+    {
+     "hand": "C",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "Cd",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 1,
+     "alx": 0
+    },
+    {
+     "hand": "Cb",
+     "own": false,
+     "n": 1,
+     "byz": 1,
+     "alx": 0
+    }
+   ],
+   "04": [
+    {
+     "hand": "C2",
+     "own": false,
+     "n": 103,
+     "byz": 52,
+     "alx": 0,
+     "when": "about the 6th century",
+     "who": "later corrector"
+    },
+    {
+     "hand": "C1",
+     "own": false,
+     "n": 41,
+     "byz": 12,
+     "alx": 1,
+     "when": "contemporary",
+     "who": "contemporary with the copyist"
+    },
+    {
+     "hand": "C",
+     "own": false,
+     "n": 19,
+     "byz": 9,
+     "alx": 2
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 2,
+     "byz": 1,
+     "alx": 0
+    }
+   ],
+   "041": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 56,
+     "byz": 10,
+     "alx": 5
+    }
+   ],
+   "044": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 3,
+     "byz": 1,
+     "alx": 0
+    }
+   ],
+   "045": [
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 9,
+     "byz": 1,
+     "alx": 0
+    },
+    {
+     "hand": "C",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C1",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C2",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "05": [
+    {
+     "hand": "B",
+     "own": false,
+     "n": 21,
+     "byz": 2,
+     "alx": 0,
+     "when": "5th century",
+     "who": "corrector B in Parker 1992"
+    },
+    {
+     "hand": "Csm",
+     "own": false,
+     "n": 15,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "A",
+     "own": false,
+     "n": 13,
+     "byz": 0,
+     "alx": 0,
+     "when": "400–440",
+     "who": "corrector A in Parker 1992"
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 11,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "D",
+     "own": false,
+     "n": 8,
+     "byz": 2,
+     "alx": 0,
+     "when": "about 450",
+     "who": "corrector D in Parker 1992"
+    },
+    {
+     "hand": "C",
+     "own": false,
+     "n": 7,
+     "byz": 0,
+     "alx": 0,
+     "when": "5th century",
+     "who": "corrector C in Parker 1992"
+    },
+    {
+     "hand": "F",
+     "own": false,
+     "n": 7,
+     "byz": 3,
+     "alx": 0,
+     "when": "450–500",
+     "who": "corrector F in Parker 1992"
+    },
+    {
+     "hand": "secunda",
+     "own": false,
+     "n": 5,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "E",
+     "own": false,
+     "n": 4,
+     "byz": 1,
+     "alx": 0,
+     "when": "450–500",
+     "who": "corrector E in Parker 1992"
+    },
+    {
+     "hand": "H",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0,
+     "when": "450–500",
+     "who": "corrector H in Parker 1992"
+    },
+    {
+     "hand": "K",
+     "own": false,
+     "n": 2,
+     "byz": 1,
+     "alx": 0
+    }
+   ],
+   "054": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 4,
+     "byz": 1,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "05S": [
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "07": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 10,
+     "byz": 1,
+     "alx": 0
+    },
+    {
+     "hand": "C1",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C2",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "070": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "083": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 8,
+     "byz": 1,
+     "alx": 1
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1009": [
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 3,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1010": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 15,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1014": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 15,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1029": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 8,
+     "byz": 1,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 3,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1071": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 4,
+     "byz": 2,
+     "alx": 0
+    }
+   ],
+   "1079": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "109": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 21,
+     "byz": 0,
+     "alx": 1
+    }
+   ],
+   "1093": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 6,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1128": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 3,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "118": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 5,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 4,
+     "byz": 1,
+     "alx": 1
+    },
+    {
+     "hand": "C1",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*A",
+     "own": true,
+     "n": 1,
+     "byz": 1,
+     "alx": 0
+    },
+    {
+     "hand": "C2",
+     "own": false,
+     "n": 1,
+     "byz": 1,
+     "alx": 0
+    }
+   ],
+   "118S": [
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1192": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 8,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*A",
+     "own": true,
+     "n": 4,
+     "byz": 2,
+     "alx": 0
+    }
+   ],
+   "1210": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 3,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 3,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C1",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1219": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 8,
+     "byz": 1,
+     "alx": 1
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1230": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 8,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "124": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 8,
+     "byz": 0,
+     "alx": 2
+    }
+   ],
+   "1241": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1242": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 87,
+     "byz": 17,
+     "alx": 0
+    }
+   ],
+   "1253": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 9,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1278": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 70,
+     "byz": 10,
+     "alx": 4
+    },
+    {
+     "hand": "C1",
+     "own": false,
+     "n": 59,
+     "byz": 11,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 3,
+     "byz": 0,
+     "alx": 1
+    },
+    {
+     "hand": "C1A",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C2",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1293": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 4,
+     "byz": 1,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "13": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 4,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1319": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 5,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1320": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1321": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 8,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1344": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 30,
+     "byz": 1,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "138": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 4,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1424": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 15,
+     "byz": 0,
+     "alx": 2
+    }
+   ],
+   "1463": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 19,
+     "byz": 1,
+     "alx": 0
+    }
+   ],
+   "1546": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 25,
+     "byz": 2,
+     "alx": 0
+    }
+   ],
+   "1561": [
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 5,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "157": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 6,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1582": [
+    {
+     "hand": "C1",
+     "own": false,
+     "n": 76,
+     "byz": 28,
+     "alx": 1
+    },
+    {
+     "hand": "C",
+     "own": false,
+     "n": 25,
+     "byz": 8,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*A",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1654": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 5,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "168": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 33,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C1",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C2",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1689": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "173": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 4,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1788": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 16,
+     "byz": 1,
+     "alx": 1
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "1797": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 14,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "18": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "209": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 5,
+     "byz": 1,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 4,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "2106": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 10,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "213": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 6,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "2192": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 33,
+     "byz": 1,
+     "alx": 3
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "2193": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 197,
+     "byz": 52,
+     "alx": 8
+    },
+    {
+     "hand": "CA",
+     "own": false,
+     "n": 7,
+     "byz": 2,
+     "alx": 1
+    },
+    {
+     "hand": "C*A",
+     "own": true,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "22": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 13,
+     "byz": 3,
+     "alx": 2
+    },
+    {
+     "hand": "C*A",
+     "own": true,
+     "n": 2,
+     "byz": 1,
+     "alx": 0
+    }
+   ],
+   "2223": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 15,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "226": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 45,
+     "byz": 4,
+     "alx": 2
+    }
+   ],
+   "2372": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 6,
+     "byz": 2,
+     "alx": 0
+    }
+   ],
+   "2411": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 8,
+     "byz": 2,
+     "alx": 0
+    }
+   ],
+   "249": [
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "2561": [
+    {
+     "hand": "C3",
+     "own": false,
+     "n": 90,
+     "byz": 17,
+     "alx": 0
+    },
+    {
+     "hand": "C1",
+     "own": false,
+     "n": 71,
+     "byz": 13,
+     "alx": 0
+    },
+    {
+     "hand": "C5",
+     "own": false,
+     "n": 7,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 6,
+     "byz": 3,
+     "alx": 0
+    },
+    {
+     "hand": "C",
+     "own": false,
+     "n": 3,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C6",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "2575": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "2585": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "2615": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 10,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*A",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "265": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 4,
+     "byz": 1,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 3,
+     "byz": 1,
+     "alx": 0
+    }
+   ],
+   "2680": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 6,
+     "byz": 1,
+     "alx": 0
+    }
+   ],
+   "2713": [
+    {
+     "hand": "C1",
+     "own": false,
+     "n": 5,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 3,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "2718": [
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "2766": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 24,
+     "byz": 2,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 1,
+     "alx": 0
+    }
+   ],
+   "2768": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 4,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "2786": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 11,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "2790": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 14,
+     "byz": 4,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "2886": [
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 6,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "295": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 3,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "317": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "33": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "333": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 5,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "346": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 9,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "35": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 10,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "357": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 10,
+     "byz": 1,
+     "alx": 1
+    }
+   ],
+   "377": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 4,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "382": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 4,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "397": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*A",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "430": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "543": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "544": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 7,
+     "byz": 1,
+     "alx": 0
+    }
+   ],
+   "565": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 4,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "579": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 9,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "597": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 2,
+     "byz": 1,
+     "alx": 0
+    }
+   ],
+   "69": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 17,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 3,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*A",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "732": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 4,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "788": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "792": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 4,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "799": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 45,
+     "byz": 14,
+     "alx": 2
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "807": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 5,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "821": [
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 4,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "826": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 5,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "828": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 8,
+     "byz": 0,
+     "alx": 1
+    }
+   ],
+   "841": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 12,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "865": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 8,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "869": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 10,
+     "byz": 0,
+     "alx": 1
+    }
+   ],
+   "884": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 20,
+     "byz": 1,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "892": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 3,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*A",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "892S": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 4,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "992": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 5,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "994": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 10,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "P36": [
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "P45": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 2,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "P5": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 6,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "P66": [
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 224,
+     "byz": 12,
+     "alx": 8
+    },
+    {
+     "hand": "C",
+     "own": false,
+     "n": 20,
+     "byz": 1,
+     "alx": 1
+    },
+    {
+     "hand": "C1",
+     "own": false,
+     "n": 1,
+     "byz": 0,
+     "alx": 0
+    }
+   ],
+   "P75": [
+    {
+     "hand": "C",
+     "own": false,
+     "n": 11,
+     "byz": 0,
+     "alx": 0
+    },
+    {
+     "hand": "C*",
+     "own": true,
+     "n": 6,
+     "byz": 0,
+     "alx": 0
+    }
+   ]
+  },
   "copyist": {
    "rate_to_byzantine": 0.00408521,
    "rate_to_alexandrian": 0.000510412,
@@ -162,7 +2127,11 @@
    "byzantine_to_alexandrian": 10,
    "share_to_byzantine": 0.736842,
    "share_equal_manuscripts": 0.6,
-   "manuscripts_weighed": 1
+   "manuscripts_weighed": 1,
+   "dated": {
+    "to_byzantine": 0,
+    "to_alexandrian": 0
+   }
   },
   "other_hands": {
    "rate_to_byzantine": 0.0290028,
@@ -230,7 +2199,19 @@
    "byzantine_to_alexandrian": 58,
    "share_to_byzantine": 0.854271,
    "share_equal_manuscripts": 0.868995,
-   "manuscripts_weighed": 9
+   "manuscripts_weighed": 9,
+   "dated": {
+    "to_byzantine": 83,
+    "to_alexandrian": 13,
+    "until": 699,
+    "most": {
+     "ga": "04",
+     "hand": "C2",
+     "when": "about the 6th century",
+     "to_byzantine": 52,
+     "to_alexandrian": 0
+    }
+   }
   },
   "most_corrected": {
    "01": 444,
@@ -271,17 +2252,17 @@
   "median_omitter_date": 449.0,
   "median_includer_date": 1049.0,
   "omitter_iqr": [
-   349.0,
-   1049.0
+   374.0,
+   1012.0
   ],
   "includer_iqr": [
-   949.0,
-   1249.0
+   975.25,
+   1231.75
   ],
   "difference_years": -600.0,
   "omitters_earlier": true,
   "p_value": 9.999e-05,
-  "mannwhitney_p": 0.000470062,
+  "mannwhitney_p": 0.00025184,
   "p_value_latest_date": 9.999e-05
  },
  "elsewhere": {
@@ -496,7 +2477,7 @@
   {
    "name": "The maps hold when a choice is changed",
    "passed": true,
-   "result": "Lowest rank correlation 0.87 over 9 rebuilt versions; the limit is 0.8."
+   "result": "Lowest rank correlation 0.87 over 11 rebuilt versions; the limit is 0.8."
   },
   {
    "name": "The counts match the source files",
@@ -505,10 +2486,10 @@
   }
  ],
  "median_agreement": 0.608187,
- "store": "3b119e33eda3b0fa",
+ "store": "bc023fa779bb93c7",
  "findings": [
   "**Slips of the eye.** 30% of omissions of four to eight words fall between two similar word endings or beginnings. Chance alone would give 8%. That fits copying slips; it cannot rule out deliberate shortening at any one place.",
-  "**Corrections run toward the Byzantine text.** Hands other than the copyist’s exchanged the leading Alexandrian reading for the Byzantine one 340 times and the reverse 58 times. That is 2.9% of the Alexandrian readings in these manuscripts and 0.1% of the Byzantine ones. Most of these hands are undated. More than half of the 340 come from 04, 2193, 1582 and 2561. The balance is the reverse in 01 (7% of its Alexandrian readings changed to Byzantine, 13% of its Byzantine ones to Alexandrian).",
+  "**Corrections run toward the Byzantine text.** Hands other than the copyist’s exchanged the leading Alexandrian reading for the Byzantine one 340 times and the reverse 58 times. That is 2.9% of the Alexandrian readings in these manuscripts and 0.1% of the Byzantine ones. 96 of these 398 changes come from hands dated by the 7th century or earlier, 52 of them from one corrector of 04 (about the 6th century), all toward the Byzantine text. The other hands are undated or worked in the workshop that made the book. More than half of the 340 come from 04, 2193, 1582 and 2561. The balance is the reverse in 01 (7% of its Alexandrian readings changed to Byzantine, 13% of its Byzantine ones to Alexandrian).",
   "**Prologue (1:1–18).** The manuscript groups differ less here than in any other stretch of 18 verses, also when the length of the verses and the number of surviving copies are taken into account.",
   "**A few places carry most of it.** Half of all disagreement between groups sits in 713 of 10,548 places (7%). At 41% of them every manuscript has the same words, spelling aside.",
   "**Chapters.** Two manuscripts from different groups differ at 5.7 places per 100 words. With 21 chapters compared at once, none lies clearly above it and chapter 3 lies clearly below it. Chapters 9 and 19 score highest, which comparing so many chapters can produce by chance. Chapter 1 stands at 4.6 with the Prologue and at 5.8 without it.",
@@ -520,6 +2501,6 @@
   "**Parallels in other gospels.** Verses with a parallel in another gospel have about 1 more place of disagreement per 100 words than comparable verses. Copyists may have been drawn to the wording they knew from the other gospel; storytelling and church reading could have the same effect, and these data cannot tell them apart.",
   "**Farewell discourse and chapter 21.** For chapters 13–17 and chapter 21 the comparison finds no measurable difference from the rest of the Gospel. A small one cannot be ruled out.",
   "**Modern editions.** NA28 and the SBL edition print different words at 53 of 5,518 places with variation compared. At such places two groups differ 49% of the time, elsewhere 15%.",
-  "**Other choices, same map?** The map was rebuilt 9 times with a group left out or a threshold moved. The order of chapters and verses stays close to the one shown."
+  "**Other choices, same map?** The map was rebuilt 11 times with a group left out or a threshold moved. The order of chapters and verses stays close to the one shown."
  ]
 }

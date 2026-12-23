@@ -1,4 +1,4 @@
-app_id,chapter,verse,app_from,app_to,base_text,is_overlay,n_manuscripts,n_variant,kind,between,within,departure,counted,group_reading,sblgnt_reading
+﻿app_id,chapter,verse,app_from,app_to,base_text,is_overlay,n_manuscripts,n_variant,kind,chance_between,chance_within,departure,counted,group_reading,sblgnt_reading
 B04K1V1/2-10,1,1,2,10,εν αρχη ην ο λογος,False,137,1,single,0.0385,0.0385,0.0073,True,f1=base;f13=base;Byz=base;Alexandrian=base,base
 B04K1V1/12-34,1,1,12,34,και ο λογος ην προς τον θεον και θεος ην ο λογος,True,137,2,minor,0.0,0.0,0.0146,False,f1=base;f13=base;Byz=base;Alexandrian=base,base
 B04K1V1/27-27,1,1,27,27,om,False,135,2,minor,0.2,0.15,0.0148,True,f1=base;f13=base;Byz=base;Alexandrian=base,base

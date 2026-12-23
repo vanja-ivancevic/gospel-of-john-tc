@@ -50,3 +50,12 @@ def test_clustered_witnesses_have_measured_distances(store):
 @pytest.mark.parametrize("ga,relative", [("P75", "03"), ("1", "1582"), ("13", "826")])
 def test_textbook_nearest_relatives(store, ga, relative):
     assert G.nearest(n=1)[ga][0]["ga"] == relative
+
+
+def test_nearest_is_ordered_by_what_the_evidence_guarantees():
+    """The lower end of the interval ranks, so a scrap that agrees by luck stays below a full copy."""
+    from john_tc.metrics.genealogy import nearest
+    for ga, rows in nearest().items():
+        low = [r["lo"] for r in rows]
+        assert low == sorted(low, reverse=True), ga
+        assert all(0 <= r["lo"] <= r["agree"] <= r["hi"] <= 1 for r in rows), ga

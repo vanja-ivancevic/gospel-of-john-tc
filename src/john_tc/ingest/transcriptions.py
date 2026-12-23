@@ -1,4 +1,5 @@
-"""Where a manuscript really has the story of the adulteress (IGNTP full transcriptions).
+"""What the IGNTP full transcriptions tell about each book: library, page numbers, commentary, and where
+it really has the story of the adulteress.
 
 The apparatus collates 7:53-8:11 at its usual place even in copies that carry it somewhere else: in
 Luke, at the end of John, earlier in chapter 7. The transcriptions keep the order of the codex, so the
@@ -6,7 +7,9 @@ verse written before the passage tells where it stands. An editorial note names 
 """
 from __future__ import annotations
 
+import json
 import re
+from functools import cache
 from pathlib import Path
 
 from lxml import etree
@@ -80,6 +83,52 @@ def passage_elsewhere(folder: Path | None = None) -> dict[str, dict[str, str]]:
         for v in verses:
             if parent in place:
                 out[passage[v]][ga] = place[parent]
+    return out
+
+
+@cache
+def holdings(folder: Path | None = None) -> dict[str, str]:
+    """witness -> 'London, British Library, Royal 1 D.VIII', as the transcription headers give it.
+
+    Headers of most minuscules and lectionaries name no library, and those get no row. Entries that are
+    cut short or out of date there are set right in data/curated/holdings.json (null: say nothing)."""
+    cfg = load_config()
+    folder = folder or cfg.path("transcriptions")
+    out: dict[str, str] = {}
+    for f in sorted(folder.glob("04_*.xml")):
+        head = etree.parse(str(f)).getroot().find(f".//{T}msIdentifier")
+        if head is None:
+            continue
+        part = {t: " ".join((head.findtext(T + t) or "").split())
+                for t in ("settlement", "repository", "idno")}
+        if part["settlement"] and part["repository"] and "Unknown" not in part["settlement"]:
+            out[f.stem.removeprefix("04_")] = ", ".join(x for x in part.values() if x)
+    fixed = json.loads((cfg.root / "data/curated/holdings.json").read_text(encoding="utf-8"))["holdings"]
+    return {ga: at for ga, at in (out | fixed).items() if at}
+
+
+def books(folder: Path | None = None) -> dict[str, dict]:
+    """witness -> pages: [page on which its text of each chapter begins, or None], and commentary: whether
+    passages of explanation stand between the text (at least corpus.commentary_marks of them are marked).
+    The numbers are those of the transcription, `f. 247r` for a leaf and `p. 2` for a page."""
+    cfg = load_config()["corpus"]
+    out = {}
+    for f in sorted((folder or load_config().path("transcriptions")).glob("04_*.xml")):
+        pages: list[str | None] = [None] * cfg["n_chapters"]
+        page, marks = None, 0
+        for el in etree.parse(str(f)).getroot().iter(T + "pb", T + "ab", T + "note"):
+            if el.tag == T + "pb":
+                page = f"{'f.' if el.get('type') == 'folio' else 'p.'} {el.get('n')}" if el.get("n") else None
+            elif el.tag == T + "note":
+                marks += el.get("type") == "commentary"
+            elif m := re.fullmatch(r"B04K(\d+)V\d+", el.get("n") or ""):
+                c = int(m[1]) - 1
+                if page and pages[c] is None and "".join(el.itertext()).strip():
+                    # the first word can stand after a page break inside the verse
+                    inner = next((x for x in el.iter(T + "w", T + "pb")), None)
+                    new = inner is not None and inner.tag == T + "pb" and inner.get("n")
+                    pages[c] = page.split()[0] + " " + inner.get("n") if new else page
+        out[f.stem.removeprefix("04_")] = dict(pages=pages, commentary=marks >= cfg["commentary_marks"])
     return out
 
 

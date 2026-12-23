@@ -6,7 +6,7 @@ Written by `john_tc.pipeline` from the raw collation. This is a study of how the
 
 - **How much is in dispute.** For 81 of every 100 words, all the manuscript groups have the same leading reading. At 14 the groups lead with different readings, and at 5 a group is itself divided. At 5 in 100 the groups differ by more than word order, small words or the form of a word.
 - **Slips of the eye.** 30% of omissions of four to eight words sit between similar word endings or beginnings, against 8% expected for a stretch of the same length in the same verse (n = 401, p = 0.0001). That fits copying slips; it cannot rule out deliberate shortening at any one place.
-- **Corrections run toward the Byzantine text.** Hands other than the copyist’s exchanged the leading Alexandrian reading for the Byzantine one 340 times and the reverse 58 times. That is 2.9% of the Alexandrian readings in these manuscripts and 0.1% of the Byzantine ones. Most of these hands are undated. More than half of the 340 come from 04, 2193, 1582 and 2561. The balance is the reverse in 01 (7% of its Alexandrian readings changed to Byzantine, 13% of its Byzantine ones to Alexandrian).
+- **Corrections run toward the Byzantine text.** Hands other than the copyist’s exchanged the leading Alexandrian reading for the Byzantine one 340 times and the reverse 58 times. That is 2.9% of the Alexandrian readings in these manuscripts and 0.1% of the Byzantine ones. 96 of these 398 changes come from hands dated by the 7th century or earlier, 52 of them from one corrector of 04 (about the 6th century), all toward the Byzantine text. The other hands are undated or worked in the workshop that made the book. More than half of the 340 come from 04, 2193, 1582 and 2561. The balance is the reverse in 01 (7% of its Alexandrian readings changed to Byzantine, 13% of its Byzantine ones to Alexandrian).
 - **Prologue (1:1–18).** Disagreement between groups: 4.52 fewer places per 100 words than coverage, length, lectionary use and parallels predict. No other 18-verse stretch of John scores as low (862 positions, p = 0.001). This clears the declared threshold (q = 0.005 over 8 tests, limit 0.05).
 - **A few places carry most of it.** Half of all disagreement between groups sits in 713 of 10,548 places (7%). At 41% of them every manuscript has the same words, spelling aside.
 - **Chapters.** Two manuscripts from different groups differ at 5.7 places per 100 words. With 21 chapters compared at once, none lies clearly above it and chapter 3 lies clearly below it. Chapters 9 and 19 score highest, which comparing so many chapters can produce by chance. Chapter 1 stands at 4.6 with the Prologue and at 5.8 without it.
@@ -14,7 +14,7 @@ Written by `john_tc.pipeline` from the raw collation. This is a study of how the
 
 ## The material
 
-The initial collation for the *Editio Critica Maior* of John (IGNTP/INTF, version 1.0, 2016; revision in progress) covers 214 manuscripts: 31 papyri, 55 majuscules, 98 minuscules and 30 lectionaries. 22 sets of later replacement leaves are counted as witnesses of their own, which gives 236. For the minuscules the editors compared test passages in chapters 1–10 and the text of chapter 18, and took 85% agreement with the majority text as the cut-off (Houghton et al. 2020). Papyri, majuscules and lectionaries are included as well. Ordinary Byzantine copies are under-represented, so the tradition as a whole is more uniform than these numbers suggest.
+The initial collation for the *Editio Critica Maior* of John (IGNTP/INTF, version 1.0, 2016; revision in progress) covers 214 manuscripts: 31 papyri, 54 majuscules, 99 minuscules and 30 lectionaries. 22 sets of later replacement leaves are counted as witnesses of their own, which gives 236. For the minuscules the editors compared test passages in chapters 1–10 and the text of chapter 18, and took 85% agreement with the majority text as the cut-off (Houghton et al. 2020). Papyri, majuscules and lectionaries are included as well. Ordinary Byzantine copies are under-represented, so the tradition as a whole is more uniform than these numbers suggest.
 
 The collation compares them at 10,947 places with 1,428,137 citations. 6,274 places show variation beyond spelling. Each manuscript counts with its first hand; corrections, damaged readings and the formulas that open church lessons are kept and shown, and enter no score.
 
@@ -125,9 +125,9 @@ Details: [VALIDATION.md](genealogy/VALIDATION.md).
 
 ## Other choices, same map?
 
-- **The maps hold under other choices.** Across 9 rebuilt versions the lowest rank correlation with the published chapter or verse map is 0.87 (without Alexandrian); the declared limit is 0.8.
+- **The maps hold under other choices.** Across 11 rebuilt versions the lowest rank correlation with the published chapter or verse map is 0.87 (without Alexandrian); the declared limit is 0.8.
 - **One group left out.** Chapter correlations run from 0.87 to 0.99, verse correlations from 0.88 to 0.98.
-- **Evidence flag.** 13 verses are flagged as thinly attested, 13 of them because a voting group is missing, which no date or count limit changes. Moving the early date between 400 and 600 CE and the count limit between 2 and 4 keeps 100% of those flags. The number flagged runs from 13 to 711, highest with a date of 400 and a limit of 4.
+- **Evidence flag.** 13 verses are flagged as thinly attested, 13 of them because a voting group is missing, which no date or count limit changes. Moving the early date between 400 and 600 CE and the count limit between 2 and 4 keeps 100% of those flags. The number flagged runs from 13 to 368, highest with a date of 400 and a limit of 4.
 
 Details: [ROBUSTNESS.md](analysis/ROBUSTNESS.md).
 
@@ -151,13 +151,13 @@ Details: [STYLOMETRY.md](analysis/STYLOMETRY.md).
 | John 5:4 is among the verses most often left out | Number 17 of 879; it must be among the first 25. |
 | Family 1 and Family 13 come out of the data as published | Each is an exact branch in 98% and 100% of 100 resampled trees. |
 | The groups test fails on scrambled data | With 40% of the readings redrawn at random, the same checks reject the groups. |
-| The maps hold when a choice is changed | Lowest rank correlation 0.87 over 9 rebuilt versions; the limit is 0.8. |
+| The maps hold when a choice is changed | Lowest rank correlation 0.87 over 11 rebuilt versions; the limit is 0.8. |
 | The counts match the source files | 6 of 6 checks on the store hold. |
 
 ## Limits
 
 - Few copies are older than the fifth century, and most of those are damaged.
-- Dates come from handwriting and are mostly good to a century. Some are disputed by more: P66 and P75, dated to the third century in the Liste, have also been placed in the fourth (Nongbri 2014, 2016). A date tells when a copy was made. The text it carries can be older.
+- Few scribes wrote down the year. Most dates come from the handwriting, and good ones are still ranges of fifty or a hundred years. Some are disputed: P66 and P75 were long given to about 200, and Orsini (2019) and Nongbri (2014, 2016) place them later. A date tells when a copy was made. The text it carries can be older.
 - Copies made from one another are not independent evidence. p-values that treat them as separate describe a contrast and overstate the evidence for it.
 - Agreement between manuscripts shows likeness. It does not show which was copied from which (Thorpe 2002; Wasserman and Gurry 2017).
 - Greek only, apart from a table of verses that Latin Gospel manuscripts lack. Coptic, Syriac and patristic evidence is not used.
@@ -173,8 +173,11 @@ Details: [STYLOMETRY.md](analysis/STYLOMETRY.md).
 - INTF. Kurzgefasste Liste, through the New Testament Virtual Manuscript Room.
 - Knust, J. and Wasserman, T. 2020. The Pericope of the Adulteress (John 7:53–8:11): A New Chapter in Its Textual Transmission. Svensk Exegetisk Årsbok 85: 22–55.
 - Nei, M. 1987. Molecular Evolutionary Genetics. Columbia University Press.
+- Metzger, B. M. and Ehrman, B. D. 2005. The Text of the New Testament: Its Transmission, Corruption, and Restoration. 4th ed. Oxford University Press.
 - Nongbri, B. 2014. The Limits of Palaeographic Dating of Literary Papyri: Some Observations on the Date and Provenance of P. Bodmer II (P66). Museum Helveticum 71: 1–35.
 - Nongbri, B. 2016. Reconsidering the Place of Papyrus Bodmer XIV–XV (P75) in the Textual Criticism of the New Testament. Journal of Biblical Literature 135: 405–437.
+- Orsini, P. 2019. Studies on Greek and Coptic Majuscule Scripts and Books. De Gruyter.
+- Orsini, P. and Clarysse, W. 2012. Early New Testament Manuscripts and Their Dates: A Critique of Theological Palaeography. Ephemerides Theologicae Lovanienses 88: 443–474.
 - Parker, D. C., Morrill, B. and Schmid, U. 2016. An Apparatus of the Greek Manuscripts for the Editio Critica Maior of the Gospel of John. Version 1.0. https://epapers.bham.ac.uk/id/eprint/3277/
 - Perrin, J. D. 2018. Family 13 in Saint John’s Gospel. NTTSD 58. Brill.
 - Thorpe, J. C. 2002. Multivariate Statistical Analysis for Manuscript Classification. TC 7.

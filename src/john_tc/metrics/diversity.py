@@ -240,7 +240,7 @@ def verse_intervals(units: pd.DataFrame, db_path: Path | None = None,
                 with np.errstate(divide="ignore", invalid="ignore"):
                     freq[f] = {r: np.where(n > 0, w[:, (x.reading_group == r).to_numpy()].sum(1) / n,
                                            np.nan) for r in x.reading_group.unique()}
-            pair = [1 - sum((freq[a][r] * freq[b][r] for r in freq[a].keys() & freq[b].keys()),
+            pair = [1 - sum((freq[a][r] * freq[b][r] for r in sorted(freq[a].keys() & freq[b].keys())),
                             np.where(np.isnan(next(iter(freq[a].values()))
                                               + next(iter(freq[b].values()))), np.nan, 0.0))
                     for a, b in combinations(sorted(freq), 2)]

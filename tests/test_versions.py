@@ -78,7 +78,7 @@ def test_canon_table_note_overrides_a_wrong_number(tmp_path):
 
 def test_header_values_are_never_invented(tmp_path):
     _read(tmp_path, BEFORE, origin="<origDate>Unknown</origDate>")
-    assert latin_witnesses(tmp_path) == [{"siglum": "VL 99", "name": "Codex Fictus", "date": None,
+    assert latin_witnesses(tmp_path) == [{"siglum": "VL 99", "name": "Codex Fictus", "letter": None, "date": None,
                                           "contents": None, "canon_table": False}]
 
 

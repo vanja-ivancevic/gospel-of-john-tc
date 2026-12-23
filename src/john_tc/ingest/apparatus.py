@@ -32,6 +32,7 @@ from __future__ import annotations
 import copy
 import hashlib
 import re
+from collections import Counter
 from pathlib import Path
 
 import duckdb
@@ -39,7 +40,7 @@ import pandas as pd
 from lxml import etree
 
 from john_tc.config import load_config
-from john_tc.ingest.sigla import is_lectionary, parse_siglum
+from john_tc.ingest.sigla import kind_of, parse_siglum
 
 NS = {"t": "http://www.tei-c.org/ns/1.0"}
 _VERSE_RE = re.compile(r"B(\d+)K(\d+)V(\d+)")
@@ -391,11 +392,9 @@ def summary(db_path: Path | None = None) -> dict:
     out["supplements"] = out["witnesses"] - out["manuscripts"]
     kinds = con.execute("SELECT DISTINCT parent_ga FROM attestation").fetchall()
     con.close()
-    ga = [k[0] for k in kinds]
-    out["papyri"] = sum(g.startswith("P") for g in ga)
-    out["lectionaries"] = sum(is_lectionary(g) for g in ga)
-    out["majuscules"] = sum(g.startswith("0") for g in ga)
-    out["minuscules"] = len(ga) - out["papyri"] - out["lectionaries"] - out["majuscules"]
+    n = Counter(kind_of(k[0]) for k in kinds)
+    out |= {"papyri": n["papyrus"], "majuscules": n["majuscule"], "minuscules": n["minuscule"],
+            "lectionaries": n["lectionary"]}
     return out
 
 

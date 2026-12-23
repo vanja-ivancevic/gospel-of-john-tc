@@ -14,6 +14,8 @@ paths:
 
 corpus:
   n_chapters: 21
+  kinds: {"0141": minuscule}  # numbers whose first sign misleads: a minuscule commentary with its Gospel text in capitals (IGNTP)
+  commentary_marks: 100      # a book is a commentary if its transcription marks this many passages (148 and up, next 33)
 
 witness:
   # Siglum grammar: src/john_tc/ingest/sigla.py. A supplement (032S: replacement leaves copied later)
@@ -83,6 +85,7 @@ validation:
 
 stats:
   fdr_alpha: 0.05
+  interval_z: 1.96          # half-width of a normal 95% interval in standard errors
   n_permutations: 10000     # date test and chapter heterogeneity
   n_bootstrap: 10000        # default bootstrap; expensive stages override below for runtime
   wcb_bootstrap: 19999      # restricted wild cluster bootstrap draws, shared by p-values and intervals
@@ -132,7 +135,7 @@ families:
   early_min: 0.65            # agreement with the early core that joins the Alexandrian group...
   early_margin: 0.25         # ...if it also beats the Byzantine agreement by this much
   # Fee (1968, NTS 15:23-44) assigns the text of Sinaiticus in 1:1-8:38 to another tradition than the
-  # rest. In this collation it agrees with Vaticanus there far less than the other early copies do
+  # rest. In this collation it agrees with Vaticanus there far less than P66, P75 and 04 do
   # (reports/genealogy/VALIDATION.md), so it casts no Alexandrian vote in those chapters.
   block_mixture:
     - {ga: '01', from: [1, 1], to: [8, 38]}
@@ -204,5 +207,8 @@ dashboard:
   thin_max_early: 3            # flag verses with at most this many witnesses dated early
   thin_min_groups: 4           # ...or with fewer than this many of the voting groups present
   early_witness_max_date: 500  # "early" = dated at or before this year (CE)
+  chart_early: 700             # the caption of the date chart counts copies earlier than this...
+  chart_unplaced: 900          # ...and copies earlier than this with too little text to place
+  lost_min_verses: 100         # early copies with this many verses are named where their page is lost
   heat_breaks: [0.0, 2.0, 4.0, 7.0, 10.0]  # upper edges of the colour bins, places per 100 words
   omit_breaks: [0, 1, 4, 9, 19]            # the same for the number of manuscripts that leave a verse out

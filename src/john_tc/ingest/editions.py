@@ -7,6 +7,7 @@ under a unit are matched to that unit's readings.
 """
 from __future__ import annotations
 
+import json
 import unicodedata
 from difflib import SequenceMatcher
 from pathlib import Path
@@ -78,12 +79,16 @@ def _units(db_path: Path | None) -> pd.DataFrame:
 
 def accented(db_path: Path | None = None) -> dict[str, dict[int, str]]:
     """The collation prints no accents. verse_id -> {word number (from 1): accented form} for every base
-    word SBLGNT has in the same place with the same letters; the rest stay as they are."""
+    word SBLGNT has in the same place with the same letters. The verses it leaves out take theirs from
+    data/curated/accents.json; the rest stay as they are."""
     path = load_config().path("morphgnt") / load_config()["stylometry"]["books"]["Jn"]
     words: dict[str, list[str]] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         ref, _pos, _parse, _text, word, *_ = line.split()
         words.setdefault(f"B04K{int(ref[2:4])}V{int(ref[4:6])}", []).append(word)
+    curated = load_config().root / "data" / "curated" / "accents.json"
+    for ref, text in json.loads(curated.read_text(encoding="utf-8"))["verses"].items():
+        words["B04K{}V{}".format(*ref.split(":"))] = text.split()
     out: dict[str, dict[int, str]] = {}
     for vid, base in base_text(db_path).items():
         ed = words.get(vid, [])

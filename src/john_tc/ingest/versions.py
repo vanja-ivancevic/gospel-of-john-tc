@@ -177,6 +177,7 @@ def latin_witnesses(folder: Path | None = None) -> list[dict[str, str | bool | N
     title = "t:msItem/t:title[@{http://www.w3.org/XML/1998/namespace}lang='en']"
     return [{"siglum": siglum,
              "name": _header_text(root, "t:msName"),
+             "letter": _header_text(root, "t:altIdentifier[@type='GA']/t:idno"),
              "date": _header_text(root, "t:origDate"),
              "contents": _header_text(root, title),
              "canon_table": _canon_ref(root) is not None}

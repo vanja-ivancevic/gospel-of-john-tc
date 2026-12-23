@@ -55,3 +55,30 @@ def test_dates_reach_most_manuscripts_and_never_a_supplement_by_inheritance(stor
     same = store.execute("""SELECT s.base_ga FROM witness_metadata s JOIN witness_metadata p
         ON p.base_ga=s.parent_ga WHERE s.base_ga<>s.parent_ga AND s.date_mid=p.date_mid""").fetchall()
     assert not same
+
+
+# ---- data/curated/dates.csv
+
+def test_curated_dates_carry_their_source(store):
+    from john_tc.metrics.dates import load_curated
+    known = {g for g, in store.execute("SELECT base_ga FROM witness_metadata").fetchall()}
+    rows = load_curated()
+    assert set(rows) <= known
+    for ga, r in rows.items():
+        assert 100 <= int(r["early"]) <= int(r["late"]) < 1850, ga
+        assert r["basis"] in ("palaeography", "colophon", "other") and r["source"], ga
+        assert r["url"].startswith("https://"), ga
+
+
+def test_curated_date_wins_over_the_liste(store):
+    from john_tc.metrics.dates import load_curated
+    for ga, r in load_curated().items():
+        assert store.execute("SELECT date_early, date_late FROM witness_metadata WHERE base_ga=?",
+                             [ga]).fetchone() == (int(r["early"]), int(r["late"])), ga
+
+
+def test_transcriptions_give_page_numbers_and_commentaries():
+    from john_tc.ingest.transcriptions import books
+    b = books()
+    assert b["01"]["pages"][0] == "f. 247r" and b["P66"]["pages"][0] == "p. 1"
+    assert b["0141"]["commentary"] and not b["03"]["commentary"]

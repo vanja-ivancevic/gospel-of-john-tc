@@ -251,16 +251,29 @@ def clade_tests(witnesses: list[str], Z: np.ndarray) -> dict[str, dict]:
 
 
 def nearest(db_path: Path | None = None, n: int = 10) -> dict[str, list[dict]]:
-    """The n closest witnesses of each witness: agreement at contested units and units shared."""
+    """The n closest witnesses of each witness: agreement at contested units, its 95% interval, and the
+    number of units shared. Ranked by the lower end of the interval, so that a fragment with a hundred
+    places does not outrank a codex with a thousand. Places in one verse are not independent, so the
+    interval treats verses as the units that were sampled."""
     b = bundle(db_path)
     wits, dist, ov = b["witnesses"], b["dist"], b["overlap"]
     m = load_config()["genealogy"]["min_overlap"]
+    codes = b["codes"][b["mask"]]
+    verse = pd.factorize(np.array([a.split("/")[0] for a, k in zip(b["app_ids"], b["mask"]) if k]))[0]
+    here = codes >= 0
     out = {}
     for i, w in enumerate(wits):
+        both = here & here[:, [i]]
+        same = both & (codes == codes[:, [i]])
+        p = 1 - dist[i]
+        resid = np.zeros((verse.max() + 1, len(wits)))
+        np.add.at(resid, verse, same - both * p)            # each verse's surplus of agreement
+        half = load_config()["stats"]["interval_z"] * np.sqrt((resid ** 2).sum(0)) / np.maximum(ov[i], 1)
+        lo, hi = np.clip(p - half, 0, 1), np.clip(p + half, 0, 1)
         order = sorted((j for j in range(len(wits)) if j != i and ov[i, j] >= m),
-                       key=lambda j: (dist[i, j], wits[j]))[:n]
-        out[w] = [dict(ga=wits[j], agree=round(1 - float(dist[i, j]), 4), shared=int(ov[i, j]))
-                  for j in order]
+                       key=lambda j: (-lo[j], wits[j]))[:n]
+        out[w] = [dict(ga=wits[j], agree=round(float(p[j]), 4), lo=round(float(lo[j]), 4),
+                       hi=round(float(hi[j]), 4), shared=int(ov[i, j])) for j in order]
     return out
 
 

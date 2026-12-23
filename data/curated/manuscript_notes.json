@@ -1,0 +1,7 @@
+{
+ "about": "Short editorial notes on single manuscripts, each with its source.",
+ "notes": {
+  "01": {"text": "In John 1:1–8:38 it agrees with Codex Vaticanus far less than P66, P75 and Codex 04 do, and it casts no group vote there. Fee assigned that part to another tradition.", "source": "Fee 1968"},
+  "05": {"text": "Scholars call the text of this Greek and Latin book “Western”, after its kinship with Latin copies. It fits none of the four groups used here and casts no group vote.", "source": "Metzger and Ehrman 2005"}
+ }
+}

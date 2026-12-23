@@ -69,7 +69,7 @@ The run is seeded. Two runs on one machine give identical files; other systems h
 ```
 config.yaml              thresholds, seeds and passages (group lists: metrics/family_lists.py)
 data/raw/                sources, unchanged; licences in data/raw/LICENSES.md
-data/curated/            names, notes and quoted literature, written by hand
+data/curated/            names, dates, correctors, notes, English meanings and quoted literature, each with its source
 src/john_tc/ingest/      collation, sigla, SBL edition, Latin manuscripts
 src/john_tc/metrics/     groups, dates, disagreement, corrections, tree
 src/john_tc/analysis/    kinds of change, regression, style
@@ -86,6 +86,7 @@ site/                    static site; site/data and site/downloads are generated
 | IGNTP transcriptions, Greek and Latin | links, Latin evidence, Byzantine reference set | CC BY 4.0; the Byzantine and Family 1 sets CC BY-NC-SA |
 | [MorphGNT / SBLGNT](https://github.com/morphgnt/sblgnt) | accents, word classes, style, second edition | see `data/raw/LICENSES.md` |
 | INTF *Kurzgefasste Liste* | manuscript dates | INTF |
+| Orsini and Clarysse 2012, Orsini 2019, DCLP, Pinakes, library catalogues | finer dates, one source per row in `data/curated/dates.csv` | the authors named there |
 | World English Bible | English text | public domain |
 
 The base text of the collation is NA28 (© 2012 Deutsche Bibelgesellschaft), with 5:3b–4 added by the

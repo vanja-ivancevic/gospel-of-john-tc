@@ -1,0 +1,9 @@
+{
+  "about": "Corrections to the library and shelfmark given in the headers of the IGNTP transcriptions. null: the header is out of date and nothing is shown.",
+  "holdings": {
+    "01": "London, British Library, Add. MS 43725; other leaves in Leipzig, Sinai and St Petersburg",
+    "022": null,
+    "P39": null,
+    "P75": "Vatican City, Biblioteca Apostolica Vaticana, Hanna Papyrus 1"
+  }
+}

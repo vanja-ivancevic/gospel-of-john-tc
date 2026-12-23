@@ -41,11 +41,28 @@ def test_each_gate_can_fail(path, value):
 
 def _c(more, less, up, down, each=None):
     return {"other_hands": dict(alexandrian_to_byzantine=more, byzantine_to_alexandrian=less,
-                                rate_to_byzantine=up, rate_to_alexandrian=down, each=each or {})}
+                                rate_to_byzantine=up, rate_to_alexandrian=down, each=each or {},
+                                dated=dict(to_byzantine=0, to_alexandrian=0))}
 
 
 def _ms(a, b, x, y):
     return dict(to_byzantine=a, to_alexandrian=b, rate_to_byzantine=x, rate_to_alexandrian=y)
+
+
+def test_dated_hands_are_named_with_their_direction():
+    most = dict(ga="04", hand="C2", when="about the 6th century", to_byzantine=9, to_alexandrian=0)
+    line = report._hands_line(dict(to_byzantine=12, to_alexandrian=3, until=699, most=most), 40, 10)
+    assert "15 of these 50" in line and "by the 7th century" in line and "all toward the Byzantine" in line
+    both = report._hands_line(dict(to_byzantine=12, to_alexandrian=3, until=599,
+                                   most=most | dict(to_alexandrian=2)), 40, 10)
+    assert "by the 6th century" in both and "in both directions" in both
+    assert "undated" in report._hands_line(dict(to_byzantine=0, to_alexandrian=0), 40, 10)
+
+
+def test_corrector_codes_lose_the_letters_for_spelling_and_doubt():
+    from john_tc.metrics.corrections import hand_of
+    assert [hand_of(*x) for x in (("01Ccar", "01"), ("P66C*V", "P66"), ("05F", "05"), ("04C2rV", "04"), ("69-2C", "69"))] \
+        == ["Cca", "C*", "F", "C2", "C"]
 
 
 def test_corrections_sentence_follows_the_rates():

@@ -12,11 +12,14 @@ last results, if the store is still the one they came from: `uv run python -m jo
 | File | Contents |
 |---|---|
 | `js/main.js` | addresses and navigation |
-| `js/core.js` | loading, names of groups and kinds, references, tables |
-| `js/overview.js`, `text.js`, `verses.js`, `manuscripts.js`, `method.js` | the pages |
+| `js/core.js` | loading, names of groups and kinds, references, dates in words, bars, tables |
+| `js/tip.js` | the one tooltip: anything with `data-tip`, and the nearest mark of a chart |
+| `js/dates.js` | the chart of dates and Byzantine readings |
+| `js/overview.js`, `text.js`, `places.js`, `verses.js`, `manuscripts.js`, `method.js`, `find.js` | the pages |
+| `preview.png` | picture for shared links: the verse map |
 
 Addresses: `#/`, `#/john/5`, `#/john/5/4?u=2-10`, `#/verses?show=omit`, `#/manuscripts?group=f1`,
-`#/ms/01?c=8&with=03`, `#/method`. Addresses from before the redesign redirect.
+`#/ms/01?c=8&with=03`, `#/places?show=wording&c=5`, `#/find?q=love`, `#/method?s=dates`. Addresses from before the redesign redirect.
 
 ## Keys in `data/`
 
@@ -34,9 +37,22 @@ disagreement, `over` a longer stretch lying over other places, `gone` present bu
 lectionaries whose lessons differ, `lead`
 leading reading per group (null: divided), `sbl` what SBLGNT prints if it differs, and `r` readings:
 `t` text ('' left out), `n`, `w` witnesses, `base`, `forms` spellings, `c` corrected to this in, `change`
-kind of change, `skip` letters shared by an eye-skip, `implied` manuscripts counted from smaller places.
+kind of change, `skip` letters shared by an eye-skip, `implied` manuscripts counted from smaller places,
+`exact` how many of them have the printed words throughout a longer stretch, `vid` witnesses with damaged
+letters and a probable reading, `g` its meaning in English. `same` on a place: the readings mean the same.
 The printed reading has no `w`: its witnesses are those in `present` and in no other list.
 
 **witnesses.json** `ga` number, `of` parent codex of replacement leaves, `group` `source` `sub` `votes`,
 `early` `late` `mid` dates, `diag` places that tell the groups apart, `byz` `alx` how often it takes each
-side, `placed` enough of them, `verses`, `ch` verses per chapter, `near` closest witnesses.
+side, `placed` enough of them, `verses`, `ch` verses per chapter, `near` closest witnesses with an interval
+`lo` `hi`, `dated` source of a curated date, `alone` readings no other copy has and `alone_vid` how many of
+them are uncertain, `hands` correctors, `fixed` exchanges by other hands [to Byzantine, to Alexandrian],
+`kept` library, `doc` INTF number, `file` transcription in this repository, `pages` where each chapter
+begins, `commentary`, `note`.
+
+**places.json** one row per place on the Places page: `c` `v` `u` address, `k` kind, `t` `g` printed reading
+and its meaning, `o` `go` the main other reading, `n` `nb` `no` manuscripts, `ch` kind of change, `lead` per
+group 0 printed, 1 other, 2 a third, null divided, `exact` as above, `title` of the note, `sbl`.
+
+**known.json** the places with a note: readings with their witnesses. **search.json** words of every verse:
+`en` English, `g` printed Greek, `x` other readings.

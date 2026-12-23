@@ -13,8 +13,12 @@ terms its makers gave it. The files are unchanged copies unless a row says other
 | `Family1_greek_john_transcriptions/` | Transcriptions of Family 1; not used | IGNTP | CC BY-NC-SA, version not stated | file headers |
 | `morphgnt/` | SBLGNT text with word classes and dictionary forms | SBLGNT: Society of Biblical Literature and Logos; MorphGNT: J. K. Tauber | word classes CC BY-SA 3.0; text under the SBLGNT licence, since given as CC BY 4.0 by its publisher | `morphgnt/SOURCE.txt` |
 | `ntvmr/liste.csv` | Manuscript dates | INTF Münster, *Kurzgefasste Liste* | not stated in the file | |
-| `ntvmr/supplement_dates.csv` | Dates of three sets of replacement leaves | compiled for this project from the literature | as this repository | |
 | `igntp/` | Index of links to transcriptions | compiled for this project | as this repository | |
 | `translations/web_john.json` | World English Bible, John | eBible.org | public domain | |
+
+`data/curated/` is this project's own work. Its facts come from the sources each file names: dates from
+published studies, the Digital Corpus of Literary Papyri (CC BY 3.0), Pinakes (IRHT) and library catalogues
+(`dates.csv`, one source per row); dates of correctors from the IGNTP edition of the majuscules
+(`correctors.csv`). The English meanings in `glosses.json` were drafted and checked by an AI model.
 
 CC BY-NC material makes everything derived from it here non-commercial, including `site/data/`.

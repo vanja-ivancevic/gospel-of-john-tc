@@ -20,6 +20,8 @@ from __future__ import annotations
 import re
 from typing import NamedTuple
 
+from john_tc.config import load_config
+
 _SIGLUM = re.compile(
     r"^(?P<ga>P\d+|L\d+|\d+)"
     r"(?P<sup>S\d*)?"
@@ -62,3 +64,9 @@ def parse_siglum(raw: str, corrector_supplements: tuple[str, ...] = ("01S1", "01
 
 def is_lectionary(base_ga: str) -> bool:
     return base_ga.startswith("L")
+
+
+def kind_of(ga: str) -> str:
+    """papyrus, majuscule, minuscule or lectionary: the first sign of the number, unless config knows better."""
+    known = load_config()["corpus"]["kinds"].get(ga)
+    return known or {"P": "papyrus", "0": "majuscule", "L": "lectionary"}.get(ga[0], "minuscule")

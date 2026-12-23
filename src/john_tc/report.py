@@ -43,6 +43,24 @@ def _half_line(d: dict) -> str:
             "spelling aside.")
 
 
+def century(year: float) -> str:
+    n = int(year // 100) + 1
+    return f"{n}{'th' if n % 100 in (11, 12, 13) else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+
+
+def _hands_line(d: dict, more: int, less: int) -> str:
+    n, total = d["to_byzantine"] + d["to_alexandrian"], more + less
+    if not n:
+        return " The hands are undated."
+    m = d["most"]
+    text = (f" {n} of these {total} changes come from hands dated by the {century(d['until'])} century or "
+            f"earlier, {m['to_byzantine'] + m['to_alexandrian']} of them from one corrector of {m['ga']} "
+            f"({m['when']})")
+    side = ("all toward the Byzantine text" if not m["to_alexandrian"] else
+            "all toward the Alexandrian text" if not m["to_byzantine"] else "in both directions")
+    return f"{text}, {side}. The other hands are undated or worked in the workshop that made the book."
+
+
 def _corrections_line(c: dict) -> str:
     o, ratio = c["other_hands"], load_config()["metrics"]["alike_ratio"]
     more, less = o["alexandrian_to_byzantine"], o["byzantine_to_alexandrian"]
@@ -56,7 +74,7 @@ def _corrections_line(c: dict) -> str:
     text = (f"**Corrections {where[main]}.** Hands other than the copyist’s exchanged the leading "
             f"Alexandrian reading for the Byzantine one {more} times and the reverse {less} times. That is "
             f"{100 * up:.1f}% of the Alexandrian readings in these manuscripts and {100 * down:.1f}% of the "
-            "Byzantine ones. Most of these hands are undated.")
+            f"Byzantine ones.{_hands_line(o['dated'], more, less)}")
     if main:
         key, total = ("to_byzantine", more) if main > 0 else ("to_alexandrian", less)
         order = sorted(o["each"], key=lambda ga: (-o["each"][ga][key], ga))
@@ -73,9 +91,6 @@ def _corrections_line(c: dict) -> str:
 
 
 def _five_four_line(f: dict) -> str:
-    def century(y):
-        n = int(y // 100) + 1
-        return f"{n}{'th' if n % 100 in (11, 12, 13) else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
     return (f"**John 5:4 and age.** {f['n_omit']} manuscripts leave out the angel at the pool. Half of the "
             f"dated ones were copied by the {century(f['median_omitter_date'])} century; for the "
             f"{f['n_incl']} that have the verse the middle date falls in the "

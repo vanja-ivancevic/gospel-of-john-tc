@@ -7,6 +7,8 @@ rank correlation (Spearman), over 21 chapters and over the verses long enough to
   continuous-text only           do lectionaries matter?
   Byzantine threshold            where the line between Byzantine and mixed is drawn
   overlays left out              the longer variants whose base support is implied
+  damaged letters left out       readings the collation marks as probable only (videtur)
+  commentaries left out          books where explanation stands between the text
 
 `all_robust` states that every one of these correlations reaches stats.robust_min_spearman.
 The evidence flag is checked separately: how many flagged verses keep the flag when its two cut-offs
@@ -21,6 +23,7 @@ import duckdb
 import pandas as pd
 
 from john_tc.config import load_config
+from john_tc.ingest.transcriptions import books
 from john_tc.metrics.diversity import unit_table
 from john_tc.metrics.families import assign_families, write_votes
 
@@ -30,9 +33,18 @@ def _store(db_path: Path | None) -> Path:
 
 
 def variant_store(db_path: Path, out: Path, families: pd.DataFrame | None = None,
-                  continuous_only: bool = False) -> Path:
+                  continuous_only: bool = False, certain_only: bool = False,
+                  without: list[str] | None = None) -> Path:
     """A store holding only what `unit_table` reads, with other witnesses or other group labels."""
-    keep = "WHERE base_ga NOT LIKE 'L%'" if continuous_only else ""
+    drop = []
+    if continuous_only:
+        drop.append("base_ga NOT LIKE 'L%'")
+    if certain_only:
+        drop.append("""(app_id, base_ga) NOT IN (SELECT (a.app_id, a.base_ga) FROM src.attestation a
+            JOIN src.pick p USING (app_id, reading_id, base_ga) WHERE a.hand='firsthand' AND a.videtur)""")
+    if without:
+        drop.append(f"base_ga NOT IN ({', '.join(repr(g) for g in without)})")
+    keep = "WHERE " + " AND ".join(drop) if drop else ""
     con = duckdb.connect(str(out))
     con.execute(f"ATTACH '{db_path}' AS src (READ_ONLY)")
     con.execute(f"CREATE TABLE scored AS SELECT * FROM src.scored {keep}")
@@ -107,6 +119,11 @@ def run(db_path: Path | None = None) -> dict:
     with tempfile.TemporaryDirectory() as tmp:
         compare("lectionaries", "continuous-text manuscripts only", unit_table(
             variant_store(db, Path(tmp) / "continuous.duckdb", continuous_only=True)))
+        compare("letters", "readings with damaged letters left out", unit_table(
+            variant_store(db, Path(tmp) / "certain.duckdb", certain_only=True)))
+        explained = [ga for ga, b in books().items() if b["commentary"]]
+        compare("commentaries", "commentary manuscripts left out", unit_table(
+            variant_store(db, Path(tmp) / "text.duckdb", without=explained)))
         for t in cfg["stats"]["byz_thresholds"]:
             if t == cfg["families"]["byz_min"]:
                 continue

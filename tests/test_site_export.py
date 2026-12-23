@@ -111,19 +111,161 @@ def test_summary_lists(site):
     assert not {"nan", "None"} & set(re.findall(r"\w+", " ".join(s["findings"] + s["more_findings"])))
 
 
+def _table(path):
+    with open(path, encoding="utf-8-sig", newline="") as fh:
+        return list(csv.DictReader(fh))
+
+
 def test_downloads_match_their_dictionary(site):
+    """Every column of every table is explained, under the heading of its file, and no other name is."""
     d = site.parent / "downloads"
     words = (d / "README.md").read_text(encoding="utf-8")
-    for name, n in (("verses.csv", 879), ("witnesses.csv", 236)):
-        rows = list(csv.DictReader(open(d / name, encoding="utf-8")))
-        assert len(rows) == n and name in words
-    places = {r["app_id"]: int(r["n_manuscripts"]) for r in csv.DictReader(open(d / "places.csv", encoding="utf-8"))}
+    for name, n in (("verses.csv", 879), ("witnesses.csv", 236), ("places.csv", None), ("readings.csv", None)):
+        rows = _table(d / name)
+        assert rows and n in (None, len(rows))
+        part = words.split(f"## {name}")[1].split("\n## ")[0]
+        assert not [c for c in rows[0] if f"`{c}`" not in part], name
+    assert not [f.name for f in d.iterdir() if f.name != "README.md" and f.name not in words]
+    places = {r["app_id"]: int(r["n_manuscripts"]) for r in _table(d / "places.csv")}
     total = dict.fromkeys(places, 0)
-    for r in csv.DictReader(open(d / "readings.csv", encoding="utf-8")):
+    for r in _table(d / "readings.csv"):
         if r["status"] == "text":
             total[r["app_id"]] += int(r["n_first_hands"])
     assert total == places
-    assert (d / "readings.csv").stat().st_size > 0 and (d / "places.csv").stat().st_size > 0
+    assert all(r["siglum"] == f"GA {r['witness']}" for r in _table(d / "witnesses.csv"))
+
+
+# ---- curated material
+
+def _curated(name):
+    return json.loads((load_config().root / "data/curated" / name).read_text(encoding="utf-8"))
+
+
+def test_every_english_meaning_belongs_to_a_reading(chapters):
+    places = {f"B04K{c}V{v['v']}/{u['id']}": u for c, ch in chapters.items() for v in ch["verses"]
+              for u in v["units"]}
+    glosses = _curated("glosses.json")
+    assert "AI" in glosses["about"]                       # who made them stays on record
+    for app, g in glosses["places"].items():
+        texts = {r["t"] for r in places[app]["r"]}
+        assert g["readings"] and set(g["readings"]) <= texts, app
+        assert all(x.strip() for x in g["readings"].values()), app
+
+
+def test_places_that_differ_in_wording_have_english(site, chapters):
+    """Where groups lead with another word, added, omitted or rewritten words, and at every place with a
+    note, the main readings carry a meaning; an empty reading needs none."""
+    bare = [(r["c"], r["v"], r["u"]) for r in _j(site, "places.json")
+            if ("title" in r or (r["k"] == "split" and r["ch"] in ("word", "added", "omitted", "rewritten")))
+            and ((r["t"] and "g" not in r) or (r["o"] and "go" not in r))]
+    assert not bare
+
+
+def test_manuscripts_named_in_a_note_have_the_reading(chapters):
+    for n in _curated("notes.json")["notes"]:
+        c, v = map(int, n["verse"].split(":"))
+        verse = _verse(chapters, c, v)
+        for ga, want in n.get("names", {}).items():
+            if want is None:
+                assert ga in verse["omit"], (n["verse"], ga)
+                continue
+            at = [r["t"] for u in verse["units"] if u["id"] in {x.split("/")[1] for x in n["units"]}
+                  for r in u["r"] if ga in _wits(verse, u, r)]
+            assert at == [want], (n["verse"], ga, at)
+
+
+def test_curated_accents_change_no_letter():
+    from john_tc.ingest.editions import base_text, plain
+    base = base_text()
+    for ref, text in _curated("accents.json")["verses"].items():
+        assert [plain(w) for w in text.split()] == [
+            plain(w) for w in base["B04K{}V{}".format(*ref.split(":"))]], ref
+
+
+def test_curated_sigla_exist(site):
+    known = {w["ga"] for w in _j(site, "witnesses.json")}
+    assert set(_curated("holdings.json")["holdings"]) <= known
+    assert set(_curated("manuscript_notes.json")["notes"]) <= known
+    assert all(n["text"] and n["source"] for n in _curated("manuscript_notes.json")["notes"].values())
+
+
+def test_dated_correctors_occur_in_the_collation(store):
+    from john_tc.metrics.corrections import correctors, hand_of
+    seen = {(g, hand_of(w, g)) for g, w in store.execute(
+        "SELECT DISTINCT base_ga, witness_raw FROM attestation WHERE hand='corrector'").fetchall()}
+    table = correctors()
+    assert set(table) <= seen
+    assert all(r["when"] and r["who"] and int(r["early"] or 0) <= int(r["late"] or 0) for r in table.values())
+
+
+# ---- longer phrases, damaged letters, search
+
+def test_exact_words_of_a_phrase_are_counted_from_its_parts(chapters, store):
+    """A copy counts as having a printed phrase only if it has the printed words at every smaller place
+    inside. Counted here copy by copy in Python; the export counts in SQL."""
+    picks = {}
+    for a, g, k, st in store.execute("SELECT app_id, base_ga, reading_group, status FROM pick").fetchall():
+        picks.setdefault(a, {})[g] = st == "text" and k == "base"
+    parts = {}
+    for vid, a, x, y in store.execute("""SELECT verse_id, app_id, app_from::INT, app_to::INT FROM units
+                                         WHERE app_type='main' AND NOT is_overlay""").fetchall():
+        parts.setdefault(vid, []).append((a, x, y))
+    seen = 0
+    for c, ch in chapters.items():
+        for v in ch["verses"]:
+            vid = f"B04K{c}V{v['v']}"
+            for u in v["units"]:
+                r = u["r"][0]
+                if "exact" in r:
+                    a, b = map(int, u["id"].split("-"))
+                    inside = [p for p, x, y in parts[vid] if a <= x and y <= b]
+                    full = [w for w in _wits(v, u, r) if all(picks[p].get(w) for p in inside)]
+                    assert r["exact"] == len(full), (vid, u["id"])
+                    seen += 1
+    assert seen > 100
+
+
+def test_uncertain_readings_are_marked(chapters):
+    u = next(x for x in _verse(chapters, 1, 34)["units"] if x["id"] == "18-22")
+    r = next(x for x in u["r"] if x["t"] == "εκλεκτος του θεου")
+    assert r["vid"] == ["P106", "P5"] and "01" in r["w"]
+    for ch in chapters.values():
+        for v in ch["verses"]:
+            assert all(set(r["vid"]) <= set(_wits(v, u, r)) for u in v["units"] for r in u["r"] if "vid" in r)
+
+
+def test_places_agree_with_the_count_of_differing_editions(site):
+    res = json.loads((load_config().path("reports") / "results.json").read_text(encoding="utf-8"))
+    assert sum("sbl" in r for r in _j(site, "places.json")) == res["editions"]["differ"]
+
+
+def test_places_show_every_leading_reading(site):
+    for r in _j(site, "places.json"):
+        third = {g for g, x in r["lead"].items() if x == 2}
+        assert third == {g for m in r.get("more", []) for g in m["groups"]}, (r["c"], r["v"], r["u"])
+        assert set(r.get("by", {})) == {g for g, x in r["lead"].items() if x in (1, 2)}
+        if "sbl" in r:
+            assert r["sbl"] in {r["t"], r["o"], *(m["t"] for m in r.get("more", []))}
+
+
+def test_kind_of_book_is_decided_once(site):
+    kinds = {w["ga"]: w["kind"] for w in _j(site, "witnesses.json")}
+    corpus = _j(site, "summary.json")["corpus"]
+    own = [k for ga, k in kinds.items() if not re.search(r"S\d*$", ga)]
+    assert kinds["0141"] == "minuscule" and own.count("majuscule") == corpus["majuscules"]
+    assert {r["witness"]: r["kind"] for r in _table(site.parent / "downloads/witnesses.csv")} == kinds
+
+
+def test_search_covers_every_verse(site):
+    rows = _j(site, "search.json")
+    assert len(rows) == 879 and "love" in next(r for r in rows if (r["c"], r["v"]) == (3, 16))["en"]
+
+
+def test_files_named_by_the_page_exist():
+    root = load_config().root / "site"
+    html = (root / "index.html").read_text(encoding="utf-8")
+    for name in re.findall(r'(?:href|src|content)="(?:https://gospel-of-john-tc\.vercel\.app/)?([\w/.-]+\.\w+)"', html):
+        assert (root / name).exists(), name
 
 
 def test_export_refuses_results_from_another_store(site):

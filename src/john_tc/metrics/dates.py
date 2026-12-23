@@ -1,11 +1,15 @@
-"""Witness dates from the INTF Kurzgefasste Liste (NTVMR), and the John 5:4 date test.
+"""Witness dates, and the John 5:4 date test.
+
+Most dates are the centuries of the INTF Kurzgefasste Liste (NTVMR). Where palaeographers, a catalogue
+or a scribe's note give something finer, or modern work has moved a copy, data/curated/dates.csv holds
+the range that is used, its source and what others say. That file wins over the Liste.
 
 Dates join by NTVMR docID, the unambiguous key (GA numbers collide across papyri, majuscules,
 minuscules and lectionaries): papyri 1xxxx, majuscules 2xxxx, minuscules 3xxxx, lectionaries 4xxxx.
 `orig` is a Roman-numeral century ("XII", "VI/VII", "III (A)") or an explicit year ("948").
 
-Supplements are later replacement leaves and never inherit the date of their codex. The few with a
-date in the literature are in data/raw/ntvmr/supplement_dates.csv; the rest stay undated.
+Supplements are later replacement leaves and never inherit the date of their codex. Those with a date
+in the literature are in the same file; the rest stay undated.
 """
 from __future__ import annotations
 
@@ -108,27 +112,41 @@ def load_liste(path: Path | None = None) -> dict[int, str]:
     return out
 
 
-def load_supplement_dates() -> dict[str, tuple[int, int]]:
-    path = load_config().root / "data/raw/ntvmr/supplement_dates.csv"
+def load_curated(path: Path | None = None) -> dict[str, dict]:
+    """witness -> {early, late, basis, source, url, others}: the dates that replace the Liste's."""
+    path = path or load_config().root / "data/curated/dates.csv"
+    out: dict[str, dict] = {}
     with open(path, encoding="utf-8") as fh:
-        return {r["siglum"]: (int(r["early"]), int(r["late"])) for r in csv.DictReader(fh)}
+        for r in csv.DictReader(fh):
+            early, late = int(r["early"]), int(r["late"])
+            if early > late or not r["source"] or not r["url"].startswith("https://"):
+                raise ValueError(f"dates.csv: {r['ga']} needs early <= late, a source and an address")
+            if r["ga"] in out:
+                raise ValueError(f"dates.csv lists {r['ga']} twice")
+            out[r["ga"]] = {**r, "early": early, "late": late}
+    return out
 
 
 def enrich_metadata(db_path: Path | None = None) -> dict:
     """Add docid and date_early/date_late/date_mid to witness_metadata."""
     db_path = db_path or load_config().path("collation_db")
-    liste, supp = load_liste(), load_supplement_dates()
+    liste, curated = load_liste(), load_curated()
     con = duckdb.connect(str(db_path))
     rows = []
     for ga, parent in con.execute(
             "SELECT base_ga, parent_ga FROM witness_metadata ORDER BY 1").fetchall():
         doc = ga_to_docid(parent)
-        early, late = supp.get(ga, (None, None)) if ga != parent else parse_orig(liste.get(doc))
+        early, late = parse_orig(liste.get(doc)) if ga == parent else (None, None)
         entry = (liste.get(doc) or "").strip()
         if ga == parent and entry and early is None:
             raise ValueError(f"{ga}: the Liste date {entry!r} cannot be read; extend parse_orig")
+        if ga in curated:
+            early, late = curated[ga]["early"], curated[ga]["late"]
         mid = (early + late) // 2 if early is not None else None
         rows.append((ga, doc, early, late, mid))
+    known = {r[0] for r in rows}
+    if set(curated) - known:
+        raise ValueError(f"dates.csv names witnesses the collation does not cite: {set(curated) - known}")
     con.execute("CREATE OR REPLACE TEMP TABLE _dates(base_ga VARCHAR, docid INT, "
                 "date_early INT, date_late INT, date_mid INT)")
     con.executemany("INSERT INTO _dates VALUES (?,?,?,?,?)", rows)

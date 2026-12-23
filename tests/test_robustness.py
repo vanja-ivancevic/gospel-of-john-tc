@@ -40,7 +40,7 @@ def test_every_perturbation_is_reported(r):
     others = [t for t in cfg["stats"]["byz_thresholds"] if t != cfg["families"]["byz_min"]]
     assert m.kind.value_counts().to_dict() == {
         "group": len(cfg["metrics"]["voting_groups"]), "threshold": len(others),
-        "lectionaries": 1, "overlays": 1}
+        "lectionaries": 1, "overlays": 1, "letters": 1, "commentaries": 1}
     rho = m[["spearman_chapter", "spearman_verse"]].to_numpy()
     assert np.isfinite(rho).all() and (np.abs(rho) <= 1 + 1e-9).all()
 

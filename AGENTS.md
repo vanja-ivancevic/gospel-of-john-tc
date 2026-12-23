@@ -33,12 +33,12 @@ Reports and the site compute nothing themselves.
 | `ingest/apparatus.py` | TEI → tables `units readings attestation pick scored verse_omission` |
 | `ingest/editions.py` | base text word by word, SBLGNT reading at each place, accents |
 | `ingest/versions.py` | verses that Latin Gospel manuscripts have or lack |
-| `ingest/transcriptions.py` | copies that have 7:53–8:11 at another place |
+| `ingest/transcriptions.py` | copies that have 7:53–8:11 at another place; libraries, page numbers, commentaries |
 | `metrics/family_lists.py`, `families.py` | published lists; profile test; `witness_metadata`, `votes` |
-| `metrics/dates.py` | Liste dates; the John 5:4 date test |
+| `metrics/dates.py` | curated dates (`data/curated/dates.csv`), else the Liste; the John 5:4 date test |
 | `metrics/diversity.py` | **the** disagreement measure: `metrics_unit`, `_verse`, `_chapter` |
 | `metrics/genealogy.py`, `phylogeny.py` | agreement matrix, clades, nearest witnesses; tree and NEXUS files |
-| `metrics/corrections.py` | which way correctors changed the text |
+| `metrics/corrections.py` | which way correctors changed the text; dated hands (`data/curated/correctors.csv`) |
 | `analysis/changes.py` | kinds of change, words in dispute, eye-skip test |
 | `analysis/confounds.py` | regression and placement tests (parallels, sections) |
 | `analysis/stylometry.py` | register, and how far it depends on the manuscript |
@@ -57,6 +57,10 @@ Reports and the site compute nothing themselves.
   `lesson_frame`. Both are shown and not scored.
 - **First hands only.** Correctors never stand in. **Supplements** (`032S`) are their own witnesses and
   never inherit a date or group.
+- **`V` (videtur)** marks damaged letters and a probable reading. It is scored, shown with a question mark,
+  and tested in `validate/robustness.py`.
+- A longer phrase kept "as a whole" can still differ inside. `exact` counts the copies with the printed words;
+  never call the rest "printed".
 - A verse is **left out** only where the apparatus says `Om.`; `Def.` means the page is lost.
 
 ## Conventions (keep these)

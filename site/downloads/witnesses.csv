@@ -1,237 +1,237 @@
-witness,manuscript,group,group_source,subgroup,votes,date_early,date_late,n_verses,n_units,n_diagnostic,n_byzantine_side,n_alexandrian_side
-01,01,Alexandrian,manual,,True,300,399,861,9606,514,119,306
-0109,0109,fragment,insufficient_text,,False,600,699,23,294,15,4,11
-011,011,Byz,computed_profile,,True,800,899,843,9379,447,420,16
-0127,0127,fragment,insufficient_text,,False,700,799,10,73,4,1,2
-0141,0141,mixed,computed_profile,,False,900,999,863,9654,467,327,104
-0145,0145,fragment,insufficient_text,,False,600,699,4,49,2,2,0
-0162,0162,fragment,insufficient_text,,False,200,399,12,102,5,0,5
-017,017,Byz,computed_profile,,True,800,899,879,9873,473,394,55
-019,019,Alexandrian,manual,,True,700,799,857,9585,478,103,343
-02,02,mixed,computed_profile,,False,400,499,753,8540,427,305,106
-0210,0210,fragment,insufficient_text,,False,600,699,5,45,2,1,0
-0211,0211,mixed,computed_profile,,False,800,899,856,9559,463,366,64
-0216,0216,fragment,insufficient_text,,False,400,499,7,71,2,0,2
-0217,0217,fragment,insufficient_text,,False,400,499,8,83,6,4,2
-0218,0218,fragment,insufficient_text,,False,400,499,11,58,3,1,2
-022,022,mixed,computed_profile,,False,500,599,541,6145,296,165,104
-0233,0233,Byz,computed_profile,,True,700,799,350,3708,181,145,26
-0234,0234,fragment,insufficient_text,,False,700,799,10,67,2,1,1
-0238,0238,fragment,insufficient_text,,False,700,799,3,13,1,0,0
-024,024,fragment,insufficient_text,,False,500,599,36,404,18,16,2
-0256,0256,fragment,insufficient_text,,False,700,799,6,40,1,1,0
-026,026,fragment,insufficient_text,,False,400,499,38,416,24,10,13
-0260,0260,fragment,insufficient_text,,False,500,599,3,18,0,0,0
-0264,0264,fragment,insufficient_text,,False,400,499,4,31,2,0,2
-0268,0268,fragment,insufficient_text,,False,600,699,3,20,0,0,0
-028,028,Byz,computed_profile,,True,900,999,878,9853,466,453,6
-029,029,Alexandrian,computed_profile,,True,400,499,133,1390,67,13,53
-0290,0290,mixed,computed_profile,,False,800,899,81,842,45,32,10
-0299,0299,fragment,insufficient_text,,False,900,1099,7,67,2,1,0
-03,03,Alexandrian,manual,,True,300,399,866,9738,475,48,394
-0301,0301,fragment,insufficient_text,,False,400,499,4,54,3,0,3
-0302,0302,fragment,insufficient_text,,False,500,599,2,10,1,1,0
-0309,0309,fragment,insufficient_text,,False,500,599,6,47,0,0,0
-032,032,Alexandrian,manual,,True,400,499,650,7372,417,99,277
-032S,032,Alexandrian,computed_profile,,True,600,699,176,1875,77,18,51
-033,033,mixed,computed_profile,,False,900,999,617,6933,353,163,162
-037,037,Byz,computed_profile,,True,800,899,849,9512,459,410,35
-038,038,mixed,computed_profile,,False,800,899,867,9756,480,283,151
-04,04,Alexandrian,manual,,True,400,499,368,4121,207,52,138
-041,041,mixed,computed_profile,,False,800,899,803,8987,428,325,77
-044,044,mixed,computed_profile,,False,800,999,867,9757,483,244,208
-045,045,Byz,computed_profile,,True,800,899,878,9829,463,454,7
-05,05,mixed,computed_profile,,False,400,499,709,7947,376,137,171
-050,050,fragment,insufficient_text,,False,800,899,40,452,14,6,8
-054,054,mixed,computed_profile,,False,700,799,138,1676,82,60,17
-05S,05,mixed,computed_profile,,False,800,899,82,957,51,31,14
-060,060,fragment,insufficient_text,,False,500,599,12,102,3,1,2
-063,063,Byz,computed_profile,,True,800,899,182,1789,86,78,2
-065,065,fragment,insufficient_text,,False,500,599,49,501,28,24,4
-068,068,fragment,insufficient_text,,False,400,499,16,106,5,2,2
-07,07,Byz,computed_profile,,True,700,799,879,9863,463,456,6
-070,070,mixed,computed_profile,,False,500,599,121,1292,66,13,42
-078,078,fragment,insufficient_text,,False,500,599,21,254,13,10,3
-083,083,Alexandrian,computed_profile,,True,500,699,100,1079,40,7,31
-086,086,fragment,insufficient_text,,False,500,599,72,752,19,8,11
-087,087,fragment,insufficient_text,,False,500,599,7,68,3,3,0
-091,091,fragment,insufficient_text,,False,500,599,26,187,9,5,4
-1,1,f1,welsby_2014,core,True,1100,1199,878,9851,470,270,168
-1009,1009,Byz,computed_profile,,True,1200,1299,876,9752,468,388,50
-1010,1010,mixed,computed_profile,,False,1100,1199,833,9290,451,353,70
-1010S,1010,fragment,insufficient_text,,False,,,28,294,16,16,0
-1014,1014,Byz,computed_profile,,True,1000,1099,817,9160,448,384,36
-1029,1029,Byz,computed_profile,,True,1300,1399,858,9620,468,423,15
-1071,1071,mixed,computed_profile,,False,1100,1199,879,9840,473,262,172
-1079,1079,mixed,computed_profile,,False,900,999,879,9873,474,373,74
-109,109,Byz,computed_profile,,True,1326,1326,877,9800,471,427,31
-1093,1093,Byz,computed_profile,,True,1301,1302,877,9813,470,389,50
-1128,1128,Byz,computed_profile,,True,1100,1199,847,9523,462,372,56
-1128S,1128,fragment,insufficient_text,,False,,,13,83,0,0,0
-118,118,f1,welsby_2014,Venice,True,1200,1299,706,7684,365,266,72
-118S,118,Byz,computed_profile,,True,,,173,2169,108,103,4
-1192,1192,f1,welsby_2014,22-subgroup,False,1000,1099,866,9742,468,431,31
-1210,1210,f1,welsby_2014,22-subgroup,False,1000,1099,866,9739,468,433,27
-1219,1219,mixed,computed_profile,,False,1000,1099,879,9873,474,373,75
-1230,1230,Byz,computed_profile,,True,1124,1124,864,9702,465,384,57
-124,124,f13,perrin_2018,,True,1000,1099,879,9863,474,372,68
-1241,1241,mixed,computed_profile,,False,1100,1199,863,9642,467,295,130
-1242,1242,mixed,computed_profile,,False,1200,1299,865,9703,472,350,81
-1253,1253,Byz,computed_profile,,True,1400,1499,420,4485,205,164,19
-1278,1278,f1,welsby_2014,22-subgroup,False,1100,1199,878,9832,471,433,25
-1293,1293,mixed,computed_profile,,False,1000,1099,745,8127,383,295,63
-13,13,f13,perrin_2018,,True,1100,1299,832,9173,438,326,73
-1319,1319,Byz,computed_profile,,True,1100,1199,878,9788,471,400,40
-1320,1320,Byz,computed_profile,,True,1000,1099,877,9843,474,471,1
-1321,1321,mixed,computed_profile,,False,1000,1099,865,9707,473,319,115
-1344,1344,Byz,computed_profile,,True,1100,1199,758,8230,392,355,14
-138,138,f1,igntp_iohannes_apparatus,catena,True,1000,1099,827,9254,439,319,90
-1424,1424,Byz,computed_profile,,True,800,999,866,9721,475,432,14
-1463,1463,Byz,computed_profile,,True,1200,1299,878,9804,471,418,32
-1546,1546,mixed,computed_profile,,False,1263,1263,879,9850,474,367,69
-1561,1561,Byz,computed_profile,,True,1100,1299,878,9848,474,426,27
-157,157,mixed,computed_profile,,False,1100,1199,866,9706,474,359,87
-1571,1571,Byz,computed_profile,,True,1200,1399,202,2168,89,76,8
-1571S,1571,Byz,computed_profile,,True,,,560,6162,305,252,35
-1582,1582,f1,welsby_2014,core,True,948,948,874,9818,472,275,166
-1582S,1582,fragment,insufficient_text,,False,,,5,48,0,0,0
-1654,1654,mixed,computed_profile,,False,1326,1326,877,9830,474,340,95
-168,168,Byz,computed_profile,,True,1200,1299,807,8977,442,373,32
-1689,1689,f13,perrin_2018,,True,1200,1299,878,9833,471,369,62
-173,173,Byz,computed_profile,,True,1100,1199,575,6143,296,249,22
-1788,1788,Byz,computed_profile,,True,1300,1499,862,9700,470,415,34
-1797,1797,Byz,computed_profile,,True,1226,1226,878,9802,469,429,17
-18,18,Byz,computed_profile,,True,1363,1364,876,9843,467,458,6
-209,209,f1,welsby_2014,Venice,True,1300,1399,878,9836,470,331,102
-2106,2106,Byz,computed_profile,,True,1100,1199,854,9475,459,384,29
-213,213,mixed,computed_profile,,False,1000,1099,772,8490,410,199,166
-213S,213,Byz,computed_profile,,True,,,92,1177,61,55,5
-2192,2192,Byz,computed_profile,,True,1400,1499,840,9473,462,416,15
-2193,2193,f1,welsby_2014,core,True,900,999,867,9724,469,332,102
-2193S,2193,fragment,insufficient_text,,False,,,14,131,2,2,0
-22,22,f1,welsby_2014,22-subgroup,False,1100,1199,804,8999,443,400,35
-2223,2223,Byz,computed_profile,,True,1282,1282,879,9843,471,391,54
-226,226,Byz,computed_profile,,True,1100,1199,878,9853,473,467,5
-2372,2372,f1,welsby_2014,22-subgroup,False,1200,1299,770,8471,401,364,27
-2411,2411,mixed,computed_profile,,False,1100,1199,851,9415,450,349,67
-249,249,mixed,computed_profile,,False,1100,1199,496,5437,270,189,58
-2561,2561,mixed,computed_profile,,False,1000,1099,769,8599,398,245,112
-2561S,2561,fragment,insufficient_text,,False,,,13,190,15,13,0
-2575,2575,f1,igntp_iohannes_apparatus,catena,True,1500,1599,857,9523,462,351,84
-2585,2585,Byz,computed_profile,,True,1000,1099,480,5187,256,218,17
-2615,2615,Byz,computed_profile,,True,1100,1199,790,8663,416,359,31
-265,265,Byz,computed_profile,,True,1100,1199,878,9842,472,409,43
-2680,2680,Byz,computed_profile,,True,1200,1299,879,9857,472,404,45
-2713,2713,f1,welsby_2014,Venice,True,1300,1399,877,9822,471,364,77
-2718,2718,mixed,computed_profile,,False,1100,1199,749,8342,410,302,69
-2766,2766,Byz,computed_profile,,True,1200,1299,787,8735,415,387,14
-2768,2768,Byz,computed_profile,,True,978,978,867,9729,473,389,49
-2786,2786,mixed,computed_profile,,False,1300,1399,878,9841,474,282,152
-2790,2790,Byz,computed_profile,,True,900,1099,424,4586,208,177,23
-2886,2886,f1,welsby_2014,Venice,True,1400,1499,878,9833,471,333,103
-295,295,Byz,computed_profile,,True,1200,1299,872,9618,465,409,25
-317,317,mixed,computed_profile,,False,1100,1199,428,5023,257,189,53
-33,33,mixed,computed_profile,,False,900,999,862,9619,459,169,243
-333,333,mixed,computed_profile,,False,1214,1214,840,9344,450,331,84
-333S,333,fragment,insufficient_text,,False,,,14,155,8,5,2
-346,346,f13,perrin_2018,,True,1100,1199,646,7330,357,274,51
-35,35,Byz,computed_profile,,True,1300,1399,879,9871,469,461,6
-357,357,f1,igntp_iohannes_apparatus,catena,True,1000,1099,874,9760,470,348,90
-377,377,Byz,computed_profile,,True,1500,1599,879,9832,473,398,45
-382,382,mixed,computed_profile,,False,1000,1099,670,7250,346,255,53
-397,397,mixed,computed_profile,,False,900,1099,858,9638,473,232,183
-430,430,mixed,computed_profile,,False,1000,1099,338,3579,160,119,26
-543,543,f13,perrin_2018,,True,1100,1199,766,8576,418,316,63
-544,544,Byz,computed_profile,,True,1300,1399,877,9771,470,383,51
-565,565,f1,welsby_2014,core,True,800,899,815,9118,443,288,124
-565S,565,fragment,insufficient_text,,False,,,12,142,8,8,0
-579,579,mixed,computed_profile,,False,1200,1299,834,9122,434,191,192
-597,597,mixed,computed_profile,,False,1200,1299,879,9853,474,330,115
-69,69,f13,perrin_2018,,True,1400,1499,876,9769,471,341,75
-732,732,Byz,computed_profile,,True,1200,1299,856,9515,460,410,18
-788,788,f13,perrin_2018,,True,1000,1099,817,9090,431,326,68
-792,792,Byz,computed_profile,,True,1200,1299,871,9707,461,387,27
-799,799,mixed,computed_profile,,False,1000,1099,853,9577,467,338,101
-807,807,Byz,computed_profile,,True,1100,1199,862,9606,456,373,51
-821,821,mixed,computed_profile,,False,1500,1599,863,9649,468,329,104
-826,826,f13,perrin_2018,,True,1000,1099,879,9858,474,360,76
-828,828,f13,perrin_2018,,True,1000,1199,878,9824,472,357,77
-841,841,Byz,computed_profile,,True,1400,1499,859,9517,456,406,21
-865,865,mixed,computed_profile,,False,1400,1499,719,8050,400,222,149
-869,869,mixed,computed_profile,,False,1100,1199,284,3048,158,92,49
-884,884,f1,welsby_2014,core,True,1000,1099,828,9279,441,320,92
-892,892,mixed,computed_profile,,False,800,899,537,5786,265,161,84
-892S,892,Byz,computed_profile,,True,1500,1599,345,4065,205,197,4
-983,983,f13,perrin_2018,,True,1100,1299,602,6627,309,235,50
-992,992,Byz,computed_profile,,True,1200,1299,878,9853,473,414,35
-994,994,f1,igntp_iohannes_apparatus,catena,True,900,1099,843,9386,452,330,93
-994S,994,fragment,insufficient_text,,False,,,18,196,11,10,1
-L1000,L1000,Byz,computed_profile,,True,1027,1027,771,8664,411,386,9
-L1000S,L1000,fragment,insufficient_text,,False,,,28,233,10,10,0
-L1073,L1073,Byz,computed_profile,,True,900,999,769,8610,410,399,5
-L1075,L1075,Byz,computed_profile,,True,1032,1032,807,9074,431,418,6
-L1076,L1076,Byz,computed_profile,,True,900,999,739,8232,389,380,3
-L1076S,L1076,Byz,computed_profile,,True,,,153,1835,86,85,0
-L1077,L1077,Byz,computed_profile,,True,900,999,376,4392,222,220,1
-L1082,L1082,Byz,computed_profile,,True,900,999,380,4450,223,219,2
-L1086,L1086,Byz,computed_profile,,True,900,999,814,9199,429,417,3
-L1091,L1091,Byz,computed_profile,,True,900,999,799,8999,427,420,4
-L1091S,L1091,Byz,computed_profile,,True,,,85,1047,52,52,0
-L1096,L1096,Byz,computed_profile,,True,900,999,754,8547,404,396,3
-L1100,L1100,Byz,computed_profile,,True,900,999,630,7199,352,341,4
-L141,L141,Byz,computed_profile,,True,1000,1099,807,9071,429,416,6
-L141S,L141,fragment,insufficient_text,,False,,,5,83,7,7,0
-L1552,L1552,Byz,computed_profile,,True,985,985,814,9171,434,425,8
-L1692,L1692,Byz,computed_profile,,True,1000,1099,546,6063,277,275,1
-L1692S,L1692,fragment,insufficient_text,,False,,,13,153,11,11,0
-L1692S2,L1692,fragment,insufficient_text,,False,,,5,55,4,4,0
-L17,L17,Byz,computed_profile,,True,800,899,697,7751,379,346,10
-L252,L252,Byz,computed_profile,,True,1000,1099,816,9168,432,416,9
-L253,L253,Byz,computed_profile,,True,1020,1020,630,7069,343,282,42
-L32,L32,Byz,computed_profile,,True,1000,1099,784,8806,416,405,4
-L329,L329,Byz,computed_profile,,True,1000,1099,740,8402,388,341,34
-L335,L335,Byz,computed_profile,,True,1000,1099,789,8794,416,392,10
-L387,L387,Byz,computed_profile,,True,1000,1099,812,9157,425,407,8
-L425,L425,Byz,computed_profile,,True,900,999,802,9013,425,410,7
-L5,L5,Byz,computed_profile,,True,900,999,643,7122,342,327,6
-L60,L60,Byz,computed_profile,,True,1021,1022,788,8847,426,380,21
-L638,L638,Byz,computed_profile,,True,1000,1099,815,9202,431,422,4
-L640,L640,Byz,computed_profile,,True,800,899,784,8821,412,391,10
-L640S,L640,fragment,insufficient_text,,False,,,34,407,19,18,0
-L663,L663,Byz,computed_profile,,True,1000,1099,812,9120,429,426,1
-L704,L704,Byz,computed_profile,,True,900,999,802,9060,428,423,3
-L704S,L704,fragment,insufficient_text,,False,,,14,119,6,5,1
-L735,L735,Byz,computed_profile,,True,800,899,811,9143,434,416,10
-L770,L770,Byz,computed_profile,,True,1000,1099,817,9217,433,431,1
-L847,L847,Byz,computed_profile,,True,967,967,808,9101,438,427,6
-P106,P106,fragment,insufficient_text,,False,200,299,14,136,5,0,4
-P107,P107,fragment,insufficient_text,,False,200,299,3,38,2,1,1
-P108,P108,fragment,insufficient_text,,False,200,299,7,66,0,0,0
-P109,P109,fragment,insufficient_text,,False,200,299,6,48,4,0,4
-P119,P119,fragment,insufficient_text,,False,200,299,15,124,10,2,8
-P120,P120,fragment,insufficient_text,,False,300,399,13,80,2,0,2
-P121,P121,fragment,insufficient_text,,False,200,299,4,29,0,0,0
-P122,P122,fragment,insufficient_text,,False,300,499,8,78,4,1,3
-P128,P128,fragment,insufficient_text,,False,500,699,7,38,1,1,0
-P2,P2,fragment,insufficient_text,,False,500,599,4,41,2,1,1
-P22,P22,fragment,insufficient_text,,False,200,299,17,139,6,2,3
-P28,P28,fragment,insufficient_text,,False,200,299,11,98,8,5,2
-P36,P36,fragment,insufficient_text,,False,500,599,10,95,5,1,4
-P39,P39,fragment,insufficient_text,,False,200,299,9,98,3,0,3
-P44,P44,fragment,insufficient_text,,False,500,699,7,35,2,0,2
-P45,P45,mixed,computed_profile,,False,200,299,92,855,46,17,25
-P5,P5,fragment,insufficient_text,,False,200,299,47,500,21,9,9
-P52,P52,fragment,insufficient_text,,False,100,199,5,50,1,0,1
-P55,P55,fragment,insufficient_text,,False,500,699,7,70,1,0,0
-P59,P59,fragment,insufficient_text,,False,600,699,40,313,15,4,10
-P6,P6,fragment,insufficient_text,,False,300,399,24,214,3,0,3
-P60,P60,fragment,insufficient_text,,False,600,699,78,702,32,12,19
-P63,P63,fragment,insufficient_text,,False,500,599,7,88,4,3,1
-P66,P66,Alexandrian,manual,,True,200,299,815,8743,463,105,310
-P75,P75,Alexandrian,manual,,True,200,299,610,6583,328,35,269
-P76,P76,fragment,insufficient_text,,False,500,599,2,19,1,0,1
-P80,P80,fragment,insufficient_text,,False,200,299,1,5,1,1,0
-P84,P84,fragment,insufficient_text,,False,500,599,3,7,1,0,1
-P90,P90,fragment,insufficient_text,,False,100,199,12,157,9,0,7
-P93,P93,fragment,insufficient_text,,False,400,499,3,14,0,0,0
-P95,P95,fragment,insufficient_text,,False,200,299,7,54,5,1,2
+﻿witness,siglum,manuscript,group,group_source,subgroup,votes,date_early,date_late,n_verses,n_units,n_diagnostic,n_byzantine_side,n_alexandrian_side,name,kind,kept_in,date_source
+01,GA 01,01,Alexandrian,manual,,True,350,399,861,9606,514,119,306,"Codex Sinaiticus (ℵ, Aleph)",majuscule,"London, British Library, Add. MS 43725; other leaves in Leipzig, Sinai and St Petersburg","Orsini, Studies on Greek and Coptic Majuscule Scripts and Books (De Gruyter, 2019), p. 75"
+0109,GA 0109,0109,fragment,insufficient_text,,False,600,699,23,294,15,4,11,,majuscule,"Berlin, Staatliche Museen, P.5010",INTF Liste
+011,GA 011,011,Byz,computed_profile,,True,800,899,843,9379,447,420,16,Codex Seidelianus I (G),majuscule,"London, British Library, Harley 5864",INTF Liste
+0127,GA 0127,0127,fragment,insufficient_text,,False,700,799,10,73,4,1,2,,majuscule,"Paris, Bibliothèque nationale, Copt. 129, 10, fol. 207",INTF Liste
+0141,GA 0141,0141,mixed,computed_profile,,False,900,949,863,9654,467,327,104,,minuscule,,"Parpulov, Catena Manuscripts of the Greek New Testament: A Catalogue, 2021, p. 111"
+0145,GA 0145,0145,fragment,insufficient_text,,False,600,699,4,49,2,2,0,,majuscule,,INTF Liste
+0162,GA 0162,0162,fragment,insufficient_text,,False,300,399,12,102,5,0,5,Oxyrhynchus 847,majuscule,"New York, Metropolitan Museum of Art, Department of Egyptian Art, Inv. 09.182.43","Orsini and Clarysse, ETL 88 (2012), Table 1, p. 472"
+017,GA 017,017,Byz,computed_profile,,True,975,999,879,9873,473,394,55,Codex Cyprius (K),majuscule,"Paris, Bibliothèque nationale, grec 63","Pinakes (IRHT), Diktyon 49624, unit 2.A, after Crisci 1984/85, p. 135-136"
+019,GA 019,019,Alexandrian,manual,,True,700,799,857,9585,478,103,343,Codex Regius (L),majuscule,"Paris, Bibliothèque nationale, grec 62",INTF Liste
+02,GA 02,02,mixed,computed_profile,,False,450,499,753,8540,427,305,106,Codex Alexandrinus (A),majuscule,"London, British Library, Royal 1 D.VIII","Orsini, Studies on Greek and Coptic Majuscule Scripts and Books (De Gruyter, 2019), p. 81 (Lond. Royal MS 1 D V-VIII)"
+0210,GA 0210,0210,fragment,insufficient_text,,False,600,699,5,45,2,1,0,,majuscule,"Berlin, Staatliche Museen, P. 3607, 3623",INTF Liste
+0211,GA 0211,0211,mixed,computed_profile,,False,800,899,856,9559,463,366,64,,majuscule,"Tbilisi, Institute of Manuscripts, Gr. 27",INTF Liste
+0216,GA 0216,0216,fragment,insufficient_text,,False,400,499,7,71,2,0,2,,majuscule,"Vienna, Österreichische Nationalbibliothek, Pap. G. 3081",INTF Liste
+0217,GA 0217,0217,fragment,insufficient_text,,False,400,499,8,83,6,4,2,,majuscule,"Vienna, Österreichische Nationalbibliothek, Pap. G. 39212",INTF Liste
+0218,GA 0218,0218,fragment,insufficient_text,,False,400,499,11,58,3,1,2,,majuscule,"Vienna, Österreichische Nationalbibliothek, Pap. G. 19892B",INTF Liste
+022,GA 022,022,mixed,computed_profile,,False,550,599,541,6145,296,165,104,Codex Petropolitanus Purpureus (N),majuscule,,"Orsini, Studies on Greek and Coptic Majuscule Scripts and Books (De Gruyter, 2019), p. 80 (Codex N of the Gospels)"
+0233,GA 0233,0233,Byz,computed_profile,,True,700,799,350,3708,181,145,26,,majuscule,"Münster, Bibelmuseum, Ms 1 (lower script)",INTF Liste
+0234,GA 0234,0234,fragment,insufficient_text,,False,700,799,10,67,2,1,1,,majuscule,,INTF Liste
+0238,GA 0238,0238,fragment,insufficient_text,,False,700,799,3,13,1,0,0,,majuscule,"Vienna, Österreichische Nationalbibliothek, Pap. K. 8668",INTF Liste
+024,GA 024,024,fragment,insufficient_text,,False,500,599,36,404,18,16,2,Codex Guelferbytanus A (P),majuscule,"Wolfenbüttel, Herzog August Bibliothek, Codices Weissenburgenses 64 fols. 156, 159, 272 (lower script)",INTF Liste
+0256,GA 0256,0256,fragment,insufficient_text,,False,700,799,6,40,1,1,0,,majuscule,"Vienna, Österreichische Nationalbibliothek, Pap. G. 26084",INTF Liste
+026,GA 026,026,fragment,insufficient_text,,False,400,499,38,416,24,10,13,Codex Guelferbytanus B (Q),majuscule,"Wolfenbüttel, Herzog August Bibliothek, Codices Weissenburgenses 64 fols. 197-8 (lower script)",INTF Liste
+0260,GA 0260,0260,fragment,insufficient_text,,False,500,599,3,18,0,0,0,,majuscule,"Berlin, Staatliche Museen, P. 5542",INTF Liste
+0264,GA 0264,0264,fragment,insufficient_text,,False,400,499,4,31,2,0,2,,majuscule,"Berlin, Staatliche Museen, P. 14049",INTF Liste
+0268,GA 0268,0268,fragment,insufficient_text,,False,650,749,3,20,0,0,0,,majuscule,"Berlin, Staatliche Museen, P. 6790","Digital Corpus of Literary Papyri, TM 61670 (Berlin P. 6790)"
+028,GA 028,028,Byz,computed_profile,,True,949,949,878,9853,466,453,6,Codex Vaticanus 354 (S),majuscule,"Vatican City, Bibliotheca Apostolica Vaticana, Vat. gr. 354","Pinakes (IRHT), Diktyon 66985, unit 2.A (colophon f. 234r)"
+029,GA 029,029,Alexandrian,computed_profile,,True,400,499,133,1390,67,13,53,Codex Borgianus (T),majuscule,"Paris, Bibliothèque nationale, Copt. 129,9 fols. 59v, 65v, 76v",INTF Liste
+0290,GA 0290,0290,mixed,computed_profile,,False,800,899,81,842,45,32,10,,majuscule,"Sinai, Monastery of St. Catherine, N.E. MG 102",INTF Liste
+0299,GA 0299,0299,fragment,insufficient_text,,False,900,1099,7,67,2,1,0,,majuscule,"Paris, Bibliothèque nationale, Copt. 129, 10, fol. 199v",INTF Liste
+03,GA 03,03,Alexandrian,manual,,True,350,399,866,9738,475,48,394,Codex Vaticanus (B),majuscule,"Vatican City, Bibliotheca Apostolica Vaticana, Greek 1209","Orsini, Studies on Greek and Coptic Majuscule Scripts and Books (De Gruyter, 2019), p. 75"
+0301,GA 0301,0301,fragment,insufficient_text,,False,400,499,4,54,3,0,3,,majuscule,"Oslo, Schøyen Collection, MS 1367",INTF Liste
+0302,GA 0302,0302,fragment,insufficient_text,,False,500,599,2,10,1,1,0,,majuscule,"Berlin, Staatliche Museen, P. 21315",INTF Liste
+0309,GA 0309,0309,fragment,insufficient_text,,False,500,599,6,47,0,0,0,,majuscule,"Cologne, Institut für Altertumskunde, P. Köln, Inv. 806",INTF Liste
+032,GA 032,032,Alexandrian,manual,,True,375,424,650,7372,417,99,277,Codex Washingtonianus (W),majuscule,"Washington DC, Smithsonian Institution, Freer Gallery of Art, 06.274","Orsini and Clarysse, ETL 88 (2012), p. 464, citing Cavallo and Maehler 1987, pl. 15a"
+032S,GA 032S,032,Alexandrian,computed_profile,,True,600,799,176,1875,77,18,51,"Codex Washingtonianus, replacement leaves",majuscule,"Washington DC, Smithsonian Institution, Freer Gallery of Art, 06.274","Metzger and Ehrman, The Text of the New Testament, 4th ed., 2005, p. 80, as cited by Wikipedia (book not opened)"
+033,GA 033,033,mixed,computed_profile,,False,900,949,617,6933,353,163,162,Codex Monacensis (X),majuscule,"Munich, Universitätsbibliothek, 2o Cod. ms. 30","Parpulov, Catena Manuscripts of the Greek New Testament: A Catalogue, 2021, p. 10"
+037,GA 037,037,Byz,computed_profile,,True,840,860,849,9512,459,410,35,Codex Sangallensis 48 (Δ),majuscule,"Sankt Gallen, Stiftsbibliothek, 48","e-codices, St. Gallen, Stiftsbibliothek, Cod. Sang. 48"
+038,GA 038,038,mixed,computed_profile,,False,800,899,867,9756,480,283,151,Codex Koridethi (Θ),majuscule,"Tbilisi, Institute of Manuscripts, Gr. 28",INTF Liste
+04,GA 04,04,Alexandrian,manual,,True,400,499,368,4121,207,52,138,Codex Ephraemi Rescriptus (C),majuscule,"Paris, Bibliothèque nationale, Grec 9","Digital Corpus of Literary Papyri, TM 61778, and the Liste"
+041,GA 041,041,mixed,computed_profile,,False,800,899,803,8987,428,325,77,Codex Petropolitanus (Π),majuscule,"St Petersburg, National Library of Russia, Gr. 33",INTF Liste
+044,GA 044,044,mixed,computed_profile,,False,900,949,867,9757,483,244,208,Codex Athous Lavrensis (Ψ),majuscule,"Athos, Lavra, B' 52","Pinakes (IRHT), Diktyon 27104, unit 1.A, after Crisci 1984, p. 121"
+045,GA 045,045,Byz,computed_profile,,True,800,899,878,9829,463,454,7,Codex Athous Dionysiou (Ω),majuscule,"Athos, Dionysiu, (10) 55",INTF Liste
+05,GA 05,05,mixed,computed_profile,,False,400,449,709,7947,376,137,171,Codex Bezae (D),majuscule,"Cambridge, University Library, Nn.2.41","Digital Corpus of Literary Papyri, TM 61777 (codex Bezae)"
+050,GA 050,050,fragment,insufficient_text,,False,800,899,40,452,14,6,8,,majuscule,"Athens, National Library, 1371","INTF, Kurzgefasste Liste, and Pinakes 3667"
+054,GA 054,054,mixed,computed_profile,,False,700,799,138,1676,82,60,17,,majuscule,"Vatican City, Bibliotheca Apostolica Vaticana, Barberini Gr. 521, fols. 1-6",INTF Liste
+05S,GA 05S,05,mixed,computed_profile,,False,800,899,82,957,51,31,14,"Codex Bezae, replacement leaves",majuscule,"Cambridge, University Library, Nn.2.41","Biblissima IIIF record for Cambridge University Library MS Nn.2.41. Parker, Codex Bezae, 1992, ch. 10, pp. 166-174 (publisher's extract read only), links the leaves to the school of Florus"
+060,GA 060,060,fragment,insufficient_text,,False,500,599,12,102,3,1,2,,majuscule,"Berlin, Staatliche Museen, P. 5877",INTF Liste
+063,GA 063,063,Byz,computed_profile,,True,800,899,182,1789,86,78,2,,majuscule,"Athos, Vatopedi, 1219 (fols 40-52, 63)",INTF Liste
+065,GA 065,065,fragment,insufficient_text,,False,500,599,49,501,28,24,4,,majuscule,"St Petersburg, National Library of Russia, Gr. 6 I, fols 1-3 (lower script)",INTF Liste
+068,GA 068,068,fragment,insufficient_text,,False,400,499,16,106,5,2,2,,majuscule,"London, British Library, Add. 17136, fols. 117, 126 (lower script)",INTF Liste
+07,GA 07,07,Byz,computed_profile,,True,700,899,879,9863,463,456,6,Codex Basilensis (E),majuscule,"Basel, Universitätsbibliothek, AN III 12","e-codices, Basel, Universitätsbibliothek, AN III 12, description"
+070,GA 070,070,mixed,computed_profile,,False,550,649,121,1292,66,13,42,,majuscule,"Paris, Bibliothèque nationale, Copt. 132.2 fol. 92v; 129.9 fol. 87v; 132.2 fol. 75v; 129.10 fols. 42v, 119v-124v, 164v; 133.1, fol. 120","Digital Corpus of Literary Papyri, TM 61745 (Oxford, Clarendon Press b.2 and other leaves)"
+078,GA 078,078,fragment,insufficient_text,,False,500,599,21,254,13,10,3,,majuscule,"St Petersburg, National Library of Russia, Gr. 13, fols. 1-7 (lower script)",INTF Liste
+083,GA 083,083,Alexandrian,computed_profile,,True,500,699,100,1079,40,7,31,,majuscule,"St Petersburg, National Library of Russia, Gr. 10, fols. 1-6",INTF Liste
+086,GA 086,086,fragment,insufficient_text,,False,500,599,72,752,19,8,11,,majuscule,"London, British Library, Or. 5707 (13 fols (numbered 1r-13v); lower script)",INTF Liste
+087,GA 087,087,fragment,insufficient_text,,False,500,599,7,68,3,3,0,,majuscule,"St Petersburg, National Library of Russia, Gr. 12.278",INTF Liste
+091,GA 091,091,fragment,insufficient_text,,False,500,599,26,187,9,5,4,,majuscule,"St Petersburg, National Library of Russia, Gr. 279",INTF Liste
+1,GA 1,1,f1,welsby_2014,core,True,1100,1124,878,9851,470,270,168,Minuscule 1 (gives Family 1 its name),minuscule,,"Parpulov, Middle-Byzantine Evangelist Portraits, 2022, no. 267, p. 39 (miniature original to the manuscript)"
+1009,GA 1009,1009,Byz,computed_profile,,True,1275,1299,876,9752,468,388,50,,minuscule,,"Pinakes (IRHT), Diktyon 23660"
+1010,GA 1010,1010,mixed,computed_profile,,False,1100,1199,833,9290,451,353,70,,minuscule,,INTF Liste
+1010S,GA 1010S,1010,fragment,insufficient_text,,False,1600,1799,28,294,16,16,0,,minuscule,,"Pinakes, diktyon 23663 (Iviron 66), unit 3.R, ff. 153-155, citing Soteroudes, p. 127"
+1014,GA 1014,1014,Byz,computed_profile,,True,1000,1099,817,9160,448,384,36,,minuscule,,INTF Liste
+1029,GA 1029,1029,Byz,computed_profile,,True,1300,1399,858,9620,468,423,15,,minuscule,,"INTF, Kurzgefasste Liste, and Pinakes 24266"
+1071,GA 1071,1071,mixed,computed_profile,,False,1100,1199,879,9840,473,262,172,,minuscule,,INTF Liste
+1079,GA 1079,1079,mixed,computed_profile,,False,900,924,879,9873,474,373,74,,minuscule,,"Parpulov, Middle-Byzantine Evangelist Portraits, 2022, no. 5, p. 1 (miniatures original to the manuscript)"
+109,GA 109,109,Byz,computed_profile,,True,1326,1326,877,9800,471,427,31,,minuscule,,"Pinakes (IRHT), Diktyon 38772, unit 2.A"
+1093,GA 1093,1093,Byz,computed_profile,,True,1301,1302,877,9813,470,389,50,,minuscule,,"Pinakes (IRHT), Diktyon 22165, unit 1.A (f. 189v)"
+1128,GA 1128,1128,Byz,computed_profile,,True,1100,1199,847,9523,462,372,56,,minuscule,,INTF Liste
+1128S,GA 1128S,1128,fragment,insufficient_text,,False,,,13,83,0,0,0,,minuscule,,
+118,GA 118,118,f1,welsby_2014,Venice,True,1275,1299,706,7684,365,266,72,,minuscule,,"Pinakes (IRHT), Diktyon 46980, after Hutter 1982, p. 184-185"
+118S,GA 118S,118,Byz,computed_profile,,True,1500,1599,173,2169,108,103,4,,minuscule,,Bodleian and Pinakes records of Auct. D. inf. 2. 17 (diktyon 46980)
+1192,GA 1192,1192,f1,welsby_2014,22-subgroup,False,1000,1024,866,9742,468,431,31,,minuscule,,"Pinakes (IRHT), Diktyon 58530, unit 1.A, after Weitzmann and Galavaris"
+1210,GA 1210,1210,f1,welsby_2014,22-subgroup,False,1000,1099,866,9739,468,433,27,,minuscule,,INTF Liste
+1219,GA 1219,1219,mixed,computed_profile,,False,1000,1099,879,9873,474,373,75,,minuscule,,INTF Liste
+1230,GA 1230,1230,Byz,computed_profile,,True,1124,1124,864,9702,465,384,57,,minuscule,,"Pinakes (IRHT), Diktyon 58568 (note f. 322v)"
+124,GA 124,124,f13,perrin_2018,,True,1000,1049,879,9863,474,372,68,,minuscule,,"Pinakes (IRHT), Diktyon 71855, unit 1.A, scribe Leon, after Hutter 2016, p. 54-57"
+1241,GA 1241,1241,mixed,computed_profile,,False,1175,1224,863,9642,467,295,130,,minuscule,,"Pinakes (IRHT), Diktyon 58635, note on Luca 2023, p. 57, 63-65; same dates for the scribe Georgios Aliter"
+1242,GA 1242,1242,mixed,computed_profile,,False,1200,1299,865,9703,472,350,81,,minuscule,,INTF Liste
+1253,GA 1253,1253,Byz,computed_profile,,True,1400,1499,420,4485,205,164,19,,minuscule,,"INTF, Kurzgefasste Liste"
+1278,GA 1278,1278,f1,welsby_2014,22-subgroup,False,1150,1224,878,9832,471,433,25,,minuscule,,"Parpulov 2022, no. 392 (1150-1199), and Welsby, thesis, 2012, p. 137 (early 13th century); the range covers both"
+1293,GA 1293,1293,mixed,computed_profile,,False,1000,1099,745,8127,383,295,63,,minuscule,,"INTF, Kurzgefasste Liste, and Pinakes 53889"
+13,GA 13,13,f13,perrin_2018,,True,1100,1299,832,9173,438,326,73,Minuscule 13 (gives Family 13 its name),minuscule,,"Pinakes 49611, after Hutter 2016, p. 53, and the Liste"
+1319,GA 1319,1319,Byz,computed_profile,,True,1150,1199,878,9788,471,400,40,,minuscule,,"Parpulov, Middle-Byzantine Evangelist Portraits, 2022, no. 404, p. 60 (miniatures original to the manuscript)"
+1320,GA 1320,1320,Byz,computed_profile,,True,1000,1099,877,9843,474,471,1,,minuscule,,INTF Liste
+1321,GA 1321,1321,mixed,computed_profile,,False,1000,1024,865,9707,473,319,115,,minuscule,,"Pinakes (IRHT), Diktyon 35286, unit 2.A, citing Papadopoulos-Kerameus I, p. 128"
+1344,GA 1344,1344,Byz,computed_profile,,True,1100,1199,758,8230,392,355,14,,minuscule,,INTF Liste
+138,GA 138,138,f1,igntp_iohannes_apparatus,catena,True,1000,1099,827,9254,439,319,90,,minuscule,,INTF Liste
+1424,GA 1424,1424,Byz,computed_profile,,True,850,899,866,9721,475,432,14,,minuscule,,"Pinakes (IRHT), Diktyon 13410 (Kosinitza 3), unit 2.A, biblical text, after Kavrus-Hoffmann 2015, p. 117, 130"
+1463,GA 1463,1463,Byz,computed_profile,,True,1200,1299,878,9804,471,418,32,,minuscule,,INTF Liste
+1546,GA 1546,1546,mixed,computed_profile,,False,1263,1263,879,9850,474,367,69,,minuscule,,"Pinakes (IRHT), Diktyon 19040, unit 1.A"
+1561,GA 1561,1561,Byz,computed_profile,,True,1100,1199,878,9848,474,426,27,,minuscule,,"Pinakes (IRHT), Diktyon 19070, unit 1.A"
+157,GA 157,157,mixed,computed_profile,,False,1122,1142,866,9706,474,359,87,,minuscule,,"Pinakes (IRHT), Diktyon 66469, unit 3.A, after D'Aiuto 2000, p. 260; same range in Parpulov 2022, no. 300, p. 44"
+1571,GA 1571,1571,Byz,computed_profile,,True,1200,1399,202,2168,89,76,8,,minuscule,,INTF Liste
+1571S,GA 1571S,1571,Byz,computed_profile,,True,1400,1499,560,6162,305,252,35,,minuscule,,"Pinakes, diktyon 19071 (Vatopedi 927), citing Aland 1994, p. 137. The later of its two dates is taken for the supplement; Pinakes gives no folios"
+1582,GA 1582,1582,f1,welsby_2014,core,True,948,948,874,9818,472,275,166,,minuscule,,"Pinakes (IRHT), Diktyon 19093, unit 1.A (f. 287r)"
+1582S,GA 1582S,1582,fragment,insufficient_text,,False,1100,1149,5,48,0,0,0,,minuscule,,"Pinakes, diktyon 19093 (Vatopedi 949), citing Anderson 2004, p. 55: the hand that restored f. 13 also wrote the text at f. 287"
+1654,GA 1654,1654,mixed,computed_profile,,False,1325,1326,877,9830,474,340,95,,minuscule,,"Pinakes (IRHT), Diktyon 27726 (f. 208r)"
+168,GA 168,168,Byz,computed_profile,,True,1200,1249,807,8977,442,373,32,,minuscule,,"Pinakes (IRHT), Diktyon 65110, after Jacob 2006, p. 43"
+1689,GA 1689,1689,f13,perrin_2018,,True,1150,1224,878,9833,471,369,62,,minuscule,,"Pinakes (IRHT), Diktyon 55537, unit 1.A, after Hutter 2016, p. 54"
+173,GA 173,173,Byz,computed_profile,,True,1025,1060,575,6143,296,249,22,,minuscule,,"Pinakes (IRHT), Diktyon 68612, unit 1.A"
+1788,GA 1788,1788,Byz,computed_profile,,True,1300,1499,862,9700,470,415,34,,minuscule,,INTF Liste
+1797,GA 1797,1797,Byz,computed_profile,,True,1226,1226,878,9802,469,429,17,,minuscule,,"Pinakes (IRHT), Diktyon 7321, unit 1.A (f. 166r-v)"
+18,GA 18,18,Byz,computed_profile,,True,1363,1364,876,9843,467,458,6,,minuscule,,"Pinakes (IRHT), Diktyon 49608 (f. 444r)"
+209,GA 209,209,f1,welsby_2014,Venice,True,1375,1399,878,9836,470,331,102,,minuscule,,"Pinakes (IRHT), Diktyon 69481, unit 01 (Gospels), after Mioni 1981, p. 14"
+2106,GA 2106,2106,Byz,computed_profile,,True,1100,1199,854,9475,459,384,29,,minuscule,,"INTF, Kurzgefasste Liste, and Pinakes 47149"
+213,GA 213,213,mixed,computed_profile,,False,1000,1099,772,8490,410,199,166,,minuscule,,INTF Liste
+213S,GA 213S,213,Byz,computed_profile,,True,,,92,1177,61,55,5,,minuscule,,
+2192,GA 2192,2192,Byz,computed_profile,,True,1400,1499,840,9473,462,416,15,,minuscule,,INTF Liste
+2193,GA 2193,2193,f1,welsby_2014,core,True,900,999,867,9724,469,332,102,,minuscule,,"Parpulov, Middle-Byzantine Evangelist Portraits, 2022, no. 7 (900-949), and Soteroudes via Pinakes 24982 (950-999); the range covers both"
+2193S,GA 2193S,2193,fragment,insufficient_text,,False,1000,1199,14,131,2,2,0,,minuscule,,"Pinakes, diktyon 24982 (Iviron 1387), f. 258, John 7:53-8:11; the cataloguer's own dating, marked with a question mark"
+22,GA 22,22,f1,welsby_2014,22-subgroup,False,1100,1199,804,8999,443,400,35,,minuscule,,INTF Liste
+2223,GA 2223,2223,Byz,computed_profile,,True,1282,1282,879,9843,471,391,54,,minuscule,,INTF Liste
+226,GA 226,226,Byz,computed_profile,,True,1100,1149,878,9853,473,467,5,,minuscule,,"Parpulov, Middle-Byzantine Evangelist Portraits, 2022, no. 297, p. 44 (miniatures original to the manuscript)"
+2372,GA 2372,2372,f1,welsby_2014,22-subgroup,False,1175,1224,770,8471,401,364,27,,minuscule,,"Parpulov 2022, no. 434 (1175-1199), and Pinakes 8850 (1200-1224); the range covers both"
+2411,GA 2411,2411,mixed,computed_profile,,False,1100,1199,851,9415,450,349,67,,minuscule,,INTF Liste
+249,GA 249,249,mixed,computed_profile,,False,1100,1199,496,5437,270,189,58,,minuscule,,"INTF, Kurzgefasste Liste"
+2561,GA 2561,2561,mixed,computed_profile,,False,1000,1099,769,8599,398,245,112,,minuscule,,INTF Liste
+2561S,GA 2561S,2561,fragment,insufficient_text,,False,1400,1499,13,190,15,13,0,,minuscule,,"Pinakes, diktyon 8079 (Benaki 44), unit 2.R, ff. 290-291, John 21:13-25, citing Zizica-Couroupou, pp. 39-40"
+2575,GA 2575,2575,f1,igntp_iohannes_apparatus,catena,True,1500,1599,857,9523,462,351,84,,minuscule,,INTF Liste
+2585,GA 2585,2585,Byz,computed_profile,,True,1000,1099,480,5187,256,218,17,,minuscule,,INTF Liste
+2615,GA 2615,2615,Byz,computed_profile,,True,1100,1199,790,8663,416,359,31,,minuscule,,INTF Liste
+265,GA 265,265,Byz,computed_profile,,True,1100,1199,878,9842,472,409,43,,minuscule,,INTF Liste
+2680,GA 2680,2680,Byz,computed_profile,,True,1200,1299,879,9857,472,404,45,,minuscule,,INTF Liste
+2713,GA 2713,2713,f1,welsby_2014,Venice,True,1300,1399,877,9822,471,364,77,,minuscule,,"INTF, Kurzgefasste Liste, and Pinakes 41268"
+2718,GA 2718,2718,mixed,computed_profile,,False,1150,1199,749,8342,410,302,69,,minuscule,,"Parpulov, Middle-Byzantine Evangelist Portraits, 2022, no. 425, p. 63 (miniatures original to the manuscript)"
+2766,GA 2766,2766,Byz,computed_profile,,True,1200,1299,787,8735,415,387,14,,minuscule,,INTF Liste
+2768,GA 2768,2768,Byz,computed_profile,,True,978,978,867,9729,473,389,49,,minuscule,,"Parpulov, Catena Manuscripts of the Greek New Testament: A Catalogue, 2021, p. 32 (f. 234r)"
+2786,GA 2786,2786,mixed,computed_profile,,False,1300,1399,878,9841,474,282,152,,minuscule,,INTF Liste
+2790,GA 2790,2790,Byz,computed_profile,,True,900,1099,424,4586,208,177,23,,minuscule,,INTF Liste
+2886,GA 2886,2886,f1,welsby_2014,Venice,True,1450,1468,878,9833,471,333,103,,minuscule,,"Pinakes (IRHT), Diktyon 69477, active dates of the scribes Demetrios Xanthopoulos and Kosmas Trapezountios"
+295,GA 295,295,Byz,computed_profile,,True,1200,1299,872,9618,465,409,25,,minuscule,,INTF Liste
+317,GA 317,317,mixed,computed_profile,,False,1100,1199,428,5023,257,189,53,,minuscule,,INTF Liste
+33,GA 33,33,mixed,computed_profile,,False,900,924,862,9619,459,169,243,"Minuscule 33, “queen of the minuscules”",minuscule,,"Pinakes (IRHT), Diktyon 49574, unit 1.A, after Hutter 2002, p. 162-163"
+333,GA 333,333,mixed,computed_profile,,False,1200,1249,840,9344,450,331,84,,minuscule,,"Parpulov, Catena Manuscripts of the Greek New Testament: A Catalogue, 2021, p. 119 (f. 377r)"
+333S,GA 333S,333,fragment,insufficient_text,,False,1450,1474,14,155,8,5,2,,minuscule,,"Pinakes, diktyon 63629 (Turin B.I.9), ff. 1-3 and 373-377, citing the catalogue of Eleuteri and Elia"
+346,GA 346,346,f13,perrin_2018,,True,1150,1199,646,7330,357,274,51,,minuscule,,"Pinakes (IRHT), Diktyon 43209, unit 2.A, after Hutter 2016, p. 53"
+35,GA 35,35,Byz,computed_profile,,True,1275,1324,879,9871,469,461,6,,minuscule,,"Pinakes (IRHT), Diktyon 49338, unit 1.A, reporting Parpulov 2019, p. 212-213"
+357,GA 357,357,f1,igntp_iohannes_apparatus,catena,True,1000,1099,874,9760,470,348,90,,minuscule,,INTF Liste
+377,GA 377,377,Byz,computed_profile,,True,1500,1599,879,9832,473,398,45,,minuscule,,INTF Liste
+382,GA 382,382,mixed,computed_profile,,False,1000,1049,670,7250,346,255,53,,minuscule,,"Pinakes (IRHT), Diktyon 68700"
+397,GA 397,397,mixed,computed_profile,,False,1000,1099,858,9638,473,232,183,,minuscule,,"Parpulov, Catena Manuscripts of the Greek New Testament: A Catalogue, 2021, p. 207 (ff. 23-295)"
+430,GA 430,430,mixed,computed_profile,,False,1000,1099,338,3579,160,119,26,,minuscule,,"INTF, Kurzgefasste Liste, and Pinakes 44885"
+543,GA 543,543,f13,perrin_2018,,True,1100,1149,766,8576,418,316,63,,minuscule,,"Pinakes (IRHT), Diktyon 871, unit 1.A, after Hutter 2016, p. 53"
+544,GA 544,544,Byz,computed_profile,,True,1300,1349,877,9771,470,383,51,,minuscule,,"Pinakes (IRHT), Diktyon 882, after Kavrus-Hoffmann"
+565,GA 565,565,f1,welsby_2014,core,True,940,960,815,9118,443,288,124,,minuscule,,"Pinakes (IRHT), Diktyon 57123, unit 3.A, after Agati 1992, p. 102 (following Kavrus)"
+565S,GA 565S,565,fragment,insufficient_text,,False,,,12,142,8,8,0,,minuscule,,
+579,GA 579,579,mixed,computed_profile,,False,1200,1299,834,9122,434,191,192,,minuscule,,INTF Liste
+597,GA 597,597,mixed,computed_profile,,False,1100,1199,879,9853,474,330,115,,minuscule,,"Pinakes (IRHT), Diktyon 70155, unit 1.A, after Mioni 1967, p. 74"
+69,GA 69,69,f13,perrin_2018,,True,1450,1474,876,9769,471,341,75,Codex Leicester,minuscule,,"Pinakes (IRHT), Diktyon 37622, scribe Emmanuel of Constantinople, after Hutter 2016, p. 54"
+732,GA 732,732,Byz,computed_profile,,True,1200,1299,856,9515,460,410,18,,minuscule,,"INTF, Kurzgefasste Liste"
+788,GA 788,788,f13,perrin_2018,,True,1000,1049,817,9090,431,326,68,,minuscule,,"Pinakes (IRHT), Diktyon 2370, unit 2.A, scribe Leon, after Hutter 2016, p. 54, 57"
+792,GA 792,792,Byz,computed_profile,,True,1200,1299,871,9707,461,387,27,,minuscule,,INTF Liste
+799,GA 799,799,mixed,computed_profile,,False,1000,1099,853,9577,467,338,101,,minuscule,,INTF Liste
+807,GA 807,807,Byz,computed_profile,,True,1100,1199,862,9606,456,373,51,,minuscule,,INTF Liste
+821,GA 821,821,mixed,computed_profile,,False,1540,1560,863,9649,468,329,104,,minuscule,,"Pinakes (IRHT), Diktyon 40150, scribe Camillo Zanetti"
+826,GA 826,826,f13,perrin_2018,,True,1000,1049,879,9858,474,360,76,,minuscule,,"Pinakes (IRHT), Diktyon 17465, unit 1.A, scribe Leon, after D'Agostino 2000, p. 230, and Hutter 2016, p. 54-57"
+828,GA 828,828,f13,perrin_2018,,True,1050,1124,878,9824,472,357,77,,minuscule,,"Hutter 2016, p. 54, via Pinakes 17467 (1050-1099), and Parpulov 2022, no. 450 (1100-1124, for the drawings); the range covers both"
+841,GA 841,841,Byz,computed_profile,,True,1400,1499,859,9517,456,406,21,,minuscule,,"INTF, Kurzgefasste Liste, and Pinakes 43515"
+865,GA 865,865,mixed,computed_profile,,False,1400,1499,719,8050,400,222,149,,minuscule,,"INTF, Kurzgefasste Liste, and Pinakes 68103"
+869,GA 869,869,mixed,computed_profile,,False,1100,1124,284,3048,158,92,49,,minuscule,,"Parpulov, Catena Manuscripts of the Greek New Testament: A Catalogue, 2021, p. 120"
+884,GA 884,884,f1,welsby_2014,core,True,1000,1099,828,9279,441,320,92,,minuscule,,INTF Liste
+892,GA 892,892,mixed,computed_profile,,False,800,899,537,5786,265,161,84,,minuscule,,INTF Liste
+892S,GA 892S,892,Byz,computed_profile,,True,1500,1599,345,4065,205,197,4,"Minuscule 892, replacement leaves",minuscule,,"British Library Archives and Manuscripts Catalogue, Add MS 33277, record 032-001617669, ff. 308-318 and 326-353; Pinakes, diktyon 39103, agrees: s. 16"
+983,GA 983,983,f13,perrin_2018,,True,1100,1199,602,6627,309,235,50,,minuscule,,"Parpulov, Middle-Byzantine Evangelist Portraits, 2022, no. 449, p. 66 (miniatures probably original)"
+992,GA 992,992,Byz,computed_profile,,True,1200,1299,878,9853,473,414,35,,minuscule,,INTF Liste
+994,GA 994,994,f1,igntp_iohannes_apparatus,catena,True,1000,1099,843,9386,452,330,93,,minuscule,,"Parpulov, Catena Manuscripts of the Greek New Testament: A Catalogue, 2021, p. 71 (994 and 994bis)"
+994S,GA 994S,994,fragment,insufficient_text,,False,,,18,196,11,10,1,,minuscule,,
+L1000,GA L1000,L1000,Byz,computed_profile,,True,1027,1027,771,8664,411,386,9,,lectionary,,"Pinakes, diktyon 34339 (Jerusalem, Saba 82; scribe Nikolaos, colophon f. 157r)"
+L1000S,GA L1000S,L1000,fragment,insufficient_text,,False,1300,1399,28,233,10,10,0,,lectionary,,"Pinakes, diktyon 34339 (Jerusalem, Saba 82), unit 2, ff. 2-12, paper quire added later"
+L1073,GA L1073,L1073,Byz,computed_profile,,True,900,999,769,8610,410,399,5,,lectionary,,INTF Liste
+L1075,GA L1075,L1075,Byz,computed_profile,,True,1032,1032,807,9074,431,418,6,,lectionary,,"Library of Congress / IGNTP checklist of Mount Athos microfilms (1952-53), Lavra A.53; Pinakes, diktyon 26981, agrees"
+L1076,GA L1076,L1076,Byz,computed_profile,,True,900,999,739,8232,389,380,3,,lectionary,,INTF Liste
+L1076S,GA L1076S,L1076,Byz,computed_profile,,True,1400,1499,153,1835,86,85,0,,lectionary,,"Library of Congress / IGNTP checklist of Mount Athos microfilms (1952-53), Lavra A.55, ff. 133-142"
+L1077,GA L1077,L1077,Byz,computed_profile,,True,900,999,376,4392,222,220,1,,lectionary,,INTF Liste
+L1082,GA L1082,L1082,Byz,computed_profile,,True,900,999,380,4450,223,219,2,,lectionary,,INTF Liste
+L1086,GA L1086,L1086,Byz,computed_profile,,True,900,949,814,9199,429,417,3,,lectionary,,"Parpulov, Middle-Byzantine Evangelist Portraits, 2022, p. 4, no. 29 (Lavra A 86). Dates the original miniatures"
+L1091,GA L1091,L1091,Byz,computed_profile,,True,900,999,799,8999,427,420,4,,lectionary,,INTF Liste
+L1091S,GA L1091S,L1091,Byz,computed_profile,,True,,,85,1047,52,52,0,,lectionary,,
+L1096,GA L1096,L1096,Byz,computed_profile,,True,900,999,754,8547,404,396,3,,lectionary,,INTF Liste
+L1100,GA L1100,L1100,Byz,computed_profile,,True,900,999,630,7199,352,341,4,,lectionary,,INTF Liste
+L141,GA L141,L141,Byz,computed_profile,,True,1000,1099,807,9071,429,416,6,,lectionary,,INTF Liste
+L141S,GA L141S,L141,fragment,insufficient_text,,False,,,5,83,7,7,0,,lectionary,,
+L1552,GA L1552,L1552,Byz,computed_profile,,True,985,985,814,9171,434,425,8,,lectionary,,INTF Liste
+L1692,GA L1692,L1692,Byz,computed_profile,,True,1050,1099,546,6063,277,275,1,,lectionary,,"Parpulov, Middle-Byzantine Evangelist Portraits, 2022, p. 34, no. 237 (Dionysiou 587). Dates the original miniature; Index of Medieval Art no. 46208 agrees: second half 11c."
+L1692S,GA L1692S,L1692,fragment,insufficient_text,,False,,,13,153,11,11,0,,lectionary,,
+L1692S2,GA L1692S2,L1692,fragment,insufficient_text,,False,,,5,55,4,4,0,,lectionary,,
+L17,GA L17,L17,Byz,computed_profile,,True,800,899,697,7751,379,346,10,,lectionary,,INTF Liste
+L252,GA L252,L252,Byz,computed_profile,,True,1000,1099,816,9168,432,416,9,,lectionary,,INTF Liste
+L253,GA L253,L253,Byz,computed_profile,,True,1020,1020,630,7069,343,282,42,,lectionary,,"Pinakes, diktyon 57141 (St Petersburg, RNB gr. 71; scribe Michael the monk)"
+L32,GA L32,L32,Byz,computed_profile,,True,1040,1060,784,8806,416,405,4,,lectionary,,"Parpulov, Middle-Byzantine Evangelist Portraits, 2022, p. 22, no. 155 (Gotha, Membr. I.78). Dates the original miniatures; med. taken as the middle 20 years"
+L329,GA L329,L329,Byz,computed_profile,,True,975,1024,740,8402,388,341,34,,lectionary,,"British Library Archives and Manuscripts Catalogue, Add MS 27860, record 032-001612787 (its own numeric range is 960-1040); Pinakes, diktyon 39058, agrees: s. 10 ex.-11 in."
+L335,GA L335,L335,Byz,computed_profile,,True,1100,1199,789,8794,416,392,10,,lectionary,,"British Library Archives and Manuscripts Catalogue, Add MS 31920, record 032-001616534; Pinakes, diktyon 39094, agrees: s. 12"
+L387,GA L387,L387,Byz,computed_profile,,True,1000,1099,812,9157,425,407,8,,lectionary,,INTF Liste
+L425,GA L425,L425,Byz,computed_profile,,True,900,999,802,9013,425,410,7,,lectionary,,INTF Liste
+L5,GA L5,L5,Byz,computed_profile,,True,1000,1024,643,7122,342,327,6,,lectionary,,"Bodleian Library, medieval-mss TEI record MS_Barocci_202 (catalogue no. 1037); date follows Hutter, Corpus der byzantinischen Miniaturenhandschriften I (1977), no. 25"
+L60,GA L60,L60,Byz,computed_profile,,True,1021,1021,788,8847,426,380,21,,lectionary,,"Pinakes, diktyon 49948 (Paris, BnF Grec 375; scribe Elias, subscription f. 193)"
+L638,GA L638,L638,Byz,computed_profile,,True,1000,1099,815,9202,431,422,4,,lectionary,,INTF Liste
+L640,GA L640,L640,Byz,computed_profile,,True,800,899,784,8821,412,391,10,,lectionary,,INTF Liste
+L640S,GA L640S,L640,fragment,insufficient_text,,False,,,34,407,19,18,0,,lectionary,,
+L663,GA L663,L663,Byz,computed_profile,,True,1000,1099,812,9120,429,426,1,,lectionary,,INTF Liste
+L704,GA L704,L704,Byz,computed_profile,,True,900,999,802,9060,428,423,3,,lectionary,,INTF Liste
+L704S,GA L704S,L704,fragment,insufficient_text,,False,,,14,119,6,5,1,,lectionary,,
+L735,GA L735,L735,Byz,computed_profile,,True,800,899,811,9143,434,416,10,,lectionary,,INTF Liste
+L770,GA L770,L770,Byz,computed_profile,,True,1050,1099,817,9217,433,431,1,,lectionary,,"Pinakes, diktyon 33499 (Istanbul, Patriarchate, Hagia Trias 1), citing Binggeli et al., catalogue of the Chalki Holy Trinity manuscripts, 2019"
+L847,GA L847,L847,Byz,computed_profile,,True,967,967,808,9101,438,427,6,,lectionary,,"Pinakes, diktyon 58588 (Sinai gr. 213), citing Harlfinger et al. 1983, p. 14"
+P106,GA P106,P106,fragment,insufficient_text,,False,200,299,14,136,5,0,4,,papyrus,"Oxford, Ashmolean Museum, P. Oxy. 4445",INTF Liste
+P107,GA P107,P107,fragment,insufficient_text,,False,200,299,3,38,2,1,1,,papyrus,"Oxford, Ashmolean Museum, P. Oxy. 4446",INTF Liste
+P108,GA P108,P108,fragment,insufficient_text,,False,200,299,7,66,0,0,0,,papyrus,"Oxford, Ashmolean Museum, P. Oxy. 4447",INTF Liste
+P109,GA P109,P109,fragment,insufficient_text,,False,200,299,6,48,4,0,4,,papyrus,"Oxford, Ashmolean Museum, P. Oxy. 4448",INTF Liste
+P119,GA P119,P119,fragment,insufficient_text,,False,200,299,15,124,10,2,8,,papyrus,,INTF Liste
+P120,GA P120,P120,fragment,insufficient_text,,False,300,399,13,80,2,0,2,,papyrus,,INTF Liste
+P121,GA P121,P121,fragment,insufficient_text,,False,200,299,4,29,0,0,0,,papyrus,,INTF Liste
+P122,GA P122,P122,fragment,insufficient_text,,False,350,449,8,78,4,1,3,,papyrus,,"Digital Corpus of Literary Papyri, TM 112361 (P.Oxy. 71 4806)"
+P128,GA P128,P128,fragment,insufficient_text,,False,500,699,7,38,1,1,0,,papyrus,"New York, Metropolitan Museum of Art, Inv. 14.1.527",INTF Liste
+P2,GA P2,P2,fragment,insufficient_text,,False,500,599,4,41,2,1,1,P. Museo Archeologico (Florence),papyrus,"Florence, Museo Archeologico, Inv. 7134",INTF Liste
+P22,GA P22,P22,fragment,insufficient_text,,False,250,299,17,139,6,2,3,Oxyrhynchus 1228,papyrus,"Glasgow, University Library, Ms General 1026/13","Orsini and Clarysse, ETL 88 (2012), Table 1, p. 469"
+P28,GA P28,P28,fragment,insufficient_text,,False,250,349,11,98,8,5,2,Oxyrhynchus 1596,papyrus,"Berkeley, Pacific School of Religion, Palestine Institute, Pap. 2","Orsini and Clarysse, ETL 88 (2012), Table 1, p. 469"
+P36,GA P36,P36,fragment,insufficient_text,,False,500,599,10,95,5,1,4,,papyrus,"Florence, Biblioteca Laurenziana, PSI 3",INTF Liste
+P39,GA P39,P39,fragment,insufficient_text,,False,275,299,9,98,3,0,3,Oxyrhynchus 1780,papyrus,,"Orsini and Clarysse, ETL 88 (2012), Table 1, p. 470"
+P44,GA P44,P44,fragment,insufficient_text,,False,500,699,7,35,2,0,2,,papyrus,"New York, Metropolitan Museum of Art, Inv. 14.1.527",INTF Liste
+P45,GA P45,P45,mixed,computed_profile,,False,200,249,92,855,46,17,25,Chester Beatty I,papyrus,"Dublin, Chester Beatty Library, P. Chester Beatty 1","Orsini and Clarysse, ETL 88 (2012), Table 1, p. 470"
+P5,GA P5,P5,fragment,insufficient_text,,False,200,299,47,500,21,9,9,Oxyrhynchus 208 + 1781,papyrus,"London, British Library, Pap. 782 + Pap. 2484",INTF Liste
+P52,GA P52,P52,fragment,insufficient_text,,False,125,174,5,50,1,0,1,Rylands fragment (P. Ryl. 457),papyrus,"Manchester, John Rylands University Library, Gr. P. 457","Orsini and Clarysse, Early New Testament Manuscripts and Their Dates, ETL 88 (2012), Table 1, p. 470"
+P55,GA P55,P55,fragment,insufficient_text,,False,500,699,7,70,1,0,0,,papyrus,"Vienna, Österreichische Nationalbibliothek, Pap. G. 26214",INTF Liste
+P59,GA P59,P59,fragment,insufficient_text,,False,500,699,40,313,15,4,10,,papyrus,"New York, Pierpont Morgan Library, P. Colt 3","Digital Corpus of Literary Papyri, TM 61676 (P.Ness. 2 3)"
+P6,GA P6,P6,fragment,insufficient_text,,False,400,449,24,214,3,0,3,,papyrus,"Strasbourg, Bibliothèque Nationale et Universitaire, Pap. Copt. 379, 381, 382, 384","Orsini and Clarysse, ETL 88 (2012), Table 1, p. 469"
+P60,GA P60,P60,fragment,insufficient_text,,False,500,699,78,702,32,12,19,,papyrus,"New York, Pierpont Morgan Library, P. Colt 4","Digital Corpus of Literary Papyri, TM 61677 (P.Ness. 2 4)"
+P63,GA P63,P63,fragment,insufficient_text,,False,500,599,7,88,4,3,1,,papyrus,"Berlin, Staatliche Museen, Ägyptische Abteilung, P. 11914",INTF Liste
+P66,GA P66,P66,Alexandrian,manual,,True,250,349,815,8743,463,105,310,Bodmer II,papyrus,"Cologny, Biblioteca Bodmeriana, P. Bodmer II","Orsini, Studies on Greek and Coptic Majuscule Scripts and Books, 2019, table 5, p. 55"
+P75,GA P75,P75,Alexandrian,manual,,True,275,324,610,6583,328,35,269,Bodmer XIV–XV,papyrus,"Vatican City, Biblioteca Apostolica Vaticana, Hanna Papyrus 1","Orsini, Studies on Greek and Coptic Majuscule Scripts and Books, 2019, table 5, p. 55"
+P76,GA P76,P76,fragment,insufficient_text,,False,500,599,2,19,1,0,1,,papyrus,"Vienna, Österreichische Nationalbibliothek, Pap. G. 36102",INTF Liste
+P80,GA P80,P80,fragment,insufficient_text,,False,550,599,1,5,1,1,0,,papyrus,"Barcelona, Fundació Sant Lluc Evangelista, P. Barc. 83","Orsini and Clarysse, ETL 88 (2012), Table 1, p. 471, argued p. 460"
+P84,GA P84,P84,fragment,insufficient_text,,False,550,599,3,7,1,0,1,,papyrus,"Leuven, Bibliotheek Universiteit, P.A.M. Khirbet Mird 4, 11, 26, 27","Digital Corpus of Literary Papyri, TM 61775"
+P90,GA P90,P90,fragment,insufficient_text,,False,150,199,12,157,9,0,7,Oxyrhynchus 3523,papyrus,"Oxford, Ashmolean Museum, P. Oxy. 3523","Orsini and Clarysse, ETL 88 (2012), Table 1, p. 471"
+P93,GA P93,P93,fragment,insufficient_text,,False,400,499,3,14,0,0,0,,papyrus,"Florence, Istituto Papirologico 'G Vitelli', PSI Inv. 108",INTF Liste
+P95,GA P95,P95,fragment,insufficient_text,,False,200,224,7,54,5,1,2,,papyrus,"Florence, Biblioteca Laurenziana, PL II/31","Orsini and Clarysse, ETL 88 (2012), Table 1, p. 471"

@@ -9,10 +9,13 @@
 <meta property="og:description" content="Every place where the Greek manuscripts of the Gospel of John read differently, verse by verse.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://gospel-of-john-tc.vercel.app/">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#FBF8F1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1B1814" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23FBF8F1'/%3E%3Crect x='2' y='3' width='12' height='2' fill='%23C4643F'/%3E%3Crect x='2' y='7' width='8' height='2' fill='%238E2B1F'/%3E%3Crect x='2' y='11' width='10' height='2' fill='%23DE9F6E'/%3E%3C/svg%3E">
+<link rel="canonical" href="https://gospel-of-john-tc.vercel.app/">
+<meta property="og:image" content="https://gospel-of-john-tc.vercel.app/preview.png">
+<meta property="og:image:alt" content="Map of every verse of John, coloured by how much the manuscripts disagree">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="js/main.js"></script>
 </head>
@@ -22,13 +25,14 @@
   <a class="brand" href="#/">Unstable John</a>
   <nav aria-label="Main">
     <a href="#/" data-nav="overview">Map</a>
+    <a href="#/places" data-nav="places">Places</a>
     <a href="#/verses" data-nav="verses">Verses</a>
     <a href="#/manuscripts" data-nav="manuscripts">Manuscripts</a>
     <a href="#/method" data-nav="method">Method</a>
   </nav>
   <form id="jump" role="search">
-    <label class="sr" for="jumpq">Go to a verse</label>
-    <input id="jumpq" type="text" autocomplete="off" placeholder="Go to, e.g. 3:16"
+    <label class="sr" for="jumpq">Verse, word or manuscript</label>
+    <input id="jumpq" type="text" autocomplete="off" placeholder="3:16, word, or P66"
            aria-describedby="jumpmsg">
     <p id="jumpmsg" role="alert" hidden></p>
   </form>
