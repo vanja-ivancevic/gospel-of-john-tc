@@ -33,6 +33,7 @@ Reports and the site compute nothing themselves.
 | `ingest/apparatus.py` | TEI → tables `units readings attestation pick scored verse_omission` |
 | `ingest/editions.py` | base text word by word, SBLGNT reading at each place, accents |
 | `ingest/versions.py` | verses that Latin Gospel manuscripts have or lack |
+| `ingest/written.py` | what the first hand of a manuscript wrote, verse by verse, from its transcription |
 | `ingest/transcriptions.py` | copies that have 7:53–8:11 at another place; libraries, page numbers, commentaries |
 | `metrics/family_lists.py`, `families.py` | published lists; profile test; `witness_metadata`, `votes` |
 | `metrics/dates.py` | curated dates (`data/curated/dates.csv`), else the Liste; the John 5:4 date test |
@@ -43,6 +44,7 @@ Reports and the site compute nothing themselves.
 | `analysis/confounds.py` | regression and placement tests (parallels, sections) |
 | `analysis/stylometry.py` | register, and how far it depends on the manuscript |
 | `validate/` | gates: known passages and store counts, groups, robustness of the maps |
+| `validate/written.py`, `site/written.py` | those words against the collation; the files of “As written in” |
 | `report.py`, `site/export_data.py`, `pipeline.py` | writing and order of work |
 
 ## How the store reads the apparatus (get these right)
@@ -72,7 +74,7 @@ Reports and the site compute nothing themselves.
   versions (`report.for_readers`), the report the test figures. Quoted literature figures live in `data/curated/literature.json` with their source.
 - **Provenance over assertion.** Group labels carry `family_source`. Never mix listed and computed.
 - **Gates before claims.** No report or site file is written if a gate fails, and `export` refuses a store
-  that `results.json` was not computed from. Report nulls and small effects.
+  that `results.json` was not computed from, or a word that differs from the collation without a reason. Report nulls and small effects.
 - **Weigh, don't count.** The headline measure gives each group the same weight.
 - **Tests check rules and sources, not findings.** A test may not pin a result the data could change.
 - **Determinism.** Everything seeded; a rebuild is byte-identical. The store (`data/derived/`) is

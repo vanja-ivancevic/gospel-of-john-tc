@@ -15,13 +15,14 @@ last results, if the store is still the one they came from: `uv run python -m jo
 | `js/core.js` | loading, names of groups and kinds, references, dates in words, bars, tables |
 | `js/tip.js` | the one tooltip: anything with `data-tip`, and the nearest mark of a chart |
 | `js/dates.js` | the chart of dates and Byzantine readings |
+| `js/written.js` | “As written in” on the verse pages |
 | `js/overview.js`, `text.js`, `places.js`, `verses.js`, `manuscripts.js`, `method.js`, `find.js` | the pages |
 | `preview.png` | picture for shared links: the verse map |
 | `john/5/4/index.html` | plain page of one verse, one for each, without scripts |
 | `john/5/index.html`, `john/index.html` | the verses of a chapter, the chapters |
 | `sitemap.xml` | the front page and every page under `john/`; `robots.txt` names it |
 
-Addresses: `#/`, `#/john/5`, `#/john/5/4?u=2-10`, `#/verses?show=omit`, `#/manuscripts?group=f1`,
+Addresses: `#/`, `#/john/5`, `#/john/5/4?u=2-10`, `#/john/1/18?w=01`, `#/verses?show=omit`, `#/manuscripts?group=f1`,
 `#/ms/01?c=8&with=03`, `#/places?show=wording&c=5`, `#/find?q=love`, `#/method?s=dates`. Addresses from before the redesign redirect.
 
 ## Verse pages
@@ -66,3 +67,17 @@ group 0 printed, 1 other, 2 a third, null divided, `exact` as above, `title` of 
 
 **known.json** the places with a note: readings with their witnesses. **search.json** words of every verse:
 `en` English, `g` printed Greek, `x` other readings.
+
+**written/index.json** the manuscripts of “As written in”: `order`, `chapters` with a file, and `n` and `total` words by how they
+compare with the collation: `same`, `regularised` (the collation says it chose another form), `damaged`,
+`different`.
+
+**written/01/1.json** one manuscript and chapter, loaded when a reader picks the manuscript. `verses` by
+number: `copies` of the verse (032 has 6:54–55 twice), each with its page `p` (null where whole leaves before it are lost) and its tokens `t`, and
+`differs` with `w` the transcription, `c` the collation, `why`. A verse that is missing is lost or left out:
+see `omit` in the chapter file. A token is a word (`[lost letters]`, a dot under a damaged one) or
+punctuation as text, or an object: `t` `x` a short form and its full word, with `k` `n` for a sacred name or
+`d` for a number; `g` a gap in words; `p` the page that begins here, `in` if inside the word before;
+`a` words of the first hand with `c` corrections in order [siglum of the corrector, tokens], or the
+siglum alone where that hand went back to the first hand's text.
+Source: IGNTP transcriptions, CC BY 4.0.

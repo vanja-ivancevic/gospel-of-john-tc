@@ -38,7 +38,13 @@ document.addEventListener("click", e => {
   if (el) { if (owner === el && held) hide(); else { show(el.dataset.tip, el.getBoundingClientRect(), el, true); point(el, e); } }
   else if (held && !tip.contains(e.target) && !owner?.contains?.(e.target)) hide();
 });
-document.addEventListener("keydown", e => { if (e.key === "Escape") hide(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") return hide();
+  if ((e.key === "Enter" || e.key === " ") && e.target.matches?.("[role=button][data-tip]")) {     // as a button does
+    e.preventDefault();
+    e.target.click();
+  }
+});
 window.addEventListener("scroll", hide, { passive: true });
 window.addEventListener("hashchange", hide);
 

@@ -40,7 +40,7 @@ def analyse(corpus: dict) -> dict:
     from john_tc.analysis import changes, confounds, stylometry
     from john_tc.ingest import editions
     from john_tc.metrics import corrections, dates, diversity
-    from john_tc.validate import genealogy, interpolations, robustness
+    from john_tc.validate import genealogy, interpolations, robustness, written
 
     known = _step("known phenomena and store checks", interpolations.run)
     return {
@@ -56,6 +56,7 @@ def analyse(corpus: dict) -> dict:
         "confounds": _step("what goes with disagreement", confounds.run),
         "robustness": _step("other choices", robustness.run),
         "stylometry": _step("register", stylometry.run),
+        "written": _step("transcriptions against the collation", written.compare),
     }
 
 
@@ -63,10 +64,12 @@ def gates(results: dict) -> list[dict]:
     """The checks that must hold before anything is published."""
     from john_tc.config import load_config
     from john_tc.metrics.dates import five_four_passed
+    from john_tc.validate import written
 
     k, g, f = results["known"], results["genealogy"], results["five_four"]
     pa, support = k["pericope_adulterae"], g["clade_support"]
     failed = [n for n, ok in g["gates"].items() if not ok]
+    words, open_ = written.total(results["written"]), written.unexplained(results["written"])
     store, j54, maps = k["metric_checks"], k["john_5_4"], results["robustness"]
     return [
         dict(name="John 7:53–8:11 is the passage most often left out", passed=bool(pa["passed"]),
@@ -93,6 +96,11 @@ def gates(results: dict) -> list[dict]:
                     f"versions; the limit is {maps['threshold']}."),
         dict(name="The counts match the source files", passed=all(c["passed"] for c in store.values()),
              result=f"{sum(c['passed'] for c in store.values())} of {len(store)} checks on the store hold."),
+        dict(name="The words shown as written agree with the collation, or the page says why not",
+             passed=not open_,
+             result=f"Of {sum(words.values()):,} words in {len(results['written']['manuscripts'])} manuscripts, "
+                    f"{words['different']} differ."
+                    + (f" Without a reason: {'; '.join(open_)}." if open_ else " Each has its reason.")),
     ]
 
 

@@ -17,7 +17,10 @@ def _good() -> dict:
                       "clade_support": {"f1": {"exact": 1.0}, "f13": {"exact": 1.0}},
                       "negative_control": {"detected": True, "share": 0.4}},
         "five_four": {"n_omit": 13, "n_incl": 132, "p_value": 0.0001, "omitters_earlier": True},
-        "robustness": {"all_robust": True, "min_spearman": 0.9, "maps": [1, 2], "threshold": 0.8}}
+        "robustness": {"all_robust": True, "min_spearman": 0.9, "maps": [1, 2], "threshold": 0.8},
+        "written": {"stale": [], "manuscripts": {"01": {
+            "n": dict(same=9, regularised=0, damaged=0, different=1),
+            "differences": [dict(ref="1:1", written="α", collation="β", why="a slip")]}}}}
 
 
 def test_all_good_passes():
@@ -28,6 +31,7 @@ def test_all_good_passes():
     (("known", "pericope_adulterae", "passed"), False), (("known", "john_5_4", "passed"), False),
     (("known", "metric_checks", "a", "passed"), False), (("genealogy", "passed"), False),
     (("genealogy", "negative_control", "detected"), False), (("five_four", "p_value"), 0.5),
+    (("written", "manuscripts", "01", "differences", 0, "why"), None), (("written", "stale"), ["01 1:1"]),
     (("robustness", "all_robust"), False), (("five_four",), {"skipped": "too few dated witnesses"}),
 ])
 def test_each_gate_can_fail(path, value):

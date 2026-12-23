@@ -3,6 +3,7 @@ import {
   $, $$, load, esc, num, plural, witnesses, GROUPS, GROUP_NAME, KIND, ref, verseHref, step, witnessList, groupBar,
   groupKey, bySiglum, isEarly, wit, grp, ord, gloss, corrector, keeps, KEPT, tally, whoAreThey, shortName, SENSE,
 } from "./core.js";
+import { writtenSection, showWritten } from "./written.js";
 
 const CHANGE = {
   order: "word order", article: "article", connective: "connective", pronoun: "pronoun", small: "small words",
@@ -229,6 +230,7 @@ export async function verse(c, n, q) {
     <div><b>${num(m.d)}</b><span>differences per 100 words between groups (95% interval ${num(m.lo)}–${num(m.hi)}). The whole Gospel averages ${num(s.gospel.between)}.${m.thin ? ` <b class="thin-note">Little evidence:</b> ${esc(m.thin)}.` : ""}</span></div>
   </div>
   ${brief ? `<h2>Where the groups differ in wording</h2><ul class="brief">${brief}</ul>${wording.length > 4 ? `<p class="small quiet">${wording.length - 4} more below.</p>` : ""}` : ""}
+  ${writtenSection}
   <section class="readings"><div class="stick"><h2>Readings</h2>${groupKey()}</div>
   <p class="small quiet">Each bar shows how many manuscripts have a reading, coloured by group. Point at a bar, or tap it, for the numbers. Early manuscripts are in bold. A question mark after a number (P75?) means damaged letters and a probable reading. Words that differ from the printed text are underlined. English meanings are this project’s own working translations, with context in italics (<a href="#/method?s=english">more</a>). P and a number is a papyrus, 0 and a number a book in capital letters, a plain number a later one in small letters, L a book of church lessons.</p>
   ${whoAreThey()}
@@ -251,6 +253,7 @@ export async function verse(c, n, q) {
         await copy(asText(c, v, v.units.find(u => u.id === b.dataset.copy), wits));
         b.textContent = "copied"; setTimeout(() => { b.textContent = "copy"; }, 1500);
       });
+      showWritten(c, v, q.get("w"));
       $$(".fold").forEach(d => d.ontoggle = () => setPref(d.dataset.key, d.open));
       if (hit) {
         const el = document.getElementById(`u${hit.id}`);

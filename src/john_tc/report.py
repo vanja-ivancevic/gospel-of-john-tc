@@ -288,9 +288,9 @@ def build_report(r: dict, path: Path | None = None, db_path: Path | None = None)
 def write_all(r: dict) -> list[Path]:
     """The main report and the detailed ones beside it."""
     from john_tc.analysis import changes, confounds, stylometry
-    from john_tc.validate import genealogy, interpolations, robustness
+    from john_tc.validate import genealogy, interpolations, robustness, written
 
     return [genealogy.write_report(r["genealogy"]), interpolations.write_report(r["known"]),
             changes.write_report(r["changes"]), confounds.write_report(r["confounds"]),
             robustness.write_report(r["robustness"]), stylometry.write_report(r["stylometry"]),
-            build_report(r)]
+            written.write_report(r["written"]), build_report(r)]

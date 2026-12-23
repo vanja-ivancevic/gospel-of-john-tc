@@ -10,6 +10,7 @@ site/data/
   places.json        the places that matter most, one row each (drives the list of places)
   search.json        words of every verse, for the search box
   known.json         who reads what at the well-known places (for the manuscript pages)
+  written/           what seven manuscripts have, in their own spelling (site/written.py)
 site/downloads/      the same facts as CSV, with a data dictionary
 
 Everything shown on the site comes from these files, and every number in them from the store. Key
@@ -36,7 +37,8 @@ from john_tc.ingest.sigla import kind_of
 from john_tc.ingest.transcriptions import books, holdings
 from john_tc.metrics.corrections import correctors
 from john_tc.metrics.dates import load_curated
-from john_tc.site import verse_pages
+from john_tc.site import verse_pages, written
+from john_tc.validate.written import compare, unexplained
 
 KIND_WITH_CARD = {"split", "divided", "edition", "minor", "single"}
 LIST_LENGTH = 12        # rows in the overview lists
@@ -655,6 +657,10 @@ def export(results: dict, out_dir: Path | None = None, db_path: Path | None = No
     if results["store"] != fingerprint(db_path):
         raise SystemExit("The store has changed since reports/results.json was written, or its checks "
                          "failed. Run `python -m john_tc.pipeline`.")
+    words = compare(db_path)
+    if open_ := unexplained(words):
+        raise SystemExit("Words under “As written in” differ from the collation without a reason, nothing was written: "
+                         + "; ".join(open_))
     out_dir = out_dir or cfg.root / "site" / "data"
     (out_dir / "chapters").mkdir(parents=True, exist_ok=True)
     english = _json("data/raw/translations/web_john.json")["verses"]
@@ -671,7 +677,7 @@ def export(results: dict, out_dir: Path | None = None, db_path: Path | None = No
     files = {f"chapters/{ch['chapter']}.json": ch for ch in chapters}
     files |= {"verses.json": verses, "witnesses.json": witnesses, "places.json": place_rows(chapters),
               "known.json": known_rows(chapters), "search.json": search_rows(chapters),
-              "notes.json": _json("data/curated/notes.json")}
+              "notes.json": _json("data/curated/notes.json")} | written.files(words)
     top = summary(con, verses, witnesses, results, glosses)
     top["latin"] = {v: dict(lacks=len(x["lacks"]), has=x["has"]) for v, x in latin.items()}
     downloads(con, out_dir.parent / "downloads")
@@ -685,6 +691,7 @@ def export(results: dict, out_dir: Path | None = None, db_path: Path | None = No
     top["version"] = {"code": version("john-tc"), "data": digest[:10]}
     text["summary.json"] = json.dumps(top, ensure_ascii=False, separators=(",", ":"))
     for name, body in text.items():
+        (out_dir / name).parent.mkdir(parents=True, exist_ok=True)
         (out_dir / name).write_text(body, encoding="utf-8")
     for fn in ("john_witnesses.nex", "john_witnesses_characters.nex", "john_witnesses_nj.nwk"):
         src = cfg.path("reports") / "genealogy" / fn
