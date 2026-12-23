@@ -280,6 +280,16 @@ def test_export_refuses_results_from_another_store(site):
     assert not (site.parent / "never").exists()
 
 
+def test_export_refuses_a_difference_without_a_reason(site, monkeypatch):
+    from john_tc.site import export_data
+    r = json.loads((load_config().path("reports") / "results.json").read_text(encoding="utf-8"))
+    open_ = {"stale": [], "manuscripts": {"05": {"differences": [dict(ref="20:28", written="θς", collation="", why=None)]}}}
+    monkeypatch.setattr(export_data, "compare", lambda db: open_)
+    with pytest.raises(SystemExit, match="05 20:28: θς against nothing"):
+        export_data.export(r, site.parent / "never")
+    assert not (site.parent / "never").exists()
+
+
 def test_site_on_disk_is_the_exported_one(site):
     """site/data here is what the code writes today. In CI the pipeline has just written it; whether the
     committed files match is a separate step there."""

@@ -28,7 +28,7 @@ def _verse(tmp_path, inner, v="B04K1V1"):
 def test_letters_lost_damaged_and_missing(tmp_path):
     got = _verse(tmp_path, '<w>κλ<unclear>αι</unclear><supplied reason="lacuna">οντ</supplied>α\n<lb/>ς</w><pc>·</pc>'
                  '<w>τ<gap unit="char" extent="2"/></w><gap unit="verse" extent="rest"/>')
-    assert got == dict(p="f. 247r", t=["κλα\u0323ι\u0323[οντ]ας", "·", "τ[..]", dict(g=["rest", "verse"])])
+    assert got == dict(p="f. 247r", t=["κλα\u0323ι\u0323[οντ]ας", "·", "τ[..]", dict(g="rest of the verse lost")])
 
 
 def test_short_forms_keep_their_letters(tmp_path):
@@ -52,6 +52,46 @@ def test_pages_turn_where_they_turn(tmp_path):
                  '<w>αρ<pb n="3" type="page"/><seg type="margin"><fw>γ</fw></seg>χη</w><pb n="4" type="page"/></ab>')
     assert got[1, 1][0]["p"] == "p. 1"
     assert got[1, 2] == [dict(p="p. 2", t=["αρχη", {"p": "p. 3", "in": True}])]
+
+
+def _gaps(tmp_path, inner):
+    return [t if isinstance(t, str) else t["g"] for t in _verse(tmp_path, inner)["t"]]
+
+
+def test_gaps_are_worded_by_where_they_stand(tmp_path):
+    word, rest = "<w>εν</w>", '<gap unit="verse" extent="rest"/>'
+    assert _gaps(tmp_path, rest + word) == ["beginning of the verse lost", "εν"]
+    assert _gaps(tmp_path, word + rest) == ["εν", "rest of the verse lost"]
+    assert _gaps(tmp_path, word + rest + word) == ["εν", "part of the verse lost", "εν"]
+    assert _gaps(tmp_path, word + '<gap reason="witnessEnd"/>') == ["εν", "the manuscript breaks off here"]
+
+
+def test_neighbouring_gaps_are_one(tmp_path):
+    line = '<gap unit="line" extent="1"/>'
+    assert _gaps(tmp_path, "<w>εν</w>" + line * 3 + "<w>ην</w>") == ["εν", "3 lines lost", "ην"]
+    assert _gaps(tmp_path, "<w>εν</w>" + line * 2 + '<gap unit="line" extent="part"/><w>ην</w>')[1] == (
+        "2 lines and part of another lost")
+
+
+@pytest.mark.parametrize("gap", ['<gap/>', '<gap unit="leaf" extent="1"/>', '<gap unit="line" extent="some"/>'])
+def test_an_unknown_gap_stops_the_build(tmp_path, gap):
+    with pytest.raises(ValueError, match="unknown kind of gap"):
+        _verse(tmp_path, "<w>εν</w>" + gap)
+
+
+def test_every_correcting_hand_is_kept_in_order(tmp_path):
+    def rdg(hand, word, kind="corr"):
+        return f'<rdg type="{kind}" hand="{hand}">' + (f"<w>{word}</w>" if word else "") + "</rdg>"
+    got = _verse(tmp_path, "<w>εν</w><app>" + rdg("firsthand", "ην", "orig") + rdg("correctorca", "εστιν")
+                 + rdg("correctorcb2", "ην") + "</app>")["t"][1]
+    assert got == dict(a=["ην"], c=[["01Cca", ["εστιν"]], ["01Ccb2"]])          # the second restored the text
+
+
+def test_no_page_is_named_for_a_verse_that_began_on_a_lost_one(tmp_path):
+    verse = '<ab n="B04K{}V{}"><w>εν</w></ab>'.format
+    body = '<pb n="1" type="page"/>' + verse(1, 1) + verse(1, 2) + '<ab n="B04K{}V{}"><gap unit="verse" extent="rest"/><w>ην</w></ab>'
+    assert _write(tmp_path, body.format(1, 3))[1, 3][0]["p"] == "p. 1"
+    assert _write(tmp_path, body.format(3, 3))[3, 3][0]["p"] is None
 
 
 def _plain(text):
@@ -115,6 +155,35 @@ def test_the_comparison_notices_a_wrong_word():
     assert kinds(*good[:3]).count("different") == 1
     assert kinds(*good[:3], ("*γοσ", False))[-1] == "damaged"
     assert kinds(*good[:3], ("*γον", False))[-1] == "different"
+
+
+def test_r_excuses_only_sounds_and_listed_slips():
+    """A word of similar shape inside a regularised reading is still another word."""
+    words = frozenset(["εκαθεζετο", "εκαθαρεν", "ημασ", "υμασ", "εγραψεν", "τον", "το"])
+
+    def kind(own, cited, *others):
+        (k, _, _), = check.pair(check._own(own), [check.Cited(check._pattern(cited), True, others)], words)
+        return k
+    assert kind("εκαθαρεν", "εκαθεζετο") == "different"
+    assert kind("εκλαυσε", "εκαθεζετο") == "different"
+    assert kind("ημας", "υμας") == "different"
+    assert kind("το", "τον") == "different"                    # both are words of the collation
+    for slip in ("εγραψε", "εγραψαιν", "εγγραψεν", "εγρψεν", "εγραγραψεν", "εγρα"):
+        assert kind(slip, "εγραψεν") == "regularised", slip
+
+
+def test_a_word_that_fits_another_reading_better_needs_a_reason():
+    def kind(own, cited, *others):
+        (k, _, _), = check.pair(check._own(own), [check.Cited(cited, True, others)])
+        return k
+    assert kind("γεινομενης", "γενομενησ") == "regularised"
+    assert kind("γεινομενης", "γενομενησ", "γινομενησ") == "different"
+    assert kind("αλλα", "αλλ", "αλλα") == "different"
+
+
+def test_the_collation_brings_the_other_readings_of_the_place(store):
+    word, = [c for c in check.cited_words(store, "03")[21, 4, ""] if c.text == "γενομενησ"]
+    assert word.regularised and "γινομενησ" in word.others and "γενομενησ" not in word.others
 
 
 def test_a_reason_without_a_difference_is_noticed(result):

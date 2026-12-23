@@ -62,6 +62,13 @@ validation:
   known_interpolations: [B04K5V4]      # angel troubling the water (omitted by earliest MSS)
   known_max_rank: 25                   # 5:4 must rank at least this high among all verses by omission
   gap_departure_max: 0.2               # median departure where the base prints nothing: near 0 if right
+  # Words the collation marks as regularised (r) pass against the transcription without a reason only if they
+  # sound alike or show one of these slips, and no other reading of the place fits the manuscript better
+  # (validate/written.py). one_letter, repeated and unfinished count only where the result is no word.
+  regularised:
+    sounds: [[αι, ε], [ει, ι], [οι, υ], [η, ι], [ω, ο]]
+    assimilated: [[νβ, μβ], [νπ, μπ], [νφ, μφ], [νμ, μμ], [νκ, γκ], [νγ, γγ], [νχ, γχ], [νλ, λλ]]
+    slips: [nu_or_elision, doubled, one_letter, repeated, unfinished]
   min_unit_coverage: 0.5               # a scored unit has at least this share of its verse's witnesses
   # Support counted straight from the XML in data/raw/ecm/positive, first hands only, one count per
   # manuscript, by a separate script that shares no code with the ingest. Overlay base support counts

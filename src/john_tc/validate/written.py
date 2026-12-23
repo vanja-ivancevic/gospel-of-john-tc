@@ -4,7 +4,8 @@ The transcriptions and the collation were published apart. Each word of the firs
 word the collation cites for that hand in the same verse, and every pair falls under one of these:
 
     same         the same letters, once short forms are spelled out
-    regularised  another form, where the collation marks its own reading as regularised (`r`)
+    regularised  the collation marks its reading as regularised (`r`), and the word sounds alike or shows a
+                 slip listed in config.yaml, while no other reading of the place fits it better
     damaged      letters are missing on one side, and those that are left fit the other
     different    anything else, and any word that only one side has
 
@@ -24,7 +25,7 @@ from typing import NamedTuple
 import duckdb
 
 from john_tc.config import load_config
-from john_tc.ingest.editions import plain
+from john_tc.ingest.editions import fold, plain
 from john_tc.ingest.written import NU_BAR, read, short_forms
 
 _REASONS = "data/curated/written_differences.json"
@@ -45,6 +46,7 @@ class Cited(NamedTuple):
     """A word of the collation."""
     text: str                    # '*' where the collation has a gap
     regularised: bool
+    others: tuple[str, ...] = ()           # words that only other readings of the place have
 
 
 def _pattern(text: str) -> str:
@@ -88,14 +90,45 @@ def _alike(a: str, b: str) -> float:
     return SequenceMatcher(None, a, b, autojunk=False).ratio()
 
 
+@cache
 def _sound(word: str) -> str:
     """Letters that sounded alike to the copyists written alike."""
-    for a, b in (("αι", "ε"), ("ει", "ι"), ("οι", "υ"), ("η", "ι"), ("ω", "ο")):
+    rules = load_config()["validation"]["regularised"]
+    for a, b in rules["assimilated"] + rules["sounds"]:
         word = word.replace(a, b)
     return word
 
 
-def _kind(own: tuple[Own, ...], cited: tuple[Cited, ...]) -> str | None:
+@cache
+def _slip(a: str, b: str, words: frozenset[str]) -> bool:
+    """Is `a` the word `b` with one of the slips listed in config.yaml? `words` are those of the collation."""
+    long, short = (a, b) if len(a) > len(b) else (b, a)
+    slips = {
+        "nu_or_elision": lambda: _sound(fold(a)) == _sound(fold(b)),
+        "doubled": lambda: re.sub(r"(.)\1", r"\1", _sound(a)) == re.sub(r"(.)\1", r"\1", _sound(b)),
+        "one_letter": lambda: a not in words and len(long) - len(short) == 1 and any(
+            long[:i] + long[i + 1:] == short for i in range(len(long))),
+        "repeated": lambda: a not in words and any(
+            a[i:i + k] == a[i + k:i + 2 * k] and a[:i] + a[i + k:] == b
+            for k in range(1, len(a) // 2 + 1) for i in range(len(a) - 2 * k + 1)),
+        "unfinished": lambda: a not in words and 1 < len(a) < len(b) and b.startswith(a),
+    }
+    return any(slips[s]() for s in load_config()["validation"]["regularised"]["slips"])
+
+
+def _fit(a: str, b: str, words: frozenset[str]) -> tuple[int, float]:
+    """How well a word of the manuscript fits a word of the collation. 0 is no fit that passes by itself."""
+    rank = 3 if a == b else 2 if _sound(a) == _sound(b) else 1 if _slip(a, b, words) else 0
+    return rank, _alike(a, b)
+
+
+@cache
+def _regularised(a: str, cited: Cited, words: frozenset[str]) -> bool:
+    fit = _fit(a, cited.text, words)
+    return fit[0] > 0 and all(_fit(a, o, words) <= fit for o in cited.others)
+
+
+def _kind(own: tuple[Own, ...], cited: tuple[Cited, ...], words: frozenset[str]) -> str | None:
     """How words of ours answer words of the collation; None if they do not."""
     text = " ".join(c.text for c in cited)
     if len(own) == 1 and "*" not in text and text in own[0].words:
@@ -107,14 +140,14 @@ def _kind(own: tuple[Own, ...], cited: tuple[Cited, ...]) -> str | None:
     elif len(own) == 1 and "*" in own[0].words[0] and _compatible(own[0].words[0], theirs):
         return "damaged"
     if len(own) == len(cited) == 1 and cited[0].regularised:
-        a = own[0].words[0]
-        if _alike(a, text) >= 0.5 or _sound(a) == _sound(text):
+        if _regularised(own[0].words[0], cited[0], words):
             return "regularised"
     return None
 
 
-def pair(own: list[Own], cited: list[Cited]) -> list[tuple[str, list[Own], list[Cited]]]:
-    """The cheapest pairing of the two rows of words, in order."""
+def pair(own: list[Own], cited: list[Cited], words: frozenset[str] = frozenset()
+         ) -> list[tuple[str, list[Own], list[Cited]]]:
+    """The cheapest pairing of the two rows of words, in order. `words`: the vocabulary of the collation."""
     n, m = len(own), len(cited)
     best: list[list] = [[(0.0, None)] * (m + 1) for _ in range(n + 1)]
     for i in range(n + 1):
@@ -129,14 +162,14 @@ def pair(own: list[Own], cited: list[Cited]) -> list[tuple[str, list[Own], list[
             if i and j:
                 missing = "*" in own[i - 1].words[0] or " " in own[i - 1].words[0]
                 for b in range(1, min(j, _SPAN if missing else 1) + 1):
-                    if kind := _kind((own[i - 1],), tuple(cited[j - b:j])):
+                    if kind := _kind((own[i - 1],), tuple(cited[j - b:j]), words):
                         ways.append((best[i - 1][j - b][0] + _COST[kind], kind, 1, b))
                 if "*" in cited[j - 1].text:
                     for a in range(2, min(i, _SPAN) + 1):
-                        if _kind(tuple(own[i - a:i]), (cited[j - 1],)):
+                        if _kind(tuple(own[i - a:i]), (cited[j - 1],), words):
                             ways.append((best[i - a][j - 1][0] + _COST["damaged"], "damaged", a, 1))
                 like = _alike(own[i - 1].words[0], cited[j - 1].text)
-                ways.append((best[i - 1][j - 1][0] + 1.9 - like, "different", 1, 1))
+                ways.append((best[i - 1][j - 1][0] + 1.6 - like, "different", 1, 1))
             if ways:
                 cost, *step = min(ways, key=lambda w: w[0])
                 best[i][j] = (cost, step)
@@ -155,30 +188,45 @@ def cited_words(con, ga: str) -> dict[tuple[int, int, str], list[Cited]]:
     rows: dict[tuple[int, int, str], list] = {}
     for c, v, place, *row in con.execute("""
             SELECT u.chapter, u.verse, a.place, u.app_from::INT, u.app_to::INT, u.is_overlay, r.reading_text,
-                   r.reading_type, a.regularised
+                   r.reading_type, a.regularised, u.app_id, r.reading_group
             FROM attestation a JOIN readings r USING (app_id, reading_id) JOIN units u USING (app_id)
             WHERE u.app_type='main' AND a.hand='firsthand' AND a.base_ga=?
             ORDER BY u.chapter, u.verse, a.place, u.app_from, u.app_to""", [ga]).fetchall():
         rows.setdefault((c, v, place), []).append(row)
+    readings: dict[str, list] = {}
+    for app, group, text in con.execute("""SELECT app_id, reading_group, reading_text FROM readings
+            WHERE status='text' AND reading_type IS DISTINCT FROM 'subreading' ORDER BY app_id, reading_id""").fetchall():
+        readings.setdefault(app, []).append((group, text))
+
+    def others(app: str, group: str, text: str) -> tuple[str, ...]:
+        own = {_pattern(w) for w in text.split()}
+        return tuple(sorted({plain(w) for g, t in readings[app] if g != group and t != "om" for w in t.split()} - own))
     out = {}
     for key, units in rows.items():
         wide = [(a, b) for a, b, over, *_ in units if over]
-        out[key] = [Cited(_pattern(w), regular) for a, b, over, text, kind, regular in units
+        out[key] = [Cited(_pattern(w), regular, others(app, group, text) if regular else ())
+                    for a, b, over, text, kind, regular, app, group in units
                     if (over or not any(x <= a and b <= y for x, y in wide))
                     and kind not in ("om", "om_verse") and text != "om"
                     for w in _LOST.sub("*", text).split()]
     return out
 
 
+def vocabulary(con) -> frozenset[str]:
+    """Every word of the edited readings of the collation."""
+    return frozenset(plain(w) for (t,) in con.execute("""SELECT DISTINCT reading_text FROM readings
+        WHERE status='text' AND reading_type IS DISTINCT FROM 'subreading'""").fetchall() for w in t.split())
+
+
 def _final(text: str) -> str:
     return re.sub(r"σ(?=\s|$)", "ς", text)
 
 
-def differences(own: list[Own], cited: list[Cited]) -> tuple[Counter, list[tuple], list[tuple]]:
+def differences(own: list[Own], cited: list[Cited], words: frozenset[str] = frozenset()) -> tuple[Counter, list[tuple], list[tuple]]:
     """Words of each kind, the differences (neighbouring ones joined) and the regularised words."""
     n, found, regular = Counter(), [], []
     run: list = []
-    for kind, a, b in [*pair(own, cited), ("end", [], [])]:
+    for kind, a, b in [*pair(own, cited, words), ("end", [], [])]:
         if kind == "different":
             run.append((a, b))
             continue
@@ -204,7 +252,7 @@ def compare(db_path: Path | None = None) -> dict[str, dict]:
         known[key] += 1
         reasons[key] = given["reasons"].get(p["why"], p["why"])
     con = duckdb.connect(str(db_path or load_config().path("collation_db")), read_only=True)
-    out = {}
+    out, words = {}, vocabulary(con)
     for ga in load_config()["dashboard"]["as_written"]:
         ours, theirs = read(ga), cited_words(con, ga)
         n, found, regular = Counter(), [], []
@@ -212,7 +260,7 @@ def compare(db_path: Path | None = None) -> dict[str, dict]:
             for i, passage in enumerate(ours.get((c, v)) or [dict(t=[])]):
                 own = [w for t in passage["t"] for w in _own(t)]
                 cited = theirs.get((c, v, str(i + 1))) or theirs.get((c, v, ""), [])
-                a, b, s = differences(own, cited)
+                a, b, s = differences(own, cited, words)
                 n += a
                 regular += [(f"{c}:{v}", *x) for x in s]
                 for w, t in b:
@@ -244,7 +292,7 @@ def write_report(result: dict, path: Path | None = None) -> Path:
            f"The verse pages show what the first hand of {len(result['manuscripts'])} manuscripts wrote, taken from "
            "the IGNTP transcriptions. Every word was compared with the reading the collation cites for the same "
            f"hand. Of {words:,} words, {n['same']:,} ({n['same'] / words:.1%}) are the same, "
-           f"{n['regularised']:,} have another form where the collation says it regularised its own, "
+           f"{n['regularised']:,} sound alike or show a small slip where the collation says it regularised its reading, "
            f"{n['damaged']:,} are damaged and fit as far as they can be read, and {n['different']:,} differ. "
            "Every difference is listed below with its reason.", "",
            "| manuscript | same | regularised | damaged | different |", "|--|--:|--:|--:|--:|"]
@@ -255,8 +303,10 @@ def write_report(result: dict, path: Path | None = None) -> Path:
             f"{d['why'] or 'NOT EXPLAINED'} |" for ga, m in result["manuscripts"].items() for d in m["differences"]]
     out += ["", "## Regularised words", "",
             "The collation marks these readings with r: it gives a form it chose, and the manuscript has another. "
-            "Forms that sounded alike (ει and ι, αι and ε, and so on) are only counted. The others are slips, "
-            "unfinished words and other endings.", ""]
+            "Forms that sounded alike (ει and ι, αι and ε, and so on) are only counted. The others show one of a "
+            "closed list of slips: a missing or added final ν or last vowel, a letter doubled, dropped or added, "
+            "letters written twice, a word left unfinished. No other reading of the place fits them better. "
+            "Every other form or word stands above with its reason.", ""]
     for ga, m in result["manuscripts"].items():
         other = [x for x in m["regularised"] if not x[3]]
         out += [f"**{ga}**: {len(m['regularised']) - len(other)} sounded alike. The other {len(other)}, manuscript "

@@ -63,10 +63,11 @@ compare with the collation: `same`, `regularised` (the collation says it chose a
 `different`.
 
 **written/01/1.json** one manuscript and chapter, loaded when a reader picks the manuscript. `verses` by
-number: `copies` of the verse (032 has 6:54–55 twice), each with its page `p` and its tokens `t`, and
+number: `copies` of the verse (032 has 6:54–55 twice), each with its page `p` (null where whole leaves before it are lost) and its tokens `t`, and
 `differs` with `w` the transcription, `c` the collation, `why`. A verse that is missing is lost or left out:
 see `omit` in the chapter file. A token is a word (`[lost letters]`, a dot under a damaged one) or
 punctuation as text, or an object: `t` `x` a short form and its full word, with `k` `n` for a sacred name or
-`d` for a number; `g` a gap [how much, unit]; `p` the page that begins here, `in` if inside the word before;
-`a` words of the first hand with `c` corrections [siglum of the corrector, tokens].
+`d` for a number; `g` a gap in words; `p` the page that begins here, `in` if inside the word before;
+`a` words of the first hand with `c` corrections in order [siglum of the corrector, tokens], or the
+siglum alone where that hand went back to the first hand's text.
 Source: IGNTP transcriptions, CC BY 4.0.
