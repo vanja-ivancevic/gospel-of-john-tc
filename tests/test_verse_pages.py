@@ -6,6 +6,8 @@ import re
 from html import unescape
 from html.parser import HTMLParser
 from pathlib import Path
+from shutil import which
+from subprocess import run
 from xml.etree import ElementTree
 
 import pytest
@@ -221,8 +223,12 @@ def test_a_phrase_kept_only_as_a_whole_carries_no_meaning(pages):
     assert seen                                          # the case exists, so the rule is tested
 
 
+def _hands(data):
+    return {w["ga"]: w["hands_when"] for w in data["witnesses"] if "hands_when" in w}
+
+
 def test_correctors_are_named_in_words(data):
-    hands = {w["ga"]: {h["hand"]: h.get("when") for h in w["hands"]} for w in data["witnesses"] if "hands" in w}
+    hands = _hands(data)
 
     def say(raw):
         return vp.corrector(raw, hands)[1:]
@@ -297,3 +303,36 @@ def test_folds_open_in_print(pages):
     css = (_live() / "style.css").read_text(encoding="utf-8").split("@media print")[1]
     assert ".plain details::details-content{content-visibility:visible" in css
     assert all('class="plain"' in html for _, _, html, _ in pages)
+
+
+_ASK_CORE_JS = """
+import { readFileSync } from "node:fs";
+const { core, witnesses, sigla } = JSON.parse(readFileSync(0, "utf8"));
+globalThis.document = { querySelector: () => null, querySelectorAll: () => [] };
+globalThis.fetch = async () => ({ ok: true, json: async () => witnesses });
+const js = await import("data:text/javascript;base64," + Buffer.from(core).toString("base64"));
+await js.witnesses();
+console.log(JSON.stringify(sigla.map(x => { const c = js.corrector(x); return [c.ga, c.own, c.text]; })));
+"""
+
+
+@pytest.mark.skipif(not which("node"), reason="node is not installed")
+def test_both_kinds_of_page_name_every_corrector_alike(data):
+    """core.js names correctors on the interactive pages, verse_pages.py on the plain ones."""
+    sigla = sorted({x for ch in data["chapters"] for v in ch["verses"] for u in v["units"] for r in u["r"]
+                    for x in r.get("c", [])})
+    assert sigla
+    said = run(["node", "--input-type=module", "-e", _ASK_CORE_JS], capture_output=True, text=True, check=True,
+               encoding="utf-8", input=json.dumps(dict(
+                   core=(_live() / "js" / "core.js").read_text(encoding="utf-8"),
+                   witnesses=data["witnesses"], sigla=sigla))).stdout
+    there = [(ga, own, unescape(re.sub("<.*?>", "", text))) for ga, own, text in json.loads(said)]
+    assert dict(zip(sigla, there)) == {x: vp.corrector(x, _hands(data)) for x in sigla}
+
+
+def test_every_dated_hand_carries_its_date(data):
+    """Also one that changed no scored place, such as J1 in Codex Bezae, who supplied words left out at 15:3."""
+    from john_tc.metrics.corrections import correctors
+    for (ga, hand), k in correctors().items():
+        raw = ga + hand
+        assert vp.corrector(raw, _hands(data))[2] == f"{ga} (hand {hand}, {k['when']})"

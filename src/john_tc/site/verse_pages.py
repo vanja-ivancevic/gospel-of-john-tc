@@ -100,7 +100,7 @@ class Context:
     """What the readings of every verse need: which copies are early, and the hands that corrected them."""
     early: set[str]
     until: int                                         # the last year that counts as early
-    hands: dict[str, dict]                             # manuscript -> hand -> when it worked, or None
+    hands: dict[str, dict]                             # manuscript -> hand -> when it worked, if known
 
 
 @dataclass(frozen=True)
@@ -425,7 +425,7 @@ def write(site: Path, chapters: list[dict], verses: list[dict], witnesses: list[
     shell = Shell.read(load_config().root / "site" / "index.html")
     until = top["early_until"]
     ctx = Context({w["ga"] for w in witnesses if w["mid"] is not None and w["mid"] <= until}, until,
-                  {w["ga"]: {h["hand"]: h.get("when") for h in w["hands"]} for w in witnesses if "hands" in w})
+                  {w["ga"]: w["hands_when"] for w in witnesses if "hands_when" in w})
     text = {(ch["chapter"], v["v"]): v for ch in chapters for v in ch["verses"]}
     pages = {"/john/": contents_page(shell, top["chapters"])}
     for ch in top["chapters"]:

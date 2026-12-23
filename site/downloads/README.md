@@ -46,7 +46,7 @@ or use the column `siglum` (`GA 01`).
   that appear under no other reading. On a longer stretch (`is_overlay`) that number counts the
   manuscripts that do not change the stretch as a whole. They can differ inside it, at the smaller places.
 - `uncertain`: manuscripts among them whose letters are damaged, so that the reading is probable only.
-- Lectionaries whose lessons disagree at a place are left out there.
+- Manuscripts that have the passage more than once, with different readings, are left out there.
 
 ## witnesses.csv: one row per witness
 

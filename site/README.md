@@ -56,7 +56,7 @@ The printed reading has no `w`: its witnesses are those in `present` and in no o
 `early` `late` `mid` dates, `diag` places that tell the groups apart, `byz` `alx` how often it takes each
 side, `placed` enough of them, `verses`, `ch` verses per chapter, `near` closest witnesses with an interval
 `lo` `hi`, `dated` source of a curated date, `alone` readings no other copy has and `alone_vid` how many of
-them are uncertain, `hands` correctors, `fixed` exchanges by other hands [to Byzantine, to Alexandrian],
+them are uncertain, `hands` correctors, `hands_when` the published dates of hands, `fixed` exchanges by other hands [to Byzantine, to Alexandrian],
 `kept` library, `doc` INTF number, `file` transcription in this repository, `pages` where each chapter
 begins, `commentary`, `note`.
 
