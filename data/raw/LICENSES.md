@@ -19,6 +19,9 @@ terms its makers gave it. The files are unchanged copies unless a row says other
 `data/curated/` is this project's own work. Its facts come from the sources each file names: dates from
 published studies, the Digital Corpus of Literary Papyri (CC BY 3.0), Pinakes (IRHT) and library catalogues
 (`dates.csv`, one source per row); dates of correctors from the IGNTP edition of the majuscules
-(`correctors.csv`). The English meanings in `glosses.json` were drafted and checked by an AI model.
+(`correctors.csv`). `site/data/written/` holds the words of seven IGNTP transcriptions (CC BY 4.0),
+rearranged by verse, with short forms spelled out from `short_forms.json`. The English
+meanings in `glosses.json` were drafted and checked by an AI model, which also wrote `short_forms.json` and
+`written_differences.json`.
 
 CC BY-NC material makes everything derived from it here non-commercial, including `site/data/`.

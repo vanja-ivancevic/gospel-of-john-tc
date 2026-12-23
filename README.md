@@ -83,7 +83,7 @@ site/                    static site; site/data and site/downloads are generated
 | Source | Used for | Licence |
 |---|---|---|
 | Parker, Morrill & Schmid, [*An Apparatus of the Greek Manuscripts for the Editio Critica Maior of the Gospel of John*](https://epapers.bham.ac.uk/id/eprint/3277/) (2016), © IGNTP | everything | CC BY-NC 2.5 |
-| IGNTP transcriptions, Greek and Latin | links, Latin evidence, Byzantine reference set | CC BY 4.0; the Byzantine and Family 1 sets CC BY-NC-SA |
+| IGNTP transcriptions, Greek and Latin | the text of seven manuscripts on the verse pages, links, Latin evidence, Byzantine reference set | CC BY 4.0; the Byzantine and Family 1 sets CC BY-NC-SA |
 | [MorphGNT / SBLGNT](https://github.com/morphgnt/sblgnt) | accents, word classes, style, second edition | see `data/raw/LICENSES.md` |
 | INTF *Kurzgefasste Liste* | manuscript dates | INTF |
 | Orsini and Clarysse 2012, Orsini 2019, DCLP, Pinakes, library catalogues | finer dates, one source per row in `data/curated/dates.csv` | the authors named there |

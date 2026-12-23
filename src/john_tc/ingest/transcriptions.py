@@ -107,6 +107,11 @@ def holdings(folder: Path | None = None) -> dict[str, str]:
     return {ga: at for ga, at in (out | fixed).items() if at}
 
 
+def page_label(pb: etree._Element) -> str | None:
+    """`f. 247r` for a leaf, `p. 2` for a page, None where the transcription gives no number."""
+    return f"{'f.' if pb.get('type') == 'folio' else 'p.'} {pb.get('n')}" if pb.get("n") else None
+
+
 def books(folder: Path | None = None) -> dict[str, dict]:
     """witness -> pages: [page on which its text of each chapter begins, or None], and commentary: whether
     passages of explanation stand between the text (at least corpus.commentary_marks of them are marked).
@@ -118,7 +123,7 @@ def books(folder: Path | None = None) -> dict[str, dict]:
         page, marks = None, 0
         for el in etree.parse(str(f)).getroot().iter(T + "pb", T + "ab", T + "note"):
             if el.tag == T + "pb":
-                page = f"{'f.' if el.get('type') == 'folio' else 'p.'} {el.get('n')}" if el.get("n") else None
+                page = page_label(el)
             elif el.tag == T + "note":
                 marks += el.get("type") == "commentary"
             elif m := re.fullmatch(r"B04K(\d+)V\d+", el.get("n") or ""):

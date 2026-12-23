@@ -33,6 +33,7 @@ Reports and the site compute nothing themselves.
 | `ingest/apparatus.py` | TEI → tables `units readings attestation pick scored verse_omission` |
 | `ingest/editions.py` | base text word by word, SBLGNT reading at each place, accents |
 | `ingest/versions.py` | verses that Latin Gospel manuscripts have or lack |
+| `ingest/written.py` | what the first hand of a manuscript wrote, verse by verse, from its transcription |
 | `ingest/transcriptions.py` | copies that have 7:53–8:11 at another place; libraries, page numbers, commentaries |
 | `metrics/family_lists.py`, `families.py` | published lists; profile test; `witness_metadata`, `votes` |
 | `metrics/dates.py` | curated dates (`data/curated/dates.csv`), else the Liste; the John 5:4 date test |
@@ -43,6 +44,7 @@ Reports and the site compute nothing themselves.
 | `analysis/confounds.py` | regression and placement tests (parallels, sections) |
 | `analysis/stylometry.py` | register, and how far it depends on the manuscript |
 | `validate/` | gates: known passages and store counts, groups, robustness of the maps |
+| `validate/written.py`, `site/written.py` | those words against the collation; the files of “As written in” |
 | `report.py`, `site/export_data.py`, `pipeline.py` | writing and order of work |
 
 ## How the store reads the apparatus (get these right)

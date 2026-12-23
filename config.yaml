@@ -6,7 +6,7 @@ paths:
   ecm_positive: data/raw/ecm/positive   # every witness cited at every reading
   ecm_negative: data/raw/ecm/negative   # only divergent witnesses; a cross-check in the tests
   byzantine: data/raw/Byzantine_john_transcriptions   # membership of the IGNTP Byzantine set
-  transcriptions: data/raw/IGNTP_greek_john_transcriptions   # full texts; a cross-check in the tests
+  transcriptions: data/raw/IGNTP_greek_john_transcriptions   # full texts: "As written in", pages, a cross-check
   latin: data/raw/Latin_john_transcriptions
   morphgnt: data/raw/morphgnt           # SBLGNT with word classes and dictionary forms
   collation_db: data/derived/collation.duckdb         # gitignored, rebuilt by the pipeline
@@ -210,5 +210,6 @@ dashboard:
   chart_early: 700             # the caption of the date chart counts copies earlier than this...
   chart_unplaced: 900          # ...and copies earlier than this with too little text to place
   lost_min_verses: 100         # early copies with this many verses are named where their page is lost
+  as_written: [P66, P75, "01", "03", "04", "05", "032"]   # manuscripts whose own words the verse pages show
   heat_breaks: [0.0, 2.0, 4.0, 7.0, 10.0]  # upper edges of the colour bins, places per 100 words
   omit_breaks: [0, 1, 4, 9, 19]            # the same for the number of manuscripts that leave a verse out

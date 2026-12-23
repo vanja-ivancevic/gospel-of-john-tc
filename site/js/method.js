@@ -1,12 +1,12 @@
 import { $, load, esc, num } from "./core.js";
 import { md } from "./overview.js";
 
-const PARTS = { material: "The material", english: "The English", measured: "What is measured", groups: "The groups", numbers: "Manuscript numbers",
+const PARTS = { material: "The material", written: "As written in", english: "The English", measured: "What is measured", groups: "The groups", numbers: "Manuscript numbers",
   dates: "Dates", checks: "Checks", results: "More results", limits: "Limits", download: "Download", cite: "How to cite", sources: "Sources" };
 const h2 = k => `<h2 id="${k}">${PARTS[k]}</h2>`;
 
 export async function method(q) {
-  const s = await load("summary.json"), c = s.corpus, g = s.gospel;
+  const [s, own] = await Promise.all([load("summary.json"), load("written/index.json")]), c = s.corpus, g = s.gospel;
   const n = x => x.toLocaleString("en");
   const links = Object.entries(PARTS).map(([k, n]) => `<a href="#/method?s=${k}">${n}</a>`).join("");
   const html = `<h1>Method and sources</h1>
@@ -17,6 +17,10 @@ export async function method(q) {
   <p>The basis is the initial collation for the <i>Editio Critica Maior</i> of John by D. C. Parker, B. Morrill and U. Schmid for the International Greek New Testament Project (version 1.0, 2016). The editors have a revision in progress and have not published an initial text for John. The collation cites ${c.manuscripts} manuscripts, ${c.witnesses} witnesses when later replacement leaves are counted apart: ${n(c.citations)} citations at ${n(c.units_main)} places.</p>
   <p>${esc(s.selection)}</p>
   <p>The printed text is the base text of the collation: NA28, with the addition of 5:3b–4, which NA28 gives only in its apparatus. Accents come from the SBL Greek New Testament where both have the same word. Variant readings have none, as in the collation.</p>
+
+  ${h2("written")}
+  <p>Verse pages can show the verse as the first hand of ${own.order.length} manuscripts wrote it: ${own.order.join(", ")}. The words come from the transcriptions of the International Greek New Testament Project (CC BY 4.0). Spelling, short forms and punctuation stay as they are there. Letters in brackets are lost and were supplied by the editors, a dot stands under a damaged letter, and corrections are marked with the hand that made them. Line ends, running titles and signs in the margin are left out. The full words behind short forms such as <span class="gk" lang="grc">θς</span> were added for this site.</p>
+  <p>The transcriptions and the collation were published apart, so each word was compared with the collation’s reading for the same hand. Of ${n(Object.values(own.total).reduce((a, b) => a + b))} words, ${n(own.total.same)} are the same. At ${n(own.total.regularised)} the collation says that it gives a regular form in place of the manuscript’s spelling or slip. ${n(own.total.damaged)} are damaged and fit as far as they can be read. The remaining ${n(own.total.different)} differ. The collation passes over many slips of the pen and words written twice, for example. The verse page gives a reason for each, and <a href="https://github.com/vanja-ivancevic/gospel-of-john-tc/blob/main/reports/analysis/AS_WRITTEN.md">a report</a> lists them all. An AI model (Claude) wrote these reasons and the list of short forms after comparing the two sources. No scholar of Greek has reviewed them.</p>
 
   ${h2("english")}
   <p>The verse translation is the World English Bible. Its New Testament follows the later majority text, so at some variants, 3:13 for one, it translates a reading other than the Greek printed above it. Verse pages say where.</p>

@@ -210,6 +210,22 @@ h1 .sub{display:inline-block}
 .thin-note{display:inline;font:600 var(--s2) var(--sans)}
 .facts b.thin-note{display:inline;font:600 var(--s2)/1.4 var(--sans)}
 
+/* as written in */
+.hands{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.hands b{font-weight:600}
+.hands [aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.hands .none{border-style:dashed;color:var(--ink-2);background:none}
+.hands .none[aria-pressed=true]{background:var(--ink-2);color:var(--paper)}
+.text.hand{font-size:1.4rem;line-height:1.9;margin:.75rem 0}
+.short,.fix{border-bottom:1px dotted var(--ink-2)}
+.fix{border-bottom:2px solid var(--rubric)}
+.hand [role=button]{cursor:pointer}.hand [role=button]:hover{background:var(--h1)}
+.over{text-decoration:overline;text-decoration-thickness:1px}
+.lost{font:italic var(--s2) var(--sans);color:var(--ink-2)}
+.page{font:500 var(--s1)/1.3 var(--sans);color:var(--ink-2);border:1px solid var(--rule);border-radius:3px;padding:.05rem .4rem;vertical-align:.2em;white-space:nowrap}
+.signs{list-style:none;padding:0}.signs li{margin:.35rem 0}
+.tip .gk{font-size:1.0625rem}
+
 /* map: ruler, panel */
 .panel .key b{font-weight:600;color:var(--ink);margin-right:.6rem}
 .panel .key{margin:.35rem 0 .6rem}
