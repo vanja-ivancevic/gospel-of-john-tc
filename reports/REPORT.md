@@ -153,7 +153,7 @@ Details: [STYLOMETRY.md](analysis/STYLOMETRY.md).
 | The groups test fails on scrambled data | With 40% of the readings redrawn at random, the same checks reject the groups. |
 | The maps hold when a choice is changed | Lowest rank correlation 0.87 over 11 rebuilt versions; the limit is 0.8. |
 | The counts match the source files | 6 of 6 checks on the store hold. |
-| The words shown as written agree with the collation, or the page says why not | Of 85,519 words in 7 manuscripts, 366 differ. Each has its reason. |
+| The words shown as written agree with the collation, or the page says why not | Of 85,519 words in 7 manuscripts, 394 differ. Each has its reason. |
 
 ## Limits
 

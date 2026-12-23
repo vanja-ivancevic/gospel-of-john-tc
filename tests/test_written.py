@@ -172,6 +172,32 @@ def test_r_excuses_only_sounds_and_listed_slips():
         assert kind(slip, "εγραψεν") == "regularised", slip
 
 
+def test_a_slip_that_gives_a_known_word_needs_a_reason(store):
+    """Known from the collation, from MorphGNT or from the list in config.yaml."""
+    words = check.vocabulary(store)
+    for own, cited in (("ρημα", "ρηματα"), ("οφθαλμου", "οφθαλμους"), ("αγορα", "αγορασον"), ("γενηθη", "γεννηθη"),
+                       *((x, x + "τε") for x in load_config()["validation"]["regularised"]["also_words"])):
+        assert check._pattern(own) in words
+        (k, _, _), = check.pair(check._own(own), [check.Cited(check._pattern(cited), True)], words)
+        assert k == "different", own
+    assert "βπτιζειν" not in words
+
+
+def test_a_reason_is_a_known_code_or_a_sentence():
+    codes = json.loads((load_config().root / check._REASONS).read_text(encoding="utf-8"))["reasons"]
+    assert all(check._reason(k, codes) == v for k, v in codes.items())
+    assert check._reason("The word is lost here.", codes) == "The word is lost here."
+    assert [check._reason(x, codes) for x in ("", "  ", None)] == [None] * 3
+    for wrong in ("slpi", "Slip", "The word is lost here", "lost."):
+        with pytest.raises(ValueError, match="neither a known reason nor a full sentence"):
+            check._reason(wrong, codes)
+
+
+def test_an_empty_reason_fails_the_gate(result):
+    row = dict(ref="1:1", written="α", collation="β", why="")
+    assert check.unexplained({"stale": [], "manuscripts": {"01": {"differences": [row]}}}) == ["01 1:1: α against β"]
+
+
 def test_a_word_that_fits_another_reading_better_needs_a_reason():
     def kind(own, cited, *others):
         (k, _, _), = check.pair(check._own(own), [check.Cited(cited, True, others)])

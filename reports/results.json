@@ -2487,11 +2487,11 @@
   {
    "name": "The words shown as written agree with the collation, or the page says why not",
    "passed": true,
-   "result": "Of 85,519 words in 7 manuscripts, 366 differ. Each has its reason."
+   "result": "Of 85,519 words in 7 manuscripts, 394 differ. Each has its reason."
   }
  ],
  "median_agreement": 0.608187,
- "store": "ea63162d9d97ca08",
+ "store": "040a0b7586723d73",
  "findings": [
   "**Slips of the eye.** 30% of omissions of four to eight words fall between two similar word endings or beginnings. Chance alone would give 8%. That fits copying slips; it cannot rule out deliberate shortening at any one place.",
   "**Corrections run toward the Byzantine text.** Hands other than the copyist’s exchanged the leading Alexandrian reading for the Byzantine one 340 times and the reverse 58 times. That is 2.9% of the Alexandrian readings in these manuscripts and 0.1% of the Byzantine ones. 96 of these 398 changes come from hands dated by the 7th century or earlier, 52 of them from one corrector of 04 (about the 6th century), all toward the Byzantine text. The other hands are undated or worked in the workshop that made the book. More than half of the 340 come from 04, 2193, 1582 and 2561. The balance is the reverse in 01 (7% of its Alexandrian readings changed to Byzantine, 13% of its Byzantine ones to Alexandrian).",

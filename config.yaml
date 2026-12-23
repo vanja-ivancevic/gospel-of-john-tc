@@ -64,11 +64,15 @@ validation:
   gap_departure_max: 0.2               # median departure where the base prints nothing: near 0 if right
   # Words the collation marks as regularised (r) pass against the transcription without a reason only if they
   # sound alike or show one of these slips, and no other reading of the place fits the manuscript better
-  # (validate/written.py). one_letter, repeated and unfinished count only where the result is no word.
+  # (validate/written.py). doubled, one_letter, repeated and unfinished count only if the manuscript's form is
+  # not a known word: not in the edited readings of the collation, not in the books of changes.lexicon, and
+  # not in also_words. nu_or_elision needs no such test.
   regularised:
-    sounds: [[αι, ε], [ει, ι], [οι, υ], [η, ι], [ω, ο]]
+    sounds: [[ηι, η], [αι, ε], [ει, ι], [οι, υ], [η, ι], [ω, ο]]
     assimilated: [[νβ, μβ], [νπ, μπ], [νφ, μφ], [νμ, μμ], [νκ, γκ], [νγ, γγ], [νχ, γχ], [νλ, λλ]]
     slips: [nu_or_elision, doubled, one_letter, repeated, unfinished]
+    # Greek words that neither source has, found by reading the list of accepted forms in AS_WRITTEN.md.
+    also_words: [αβραμ, αλος, γεγενημεθα, κοπω, κρινε, λεγε, οχος, περα, πετρους, πιστεων, πλεονα, πληρη, πω, ρει, σαυτον, συς, χαρη, χει]
   min_unit_coverage: 0.5               # a scored unit has at least this share of its verse's witnesses
   # Support counted straight from the XML in data/raw/ecm/positive, first hands only, one count per
   # manuscript, by a separate script that shares no code with the ingest. Overlay base support counts

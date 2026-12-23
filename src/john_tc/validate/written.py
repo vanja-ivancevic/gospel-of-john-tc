@@ -101,11 +101,11 @@ def _sound(word: str) -> str:
 
 @cache
 def _slip(a: str, b: str, words: frozenset[str]) -> bool:
-    """Is `a` the word `b` with one of the slips listed in config.yaml? `words` are those of the collation."""
+    """Is `a` the word `b` with one of the slips listed in config.yaml? `words`: see vocabulary()."""
     long, short = (a, b) if len(a) > len(b) else (b, a)
     slips = {
         "nu_or_elision": lambda: _sound(fold(a)) == _sound(fold(b)),
-        "doubled": lambda: re.sub(r"(.)\1", r"\1", _sound(a)) == re.sub(r"(.)\1", r"\1", _sound(b)),
+        "doubled": lambda: a not in words and re.sub(r"(.)\1", r"\1", _sound(a)) == re.sub(r"(.)\1", r"\1", _sound(b)),
         "one_letter": lambda: a not in words and len(long) - len(short) == 1 and any(
             long[:i] + long[i + 1:] == short for i in range(len(long))),
         "repeated": lambda: a not in words and any(
@@ -147,7 +147,7 @@ def _kind(own: tuple[Own, ...], cited: tuple[Cited, ...], words: frozenset[str])
 
 def pair(own: list[Own], cited: list[Cited], words: frozenset[str] = frozenset()
          ) -> list[tuple[str, list[Own], list[Cited]]]:
-    """The cheapest pairing of the two rows of words, in order. `words`: the vocabulary of the collation."""
+    """The cheapest pairing of the two rows of words, in order. `words`: see vocabulary()."""
     n, m = len(own), len(cited)
     best: list[list] = [[(0.0, None)] * (m + 1) for _ in range(n + 1)]
     for i in range(n + 1):
@@ -213,9 +213,15 @@ def cited_words(con, ga: str) -> dict[tuple[int, int, str], list[Cited]]:
 
 
 def vocabulary(con) -> frozenset[str]:
-    """Every word of the edited readings of the collation."""
-    return frozenset(plain(w) for (t,) in con.execute("""SELECT DISTINCT reading_text FROM readings
-        WHERE status='text' AND reading_type IS DISTINCT FROM 'subreading'""").fetchall() for w in t.split())
+    """Word forms known to be Greek: those of the edited readings of the collation, and those of the books in
+    data/raw/morphgnt (as printed, and as normalised there), with `also_words` in config.yaml."""
+    collation = {plain(w) for (t,) in con.execute("""SELECT DISTINCT reading_text FROM readings
+        WHERE status='text' AND reading_type IS DISTINCT FROM 'subreading'""").fetchall() for w in t.split()}
+    cfg = load_config()
+    printed = {plain(w) for name in cfg["changes"]["lexicon"]
+               for line in (cfg.path("morphgnt") / name).read_text(encoding="utf-8").splitlines()
+               for w in line.split()[4:6]}
+    return frozenset(collation | printed | {plain(w) for w in cfg["validation"]["regularised"]["also_words"]})
 
 
 def _final(text: str) -> str:
@@ -242,6 +248,15 @@ def differences(own: list[Own], cited: list[Cited], words: frozenset[str] = froz
     return n, found, regular
 
 
+def _reason(why: str | None, codes: dict[str, str]) -> str | None:
+    """The sentence behind `why`, a code or a sentence of its own. None if it is empty; anything else stops."""
+    why = (why or "").strip()
+    text = codes.get(why, why)
+    if text and not re.fullmatch(r"\S+( \S+){3,}\.", text):
+        raise ValueError(f"neither a known reason nor a full sentence: {why!r}")
+    return text or None
+
+
 def compare(db_path: Path | None = None) -> dict[str, dict]:
     """ga -> n: words of each kind; differences: [dict(ref, written, collation, why)], why None where nobody
     has given a reason; regularised: [(ref, written, collation, whether they sounded alike)]."""
@@ -250,7 +265,7 @@ def compare(db_path: Path | None = None) -> dict[str, dict]:
     for p in given["places"]:
         key = tuple(p[k] for k in ("ga", "ref", "written", "collation"))
         known[key] += 1
-        reasons[key] = given["reasons"].get(p["why"], p["why"])
+        reasons[key] = _reason(p["why"], given["reasons"])
     con = duckdb.connect(str(db_path or load_config().path("collation_db")), read_only=True)
     out, words = {}, vocabulary(con)
     for ga in load_config()["dashboard"]["as_written"]:
@@ -276,7 +291,7 @@ def compare(db_path: Path | None = None) -> dict[str, dict]:
 def unexplained(result: dict) -> list[str]:
     """Differences without a reason, and reasons for a difference that is no longer there."""
     return [f"{ga} {d['ref']}: {d['written'] or 'nothing'} against {d['collation'] or 'nothing'}"
-            for ga, m in result["manuscripts"].items() for d in m["differences"] if d["why"] is None
+            for ga, m in result["manuscripts"].items() for d in m["differences"] if not d["why"]
             ] + [f"reason without a difference: {x}" for x in result["stale"]]
 
 
@@ -305,7 +320,11 @@ def write_report(result: dict, path: Path | None = None) -> Path:
             "The collation marks these readings with r: it gives a form it chose, and the manuscript has another. "
             "Forms that sounded alike (ει and ι, αι and ε, and so on) are only counted. The others show one of a "
             "closed list of slips: a missing or added final ν or last vowel, a letter doubled, dropped or added, "
-            "letters written twice, a word left unfinished. No other reading of the place fits them better. "
+            "letters written twice, a word left unfinished. Apart from final ν and vowel, such a form is accepted "
+            "only if it is not a known word. It must stand neither in the edited readings of the collation, nor in "
+            f"the {len(load_config()['changes']['lexicon'])} books of the SBLGNT listed in config.yaml under changes.lexicon, nor "
+            "in the short list also_words in config.yaml. Rare words can still be missed. No other reading of the place "
+            "fits these forms better. "
             "Every other form or word stands above with its reason.", ""]
     for ga, m in result["manuscripts"].items():
         other = [x for x in m["regularised"] if not x[3]]
