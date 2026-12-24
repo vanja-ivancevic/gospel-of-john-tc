@@ -252,12 +252,14 @@ def _corrected(glosses: dict) -> dict[str, list[dict]]:
         later = [h.base_ga for h in hands if h.hand != "firsthand"]
         named = lambda word, key: word + (f", “{means[key]}”" if key in means else "")          # noqa: E731
         who = " and ".join(x for x in (
-            f"{len(first)} manuscript{'' if len(first) == 1 else 's'}" if first else "",
+            f"{len(first)} manuscripts" if len(first) > 1 else first[0] if first else "",
             f"the correctors of {len(later)}{' others' if first else ''}" if len(later) > 1 else
             f"the corrector of {later[0]}" if later else "") if x)
-        text = (f"The published collation lists {who} under {named(c['from'], c['from'])}. The transcriptions by the "
-                f"same project have {named(c['written'], c['to'])}, in every one of them. This site counts them "
-                f"under {c['to']}.")
+        one = len(hands) == 1
+        text = (f"The published collation lists {who} under {named(c['from'], c['from'])}. "
+                + ("The transcription by the same project has " if one else "The transcriptions by the same project have ")
+                + named(c["written"], c["to"]) + ("" if one else ", in both of them" if len(hands) == 2 else ", in every one of them")
+                + f". This site counts {'it' if one else 'them'} under {c['to']}.")
         out.setdefault(app_id.split("/")[0], []).append(
             dict(unit=app_id.split("/")[1], text=text, first=first, later=later))
     return out

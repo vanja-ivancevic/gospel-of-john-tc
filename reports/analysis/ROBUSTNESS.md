@@ -11,8 +11,8 @@ Spearman rank correlation with the published map: 21 chapters, and the 876 verse
 | change | chapters | verses |
 |--|--|--|
 | without f1 | 0.987 | 0.962 |
-| without f13 | 0.930 | 0.925 |
-| without Byz | 0.973 | 0.980 |
+| without f13 | 0.919 | 0.925 |
+| without Byz | 0.974 | 0.980 |
 | without Alexandrian | 0.868 | 0.880 |
 | continuous-text manuscripts only | 1.000 | 0.999 |
 | readings with damaged letters left out | 0.999 | 0.998 |

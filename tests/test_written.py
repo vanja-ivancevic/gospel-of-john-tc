@@ -208,8 +208,8 @@ def test_a_word_that_fits_another_reading_better_needs_a_reason():
 
 
 def test_the_collation_brings_the_other_readings_of_the_place(store):
-    word, = [c for c in check.cited_words(store, "03")[21, 4, ""] if c.text == "γενομενησ"]
-    assert word.regularised and "γινομενησ" in word.others and "γενομενησ" not in word.others
+    word, = [c for c in check.cited_words(store, "03")[21, 4, ""] if c.text == "γινομενησ"]
+    assert word.regularised and "γενομενησ" in word.others and "γινομενησ" not in word.others
 
 
 def test_a_reason_without_a_difference_is_noticed(result):

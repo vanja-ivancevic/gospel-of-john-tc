@@ -11,7 +11,7 @@ chance; the control is every stretch of the same length in the same verse.
 
 ## Readings that differ from the printed text
 
-11,929 readings with first-hand support; spelling is left out.
+11,928 readings with first-hand support; spelling is left out.
 
 | Change | Share |
 |---|---|

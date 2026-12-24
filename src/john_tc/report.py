@@ -200,10 +200,10 @@ def _corrected() -> list[str]:
     out = []
     for app_id, x in source_corrections.load().items():
         chapter, verse = source_corrections.reference(app_id)
-        out += [f"At {chapter}:{verse} the published collation cites {len(x['witnesses'])} hands for {x['from']}. Their "
-                f"IGNTP transcriptions all have {x['written']}, so they are counted under {x['to']}. "
-                "The list is in `data/curated/source_corrections.json`.", ""]
-    return out
+        out.append(f"- {chapter}:{verse}: {', '.join(x['witnesses'])} from {x['from']} to {x['to']}. The transcriptions "
+                   f"have {x['written']}.")
+    return ["The published collation cites some hands for a reading that their IGNTP transcriptions do not have. They "
+            "are counted under the one they do have:", "", *out, ""] if out else []
 
 
 def build_report(r: dict, path: Path | None = None, db_path: Path | None = None) -> Path:

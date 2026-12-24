@@ -17,6 +17,7 @@ from john_tc.config import load_config
 from john_tc.ingest.editions import plain
 from john_tc.ingest.sigla import Siglum, parse_siglum
 from john_tc.ingest.transcriptions import T
+from john_tc.ingest.written import NU_BAR
 
 
 def path() -> Path:
@@ -55,19 +56,24 @@ def move(app_id: str, readings: list[tuple[str, etree._Element]], correction: di
     right.set("wit", " ".join([*right.get("wit").split(), *listed]))
 
 
-def words_of(root: etree._Element, verse_id: str, first_hand: bool) -> set[str]:
-    """Words a transcription has in a verse, without those of the other hands."""
+def _phrase(words: list[str]) -> str:
+    return " ".join(["", *(plain(w.replace(NU_BAR, "ν")) for w in words), ""])
+
+
+def passages_of(root: etree._Element, verse_id: str, first_hand: bool) -> list[str]:
+    """The verse as a transcription has it, once per copy, without the words of the other hands."""
     other = "corr" if first_hand else "orig"
-    return {plain("".join(w.itertext())) for ab in root.iter(T + "ab") if ab.get("n") == verse_id
-            for w in ab.iter(T + "w") if not any(a.get("type") == other for a in w.iterancestors(T + "rdg"))}
+    return [_phrase(["".join(w.itertext()) for w in ab.iter(T + "w")
+                     if not any(a.get("type") == other for a in w.iterancestors(T + "rdg"))])
+            for ab in root.iter(T + "ab") if ab.get("n") == verse_id]
 
 
 def check(corrections: dict[str, dict]) -> None:
-    """Does the transcription of every hand have the word, and not the one the collation cites it for?"""
+    """Does the transcription of every hand have the words, and not those the collation cites it for?"""
     folder = load_config().path("transcriptions")
     for app_id, c in corrections.items():
         for raw, s in zip(c["witnesses"], hands(c), strict=True):
             root = etree.parse(str(folder / f"04_{s.base_ga}.xml")).getroot()
-            words = words_of(root, app_id.split("/")[0], s.hand == "firsthand")
-            if plain(c["written"]) not in words or plain(c["from"]) in words:
+            text = passages_of(root, app_id.split("/")[0], s.hand == "firsthand")
+            if not any(_phrase(c["written"].split()) in t for t in text) or any(_phrase(c["from"].split()) in t for t in text):
                 raise ValueError(f"{app_id}: the transcription does not bear out the correction for {raw}")

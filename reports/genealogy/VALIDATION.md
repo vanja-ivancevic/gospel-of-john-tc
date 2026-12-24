@@ -36,23 +36,23 @@ A positive value means that a manuscript is nearer to its own group than to any 
 
 | group | manuscripts | mean | lowest | negative members |
 |--|--|--|--|--|
-| Alexandrian | 10 | 0.379 | 0.182 | none |
+| Alexandrian | 10 | 0.379 | 0.183 | none |
 | Byzantine | 84 | 0.345 | 0.156 | none |
 | Family 1 | 13 | 0.481 | 0.342 | none |
-| Family 13 | 10 | 0.613 | 0.417 | none |
+| Family 13 | 10 | 0.613 | 0.418 | none |
 
 | group | manuscript | silhouette | nearest other group |
 |--|--|--|--|
-| Alexandrian | 01 | 0.182 | Family 1 |
+| Alexandrian | 01 | 0.183 | Family 1 |
 | Alexandrian | 032S | 0.314 | Family 1 |
 | Alexandrian | 032 | 0.338 | Family 1 |
 | Alexandrian | P66 | 0.343 | Family 1 |
 | Alexandrian | 029 | 0.379 | Family 1 |
-| Alexandrian | 019 | 0.395 | Family 1 |
-| Alexandrian | 04 | 0.399 | Family 1 |
+| Alexandrian | 019 | 0.396 | Family 1 |
+| Alexandrian | 04 | 0.400 | Family 1 |
 | Alexandrian | 083 | 0.440 | Family 1 |
 | Alexandrian | P75 | 0.490 | Family 1 |
-| Alexandrian | 03 | 0.504 | Family 1 |
+| Alexandrian | 03 | 0.505 | Family 1 |
 | Family 1 | 2713 | 0.342 | Byzantine |
 | Family 1 | 2193 | 0.359 | Byzantine |
 | Family 1 | 2575 | 0.433 | Byzantine |
@@ -66,13 +66,13 @@ A positive value means that a manuscript is nearer to its own group than to any 
 | Family 1 | 1 | 0.535 | Alexandrian |
 | Family 1 | 565 | 0.544 | Byzantine |
 | Family 1 | 1582 | 0.549 | Alexandrian |
-| Family 13 | 124 | 0.417 | Byzantine |
-| Family 13 | 1689 | 0.498 | Byzantine |
-| Family 13 | 69 | 0.506 | Byzantine |
+| Family 13 | 124 | 0.418 | Byzantine |
+| Family 13 | 1689 | 0.499 | Byzantine |
+| Family 13 | 69 | 0.507 | Byzantine |
 | Family 13 | 983 | 0.590 | Byzantine |
 | Family 13 | 788 | 0.628 | Byzantine |
 | Family 13 | 346 | 0.655 | Byzantine |
-| Family 13 | 828 | 0.692 | Byzantine |
+| Family 13 | 828 | 0.693 | Byzantine |
 | Family 13 | 13 | 0.698 | Byzantine |
 | Family 13 | 543 | 0.717 | Byzantine |
 | Family 13 | 826 | 0.729 | Byzantine |
@@ -85,7 +85,7 @@ A positive value means that a manuscript is nearer to its own group than to any 
 | Byzantine | 1093 | 0.211 | Family 13 |
 | Byzantine | 544 | 0.219 | Family 1 |
 | Byzantine | 0233 | 0.220 | Family 1 |
-| Byzantine | 1128 | 0.223 | Family 13 |
+| Byzantine | 1128 | 0.222 | Family 13 |
 
 For the Byzantine group the 10 lowest values are shown.
 
@@ -93,7 +93,7 @@ The next table scores manuscripts that do not vote as if they belonged to the gr
 
 | group | manuscript | silhouette | nearest other group |
 |--|--|--|--|
-| Byzantine | 044 | -0.157 | Alexandrian |
+| Byzantine | 044 | -0.158 | Alexandrian |
 | Byzantine | 022 | -0.049 | Alexandrian |
 | Byzantine | 038 | 0.009 | Family 1 |
 | Byzantine | 02 | 0.115 | Family 1 |
@@ -182,16 +182,16 @@ Fee (NTS 15, 1968, 23-44) showed that Sinaiticus (01) follows a different text i
 
 | pair | stretch | places | agreement | baseline | difference |
 |--|--|--|--|--|--|
-| 01 with 03 | 1:1-8:38 | 451 | 54.8% | 76.9% | -22.1 |
-| 01 with 03 | after 8:38 | 678 | 65.6% | 76.1% | -10.5 |
-| 01 with P75 | 1:1-8:38 | 444 | 53.6% | 75.7% | -22.1 |
+| 01 with 03 | 1:1-8:38 | 451 | 54.8% | 76.9% | -22.2 |
+| 01 with 03 | after 8:38 | 678 | 65.5% | 76.2% | -10.7 |
+| 01 with P75 | 1:1-8:38 | 444 | 53.6% | 75.8% | -22.2 |
 | 01 with P75 | after 8:38 | 339 | 71.1% | 75.4% | -4.3 |
-| 01 with 05 | 1:1-8:38 | 351 | 52.7% | 50.5% | +2.2 |
+| 01 with 05 | 1:1-8:38 | 351 | 53.0% | 50.7% | +2.3 |
 | 01 with 05 | after 8:38 | 554 | 47.7% | 49.5% | -1.8 |
 
-- After 8:38, the agreement of 01 with 03, relative to the other early witnesses, rises (+11.6 points, 95% interval +5.7 to +17.5).
-- After 8:38, the agreement of 01 with P75, relative to the other early witnesses, rises (+17.8 points, 95% interval +11.1 to +24.0).
-- After 8:38, the agreement of 01 with 05, relative to the other early witnesses, shows no clear change (-4.0 points, 95% interval -10.4 to +2.3).
+- After 8:38, the agreement of 01 with 03, relative to the other early witnesses, rises (+11.4 points, 95% interval +5.5 to +17.3).
+- After 8:38, the agreement of 01 with P75, relative to the other early witnesses, rises (+17.9 points, 95% interval +11.3 to +24.2).
+- After 8:38, the agreement of 01 with 05, relative to the other early witnesses, shows no clear change (-4.2 points, 95% interval -10.5 to +2.2).
 
 No group vote is counted for 01 in 1:1-8:38.
 
