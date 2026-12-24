@@ -40,6 +40,7 @@ CHANGE = {
 NOTE = {"lectionary": "opening formula", "unclear": "damaged"}
 MAIN = ("split", "divided", "edition", "minor")       # shown open; the other kinds are folded
 SHORT_LIST = 14                                       # longer lists of manuscripts are folded
+CORRECTED = "A mistake in the collation, corrected here"
 WHOLE = "<i>phrase not changed as a whole</i>"
 BASE_ONLY = (5, 3, 20)       # from this address to the end of 5:4 the collation prints words that NA28 leaves out
 
@@ -309,6 +310,14 @@ def _left_out(verse: dict, row: dict, early: set[str]) -> str:
     return "\n".join(s) + "</div>"
 
 
+def _corrected(change: dict, early: set[str]) -> str:
+    """A mistake of the published collation that this site puts right."""
+    lists = [f"{title}: {_list(change[k], set(), early)}" for k, title in
+             (("first", "Manuscripts"), ("later", "Correctors in")) if change[k]]
+    return (f'<aside class="note"><strong>{CORRECTED}</strong><p>{escape(change["text"])}</p>'
+            f"<details><summary>Which ones</summary>{'<br>'.join(lists)}</details></aside>")
+
+
 def _latin(verse: dict) -> str:
     if "latin" not in verse:
         return ""
@@ -346,6 +355,7 @@ def page(shell: Shell, verse: dict, row: dict, prev: dict | None, following: dic
         *(f'<aside class="note"><strong>{escape(n["title"])}</strong><p>{escape(n["text"])}</p></aside>'
           for n in verse.get("notes", [])),
         _left_out(verse, row, ctx.early),
+        *(_corrected(x, ctx.early) for x in verse.get("corrected", [])),
         "<h2>Readings</h2>",
         f"<p>{plural(row['text'], 'manuscript')} {'has' if row['text'] == 1 else 'have'} this verse, {row['early']} "
         f"of them copied by {until}. The groups read differently at {row['split']} of "

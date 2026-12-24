@@ -7,6 +7,9 @@
       ...
     </app>
 
+A few manuscripts are listed under a reading they do not have. They are moved before anything is counted
+(source_corrections.py).
+
 Five properties of the source decide whether any count built on it is right:
 
 1. The base reading is the one whose witness list carries the token `basetext`. At a gap between
@@ -40,6 +43,7 @@ import pandas as pd
 from lxml import etree
 
 from john_tc.config import load_config
+from john_tc.ingest import source_corrections
 from john_tc.ingest.sigla import kind_of, parse_siglum
 
 NS = {"t": "http://www.tei-c.org/ns/1.0"}
@@ -99,8 +103,11 @@ def classify_reading(label: str, rtype: str | None, text: str, base_text: str,
     return "text", "base" if m[1] == base_label else m[1]
 
 
-def parse_apparatus_file(path: Path) -> tuple[list[dict], list[dict], list[dict]]:
-    """Parse one ECM chapter file -> (unit_rows, reading_rows, attestation_rows)."""
+def parse_apparatus_file(path: Path, corrections: dict[str, dict] | None = None
+                         ) -> tuple[list[dict], list[dict], list[dict]]:
+    """Parse one ECM chapter file -> (unit_rows, reading_rows, attestation_rows).
+
+    `corrections`: source_corrections.load(), or nothing for the collation as published."""
     wc = load_config()["witness"]
     corr_sup, lettered = tuple(wc["corrector_supplements"]), tuple(wc["lettered_correctors"])
     tree = etree.parse(str(path))
@@ -117,6 +124,8 @@ def parse_apparatus_file(path: Path) -> tuple[list[dict], list[dict], list[dict]
         lem = app.find("t:lem", NS)
         lemma_text = _reading_text(lem) if lem is not None else ""
         rdgs = app.findall("t:rdg", NS)
+        if fix := (corrections or {}).get(app_id):
+            source_corrections.move(app_id, [(_reading_text(r), r) for r in rdgs], fix)
         base = [r for r in rdgs if _BASETEXT_TOKEN in (r.get("wit") or "").split()]
         if app_type == "main" and len(base) != 1:
             raise ValueError(f"{app_id}: expected one reading citing 'basetext', found {len(base)}")
@@ -296,8 +305,8 @@ def _check(units: pd.DataFrame, readings: pd.DataFrame, attest: pd.DataFrame,
 
 
 def fingerprint(db_path: Path | None = None) -> str:
-    """Hash of every table in the store and of config.yaml. Results carry it, so that figures from one
-    store are never published beside data from another. The order of rows plays no part."""
+    """Hash of every table in the store, of config.yaml and of the source corrections. Results carry it, so
+    that figures from one store are never published beside data from another. The order of rows plays no part."""
     con = duckdb.connect(str(db_path or load_config().path("collation_db")), read_only=True)
     tables = [t[0] for t in con.execute("SELECT table_name FROM information_schema.tables "
                                         "ORDER BY 1").fetchall()]
@@ -305,7 +314,8 @@ def fingerprint(db_path: Path | None = None) -> str:
             for t in tables]
     con.close()
     config = (load_config().root / "config.yaml").read_bytes()
-    return hashlib.sha256(repr(rows).encode() + config).hexdigest()[:16]
+    moved = source_corrections.path().read_bytes()
+    return hashlib.sha256(repr(rows).encode() + config + moved).hexdigest()[:16]
 
 
 def build_db(db_path: Path | None = None) -> Path:
@@ -321,13 +331,17 @@ def build_db(db_path: Path | None = None) -> Path:
     if not files:
         raise FileNotFoundError(f"No ECM chapter files in {src_dir}")
 
+    corrections = source_corrections.load()
+    source_corrections.check(corrections)
     all_u, all_r, all_a = [], [], []
     for f in files:
-        u, r, a = parse_apparatus_file(f)
+        u, r, a = parse_apparatus_file(f, corrections)
         all_u += u
         all_r += r
         all_a += a
     units, readings, attest = pd.DataFrame(all_u), pd.DataFrame(all_r), pd.DataFrame(all_a)
+    if unknown := set(corrections) - set(units.app_id):
+        raise ValueError(f"corrections for places the collation does not have: {sorted(unknown)}")
 
     framed = _mark_lesson_boundaries(units, readings, attest, cfg["witness"]["lesson_formulas"])
     readings.loc[framed, "status"] = "lesson_frame"

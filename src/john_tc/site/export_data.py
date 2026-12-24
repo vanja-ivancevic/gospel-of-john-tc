@@ -30,6 +30,7 @@ import duckdb
 import pandas as pd
 
 from john_tc.config import load_config
+from john_tc.ingest import source_corrections
 from john_tc.analysis.changes import omissions, reading_classes
 from john_tc.ingest.apparatus import fingerprint
 from john_tc.ingest.editions import accented, missing_verses, plain
@@ -242,6 +243,26 @@ def _exact(con, chapter: int) -> dict[str, int]:
         LEFT JOIN kept k USING (app_id, base_ga) GROUP BY 1 ORDER BY 1""", [chapter]).fetchall())
 
 
+def _corrected(glosses: dict) -> dict[str, list[dict]]:
+    """verse -> what was changed there against the published collation, in words, and the copies moved."""
+    out: dict[str, list[dict]] = {}
+    for app_id, c in source_corrections.load().items():
+        hands, means = source_corrections.hands(c), glosses.get(app_id, {}).get("readings", {})
+        first = [h.base_ga for h in hands if h.hand == "firsthand"]
+        later = [h.base_ga for h in hands if h.hand != "firsthand"]
+        named = lambda word, key: word + (f", “{means[key]}”" if key in means else "")          # noqa: E731
+        who = " and ".join(x for x in (
+            f"{len(first)} manuscript{'' if len(first) == 1 else 's'}" if first else "",
+            f"the correctors of {len(later)}{' others' if first else ''}" if len(later) > 1 else
+            f"the corrector of {later[0]}" if later else "") if x)
+        text = (f"The published collation lists {who} under {named(c['from'], c['from'])}. The transcriptions by the "
+                f"same project have {named(c['written'], c['to'])}, in every one of them. This site counts them "
+                f"under {c['to']}.")
+        out.setdefault(app_id.split("/")[0], []).append(
+            dict(unit=app_id.split("/")[1], text=text, first=first, later=later))
+    return out
+
+
 def chapter_detail(con, chapter: int, english: dict, latin: dict, accents: dict, change: dict,
                    skip: dict, glosses: dict) -> dict:
     units = con.execute("""
@@ -285,6 +306,7 @@ def chapter_detail(con, chapter: int, english: dict, latin: dict, accents: dict,
     for n in _json("data/curated/notes.json")["notes"]:
         notes.setdefault(verse_id(n["verse"]), []).append(
             {k: n[k] for k in ("title", "text", "units")})
+    corrected = _corrected(glosses)
     by_app = {k: g for k, g in readings.groupby("app_id")}
 
     verses = []
@@ -340,6 +362,8 @@ def chapter_detail(con, chapter: int, english: dict, latin: dict, accents: dict,
                 row["omit_supplied"] = supplied
         if vid in notes:
             row["notes"] = notes[vid]
+        if vid in corrected:
+            row["corrected"] = corrected[vid]
         if vid in latin:
             row["latin"] = latin[vid]
         verses.append(row)
@@ -512,6 +536,8 @@ def summary(con, verses: list[dict], witnesses: list[dict], results: dict, gloss
         omitted=[ref(v) for v in omitted[:2 * LIST_LENGTH]],
         edition=_edition_rows(con, glosses), corrections=results["corrections"], checks=results["checks"],
         changes=results["changes"],
+        corrected=[dict(zip("cv", source_corrections.reference(a)), u=a.split("/")[1], n=len(c["witnesses"]))
+                   for a, c in source_corrections.load().items()],
         median_agreement=results["median_agreement"], findings=results["findings"], more_findings=results["more_findings"],
         **{k: _json("data/curated/literature.json")[k] for k in ("selection", "dates")}, divided_below=m["divided_below"],
         translation="World English Bible (public domain)")
@@ -579,7 +605,9 @@ def _add_columns(path: Path) -> None:
 _DICTIONARY = """# Downloads
 
 All tables are UTF-8 CSV, derived from the IGNTP/INTF collation of John (version 1.0, 2016; CC BY-NC
-2.5) with changes: see the Method page. Cite the collation as well as this site. Licence: CC BY-NC 4.0.
+2.5) with changes: see the Method page. Manuscripts that the collation lists under a reading they do not
+have, by its own project's transcriptions, are moved to the right one; the verse pages concerned say so, and
+`data/curated/source_corrections.json` in the repository lists them. Cite the collation as well as this site. Licence: CC BY-NC 4.0.
 
 Spreadsheet programs turn `01` into 1 and `10-12` into a date. Import the file with every column as text,
 or use the column `siglum` (`GA 01`).

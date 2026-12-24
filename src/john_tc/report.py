@@ -11,6 +11,7 @@ from pathlib import Path
 import duckdb
 
 from john_tc.config import load_config
+from john_tc.ingest import source_corrections
 
 ROWS = 12        # length of the ranked lists
 
@@ -194,6 +195,17 @@ def _table(head: list[str], rows: list[list]) -> list[str]:
             *("| " + " | ".join(str(c) for c in row) + " |" for row in rows)]
 
 
+def _corrected() -> list[str]:
+    """Where the store departs from the published collation."""
+    out = []
+    for app_id, x in source_corrections.load().items():
+        chapter, verse = source_corrections.reference(app_id)
+        out += [f"At {chapter}:{verse} the published collation cites {len(x['witnesses'])} hands for {x['from']}. Their "
+                f"IGNTP transcriptions all have {x['written']}, so they are counted under {x['to']}. "
+                "The list is in `data/curated/source_corrections.json`.", ""]
+    return out
+
+
 def build_report(r: dict, path: Path | None = None, db_path: Path | None = None) -> Path:
     from john_tc.analysis import changes, confounds, stylometry
     from john_tc.validate import genealogy, interpolations, robustness
@@ -232,7 +244,7 @@ def build_report(r: dict, path: Path | None = None, db_path: Path | None = None)
         f"The collation compares them at {c['units_main']:,} places with {c['citations']:,} citations. "
         f"{c['units_varying']:,} places show variation beyond spelling. Each manuscript counts with its "
         "first hand; corrections, damaged readings and the formulas that open church lessons are kept "
-        "and shown, and enter no score.", "",
+        "and shown, and enter no score.", "", *_corrected(),
         "## Disagreement by chapter", "",
         "**Between** is the expected number of places per 100 words where two manuscripts from different "
         "groups differ, averaged over the pairs of groups (Alexandrian, Family 1, Family 13, Byzantine). "

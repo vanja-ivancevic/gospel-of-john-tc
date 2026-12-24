@@ -224,7 +224,6 @@
   {"ga": "03", "ref": "4:9", "written": "ϊουδαιοις", "collation": "ιουδαιοι", "why": "form"},
   {"ga": "03", "ref": "4:52", "written": "αυτην", "collation": "αυτον", "why": "form"},
   {"ga": "03", "ref": "5:7", "written": "προς", "collation": "προ", "why": "word"},
-  {"ga": "03", "ref": "6:15", "written": "ανεχωρησε", "collation": "φευγει", "why": "The collation puts ανεχωρησε (withdrew) under φευγει (flees) here. That looks like a mistake in its files."},
   {"ga": "03", "ref": "6:19", "written": "ω", "collation": "ως", "why": "slip"},
   {"ga": "03", "ref": "6:22", "written": "περα", "collation": "περαν", "why": "word"},
   {"ga": "03", "ref": "6:25", "written": "μη", "collation": "", "why": "With μη the text says “and when they did not find him”. The collation cites the text without it."},

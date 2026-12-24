@@ -1,7 +1,8 @@
 # Licences of the source files
 
 The licence at the top of this repository covers the project's own work. Each folder here keeps the
-terms its makers gave it. The files are unchanged copies unless a row says otherwise.
+terms its makers gave it. The files are unchanged copies unless a row says otherwise. Mistakes in `ecm/` are put
+right when the store is built, from `data/curated/source_corrections.json`.
 
 | Folder | What | Made by | Licence | How we know |
 |---|---|---|---|---|

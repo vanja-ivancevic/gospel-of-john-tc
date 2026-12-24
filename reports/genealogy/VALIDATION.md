@@ -14,7 +14,7 @@ All checks read one matrix of agreements, so they support each other less than s
 
 ## 1. Evidence
 
-Agreement is measured at 1189 contested places (at least 30 manuscripts extant, commonest reading below 90%). 166 manuscripts share enough of them to be compared; the median pair agrees at 60.8%. Places where nearly all agree are left out, so these figures are lower than the agreements usually quoted for whole texts. Spelling forms of one reading count as agreement.
+Agreement is measured at 1188 contested places (at least 30 manuscripts extant, commonest reading below 90%). 166 manuscripts share enough of them to be compared; the median pair agrees at 60.8%. Places where nearly all agree are left out, so these figures are lower than the agreements usually quoted for whole texts. Spelling forms of one reading count as agreement.
 
 Too fragmentary to compare, although above 200 units: 0109, 024, 026, 050, 065, 078, 086, 1010S, L1000S, L640S, P5, P59, P6, P60.
 
@@ -36,39 +36,39 @@ A positive value means that a manuscript is nearer to its own group than to any 
 
 | group | manuscripts | mean | lowest | negative members |
 |--|--|--|--|--|
-| Alexandrian | 10 | 0.378 | 0.181 | none |
-| Byzantine | 84 | 0.345 | 0.155 | none |
-| Family 1 | 13 | 0.481 | 0.343 | none |
+| Alexandrian | 10 | 0.379 | 0.182 | none |
+| Byzantine | 84 | 0.345 | 0.156 | none |
+| Family 1 | 13 | 0.481 | 0.342 | none |
 | Family 13 | 10 | 0.613 | 0.417 | none |
 
 | group | manuscript | silhouette | nearest other group |
 |--|--|--|--|
-| Alexandrian | 01 | 0.181 | Family 1 |
+| Alexandrian | 01 | 0.182 | Family 1 |
 | Alexandrian | 032S | 0.314 | Family 1 |
 | Alexandrian | 032 | 0.338 | Family 1 |
 | Alexandrian | P66 | 0.343 | Family 1 |
 | Alexandrian | 029 | 0.379 | Family 1 |
-| Alexandrian | 019 | 0.396 | Family 1 |
+| Alexandrian | 019 | 0.395 | Family 1 |
 | Alexandrian | 04 | 0.399 | Family 1 |
 | Alexandrian | 083 | 0.440 | Family 1 |
 | Alexandrian | P75 | 0.490 | Family 1 |
-| Alexandrian | 03 | 0.503 | Family 1 |
-| Family 1 | 2713 | 0.343 | Byzantine |
-| Family 1 | 2193 | 0.357 | Byzantine |
-| Family 1 | 2575 | 0.434 | Byzantine |
-| Family 1 | 118 | 0.465 | Byzantine |
-| Family 1 | 357 | 0.484 | Byzantine |
-| Family 1 | 2886 | 0.497 | Byzantine |
+| Alexandrian | 03 | 0.504 | Family 1 |
+| Family 1 | 2713 | 0.342 | Byzantine |
+| Family 1 | 2193 | 0.359 | Byzantine |
+| Family 1 | 2575 | 0.433 | Byzantine |
+| Family 1 | 118 | 0.464 | Byzantine |
+| Family 1 | 357 | 0.483 | Byzantine |
+| Family 1 | 2886 | 0.496 | Byzantine |
 | Family 1 | 138 | 0.499 | Byzantine |
-| Family 1 | 209 | 0.508 | Byzantine |
+| Family 1 | 209 | 0.507 | Byzantine |
 | Family 1 | 884 | 0.516 | Byzantine |
-| Family 1 | 994 | 0.521 | Byzantine |
+| Family 1 | 994 | 0.520 | Byzantine |
 | Family 1 | 1 | 0.535 | Alexandrian |
 | Family 1 | 565 | 0.544 | Byzantine |
 | Family 1 | 1582 | 0.549 | Alexandrian |
 | Family 13 | 124 | 0.417 | Byzantine |
-| Family 13 | 1689 | 0.499 | Byzantine |
-| Family 13 | 69 | 0.507 | Byzantine |
+| Family 13 | 1689 | 0.498 | Byzantine |
+| Family 13 | 69 | 0.506 | Byzantine |
 | Family 13 | 983 | 0.590 | Byzantine |
 | Family 13 | 788 | 0.628 | Byzantine |
 | Family 13 | 346 | 0.655 | Byzantine |
@@ -76,16 +76,16 @@ A positive value means that a manuscript is nearer to its own group than to any 
 | Family 13 | 13 | 0.698 | Byzantine |
 | Family 13 | 543 | 0.717 | Byzantine |
 | Family 13 | 826 | 0.729 | Byzantine |
-| Byzantine | L253 | 0.155 | Family 13 |
+| Byzantine | L253 | 0.156 | Family 13 |
 | Byzantine | 173 | 0.175 | Family 13 |
-| Byzantine | 807 | 0.183 | Family 1 |
-| Byzantine | 1230 | 0.198 | Family 1 |
-| Byzantine | 1253 | 0.204 | Family 13 |
-| Byzantine | 377 | 0.205 | Family 1 |
+| Byzantine | 807 | 0.184 | Family 1 |
+| Byzantine | 1230 | 0.200 | Family 1 |
+| Byzantine | 1253 | 0.204 | Family 1 |
+| Byzantine | 377 | 0.206 | Family 1 |
 | Byzantine | 1093 | 0.211 | Family 13 |
-| Byzantine | 544 | 0.220 | Family 1 |
+| Byzantine | 544 | 0.219 | Family 1 |
 | Byzantine | 0233 | 0.220 | Family 1 |
-| Byzantine | 1571S | 0.221 | Family 1 |
+| Byzantine | 1128 | 0.223 | Family 13 |
 
 For the Byzantine group the 10 lowest values are shown.
 
@@ -94,16 +94,16 @@ The next table scores manuscripts that do not vote as if they belonged to the gr
 | group | manuscript | silhouette | nearest other group |
 |--|--|--|--|
 | Byzantine | 044 | -0.157 | Alexandrian |
-| Byzantine | 022 | -0.050 | Alexandrian |
-| Byzantine | 038 | 0.011 | Family 1 |
-| Byzantine | 02 | 0.117 | Family 1 |
+| Byzantine | 022 | -0.049 | Alexandrian |
+| Byzantine | 038 | 0.009 | Family 1 |
+| Byzantine | 02 | 0.115 | Family 1 |
 | Byzantine | 041 | 0.148 | Family 1 |
-| Byzantine | 0211 | 0.254 | Family 1 |
-| Family 1 | 1192 | -0.258 | Byzantine |
-| Family 1 | 1278 | -0.241 | Byzantine |
-| Family 1 | 2372 | -0.229 | Byzantine |
-| Family 1 | 1210 | -0.204 | Byzantine |
-| Family 1 | 22 | -0.137 | Byzantine |
+| Byzantine | 0211 | 0.253 | Family 1 |
+| Family 1 | 1192 | -0.257 | Byzantine |
+| Family 1 | 1278 | -0.240 | Byzantine |
+| Family 1 | 2372 | -0.227 | Byzantine |
+| Family 1 | 1210 | -0.202 | Byzantine |
+| Family 1 | 22 | -0.135 | Byzantine |
 
 ## 4. Clade support
 
@@ -118,7 +118,7 @@ The smallest clade holding all 18 listed members of Family 1, the 22-subgroup in
 
 | manuscript | expected relative | nearest three (agreement) |
 |--|--|--|
-| P75 | 03 | 03 (85.6%), 029 (81.9%), 04 (79.3%) |
+| P75 | 03 | 03 (85.7%), 029 (81.9%), 04 (79.3%) |
 | 1 | 1582 | 1582 (98.5%), 565 (86.9%), 209 (81.0%) |
 | 13 | 826 | 826 (94.0%), 543 (93.6%), 828 (92.2%) |
 
@@ -157,8 +157,8 @@ The threshold that earns the label Byzantine:
 
 | threshold | Byzantine | mixed | labels changed | Byzantine silhouette | negative | known manuscripts out of line |
 |--|--|--|--|--|--|--|
-| 0.70 | 107 | 21 | 23 | 0.263 | 1 | none |
-| 0.75 | 93 | 35 | 9 | 0.314 | 0 | none |
+| 0.70 | 107 | 21 | 23 | 0.262 | 1 | none |
+| 0.75 | 93 | 35 | 9 | 0.313 | 0 | none |
 | 0.80 | 84 | 44 | 0 | 0.345 | 0 | none |
 | 0.85 | 65 | 63 | 19 | 0.439 | 0 | none |
 
@@ -166,15 +166,15 @@ The definition of a contested place and of a measured pair. Both families are ex
 
 | commonest reading below | shared places needed | contested places | manuscripts | Family 1 exact | Family 13 exact |
 |--|--|--|--|--|--|
-| 85% | 50 | 880 | 167 | yes | yes |
-| 85% | 100 | 880 | 160 | yes | yes |
-| 85% | 200 | 880 | 152 | yes | yes |
-| 90% | 50 | 1189 | 171 | yes | yes |
-| 90% | 100 | 1189 | 166 | yes | yes |
-| 90% | 200 | 1189 | 155 | yes | yes |
-| 95% | 50 | 1836 | 176 | yes | yes |
-| 95% | 100 | 1836 | 169 | yes | yes |
-| 95% | 200 | 1836 | 160 | yes | yes |
+| 85% | 50 | 879 | 167 | yes | yes |
+| 85% | 100 | 879 | 160 | yes | yes |
+| 85% | 200 | 879 | 152 | yes | yes |
+| 90% | 50 | 1188 | 171 | yes | yes |
+| 90% | 100 | 1188 | 166 | yes | yes |
+| 90% | 200 | 1188 | 155 | yes | yes |
+| 95% | 50 | 1835 | 176 | yes | yes |
+| 95% | 100 | 1835 | 169 | yes | yes |
+| 95% | 200 | 1835 | 160 | yes | yes |
 
 ## 7. Codex Sinaiticus before and after 8:38
 
@@ -182,22 +182,22 @@ Fee (NTS 15, 1968, 23-44) showed that Sinaiticus (01) follows a different text i
 
 | pair | stretch | places | agreement | baseline | difference |
 |--|--|--|--|--|--|
-| 01 with 03 | 1:1-8:38 | 452 | 54.9% | 76.7% | -21.9 |
+| 01 with 03 | 1:1-8:38 | 451 | 54.8% | 76.9% | -22.1 |
 | 01 with 03 | after 8:38 | 678 | 65.6% | 76.1% | -10.5 |
-| 01 with P75 | 1:1-8:38 | 445 | 53.5% | 75.6% | -22.2 |
+| 01 with P75 | 1:1-8:38 | 444 | 53.6% | 75.7% | -22.1 |
 | 01 with P75 | after 8:38 | 339 | 71.1% | 75.4% | -4.3 |
-| 01 with 05 | 1:1-8:38 | 352 | 52.6% | 50.6% | +2.0 |
+| 01 with 05 | 1:1-8:38 | 351 | 52.7% | 50.5% | +2.2 |
 | 01 with 05 | after 8:38 | 554 | 47.7% | 49.5% | -1.8 |
 
-- After 8:38, the agreement of 01 with 03, relative to the other early witnesses, rises (+11.4 points, 95% interval +5.5 to +17.4).
-- After 8:38, the agreement of 01 with P75, relative to the other early witnesses, rises (+17.9 points, 95% interval +11.3 to +24.2).
-- After 8:38, the agreement of 01 with 05, relative to the other early witnesses, shows no clear change (-3.8 points, 95% interval -10.2 to +2.5).
+- After 8:38, the agreement of 01 with 03, relative to the other early witnesses, rises (+11.6 points, 95% interval +5.7 to +17.5).
+- After 8:38, the agreement of 01 with P75, relative to the other early witnesses, rises (+17.8 points, 95% interval +11.1 to +24.0).
+- After 8:38, the agreement of 01 with 05, relative to the other early witnesses, shows no clear change (-4.0 points, 95% interval -10.4 to +2.3).
 
 No group vote is counted for 01 in 1:1-8:38.
 
 ## 8. Dependence on the division into readings
 
-With every spelling form counted as a reading of its own there are 1281 contested places instead of 1189, and the distances correlate at 0.992 with those used above.
+With every spelling form counted as a reading of its own there are 1280 contested places instead of 1188, and the distances correlate at 0.992 with those used above.
 
 Edmondson (PhD, Birmingham 2019) points out that agreement depends on how the collation divides readings. Here two different readings agree in part, in proportion to the similarity of their wording (Levenshtein). The distances correlate at 0.984 with those used above. Exact clades: Family 1 yes, Family 13 yes.
 
@@ -207,13 +207,13 @@ Edmondson (PhD, Birmingham 2019) points out that agreement depends on how the co
 
 | check | real data | scrambled |
 |--|--|--|
-| exact clade, Family 1 | 98% | 58% |
-| exact clade, Family 13 | 100% | 85% |
-| mean silhouette, Alexandrian | 0.378 | 0.083 |
+| exact clade, Family 1 | 98% | 57% |
+| exact clade, Family 13 | 100% | 91% |
+| mean silhouette, Alexandrian | 0.379 | 0.100 |
 | mean silhouette, Byzantine | 0.345 | 0.184 |
-| mean silhouette, Family 1 | 0.481 | 0.130 |
-| mean silhouette, Family 13 | 0.613 | 0.164 |
-| median adjusted Rand index | 0.745 | 0.725 |
+| mean silhouette, Family 1 | 0.481 | 0.123 |
+| mean silhouette, Family 13 | 0.613 | 0.166 |
+| median adjusted Rand index | 0.745 | 0.728 |
 
 The scrambled data fail: clade_support, silhouette.
 Still passing, and so no guard against noise of this size: median_ari.

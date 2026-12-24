@@ -31,6 +31,7 @@ Reports and the site compute nothing themselves.
 | `config.py` | loads `config.yaml`, the single source of thresholds, seeds and lists |
 | `ingest/sigla.py` | grammar of witness sigla; an unknown form stops the build |
 | `ingest/apparatus.py` | TEI → tables `units readings attestation pick scored verse_omission` |
+| `ingest/source_corrections.py` | mistakes of the published collation, moved before the store is built |
 | `ingest/editions.py` | base text word by word, SBLGNT reading at each place, accents |
 | `ingest/versions.py` | verses that Latin Gospel manuscripts have or lack |
 | `ingest/written.py` | what the first hand of a manuscript wrote, verse by verse, from its transcription |
@@ -51,6 +52,8 @@ Reports and the site compute nothing themselves.
 
 - The **base reading** is the one that cites `basetext`. Where the base has no word (`is_gap`), its
   reading is "om", and a manuscript without the word agrees with it.
+- **Source corrections** (`data/curated/source_corrections.json`): sigla the collation files under a reading
+  their transcriptions do not have. `data/raw` stays as published; the build checks every transcription.
 - **Subreadings** (`ao`, `bf`) belong to their parent letter. They are spelling and never scored.
 - **Overlays**: a phrase omitted or reworded as a whole cites only the manuscripts that deviate. The
   others are filled in from the smaller places beneath it (`implied_base`). Overlapping places are

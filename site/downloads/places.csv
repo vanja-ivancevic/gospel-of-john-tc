@@ -1542,7 +1542,7 @@ B04K6V15/10-12,6,15,10,12,μελλουσιν ερχεσθαι,False,139,13,split
 B04K6V15/14-14,6,15,14,14,και,False,139,1,single,0.007,0.007,0.0072,True,f1=base;f13=base;Byz=base;Alexandrian=base,base
 B04K6V15/16-16,6,15,16,16,αρπαζειν,False,139,1,single,0.007,0.007,0.0072,True,f1=base;f13=base;Byz=base;Alexandrian=base,base
 B04K6V15/20-22,6,15,20,22,ινα ποιησωσιν,False,139,105,split,0.6544,0.0524,0.7554,True,f1=base;f13=b;Byz=b;Alexandrian=base,base
-B04K6V15/26-26,6,15,26,26,ανεχωρησεν,False,137,42,split,0.533,0.2489,0.3066,True,f1=b;f13=base;Byz=base;Alexandrian=base,base
+B04K6V15/26-26,6,15,26,26,ανεχωρησεν,False,137,1,single,0.0,0.0,0.0073,True,f1=base;f13=base;Byz=base;Alexandrian=base,base
 B04K6V15/28-28,6,15,28,28,παλιν,False,137,58,split,0.5624,0.3057,0.4234,True,f1=base;f13=b;Byz=divided;Alexandrian=base,base
 B04K6V15/30-38,6,15,30,38,εις το ορος αυτος μονος,False,137,7,minor,0.0661,0.0664,0.0511,True,f1=base;f13=base;Byz=base;Alexandrian=base,base
 B04K6V15/39-39,6,15,39,39,om,False,138,1,single,0.0,0.0,0.0072,True,f1=base;f13=base;Byz=base;Alexandrian=base,base

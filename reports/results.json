@@ -19,23 +19,23 @@
   "lectionaries": 30
  },
  "disagreement": {
-  "between": 5.65009,
-  "within": 3.17716,
-  "all": 4.23985,
-  "within_share": 0.56232,
+  "between": 5.64669,
+  "within": 3.17557,
+  "all": 4.23721,
+  "within_share": 0.562378,
   "n_units": 10548,
   "n_unanimous": 4274,
   "kinds": {
    "none": 4274,
    "minor": 2656,
-   "single": 2277,
-   "split": 1001,
+   "single": 2278,
+   "split": 1000,
    "divided": 326,
    "edition": 14
   },
   "half_units": 713,
   "half_share": 0.0733388,
-  "mean_departure": 0.0768354,
+  "mean_departure": 0.0768071,
   "above": [],
   "below": [
    3
@@ -57,7 +57,7 @@
  },
  "changes": {
   "readings": 11929,
-  "single": 0.540029,
+  "single": 0.540112,
   "classes": {
    "order": 0.0797217,
    "article": 0.0704166,
@@ -74,13 +74,13 @@
    "words": 15669,
    "divided_words": 828,
    "divided_share": 0.0528432,
-   "same_share": 0.811475,
+   "same_share": 0.811539,
    "added_units": 138,
-   "split_units": 1001,
-   "split_words": 2126,
-   "wording_words": 741,
-   "split_share": 0.135682,
-   "wording_share": 0.0472908,
+   "split_units": 1000,
+   "split_words": 2125,
+   "wording_words": 740,
+   "split_share": 0.135618,
+   "wording_share": 0.047227,
    "split_kinds": {
     "added or left out": 139,
     "article": 85,
@@ -91,7 +91,7 @@
     "rewritten": 52,
     "several": 53,
     "small": 13,
-    "word": 96
+    "word": 95
    }
   },
   "skip": [
@@ -1373,7 +1373,7 @@
     {
      "hand": "C",
      "own": false,
-     "n": 197,
+     "n": 196,
      "byz": 52,
      "alx": 8
     },
@@ -1421,7 +1421,7 @@
     {
      "hand": "C",
      "own": false,
-     "n": 45,
+     "n": 44,
      "byz": 4,
      "alx": 2
     }
@@ -1658,7 +1658,7 @@
     {
      "hand": "C",
      "own": false,
-     "n": 3,
+     "n": 2,
      "byz": 0,
      "alx": 0
     }
@@ -2192,7 +2192,7 @@
      "rate_to_alexandrian": 0.0143266
     }
    },
-   "n": 2423,
+   "n": 2420,
    "manuscripts": 124,
    "ends_on_byzantine": 1704,
    "alexandrian_to_byzantine": 340,
@@ -2216,7 +2216,7 @@
   "most_corrected": {
    "01": 444,
    "P66": 245,
-   "2193": 206,
+   "2193": 205,
    "2561": 178,
    "04": 165,
    "1278": 134
@@ -2226,7 +2226,7 @@
   "compared": 5518,
   "differ": 53,
   "at_differences": 0.487332,
-  "elsewhere": 0.151349,
+  "elsewhere": 0.151252,
   "p": 9.999e-05
  },
  "five_four": {
@@ -2487,17 +2487,17 @@
   {
    "name": "The words shown as written agree with the collation, or the page says why not",
    "passed": true,
-   "result": "Of 85,519 words in 7 manuscripts, 394 differ. Each has its reason."
+   "result": "Of 85,519 words in 7 manuscripts, 393 differ. Each has its reason."
   }
  ],
- "median_agreement": 0.608187,
- "store": "040a0b7586723d73",
+ "median_agreement": 0.608363,
+ "store": "2d516119bd22f41a",
  "findings": [
   "**Slips of the eye.** 30% of omissions of four to eight words fall between two similar word endings or beginnings. Chance alone would give 8%. That fits copying slips; it cannot rule out deliberate shortening at any one place.",
   "**Corrections run toward the Byzantine text.** Hands other than the copyist’s exchanged the leading Alexandrian reading for the Byzantine one 340 times and the reverse 58 times. That is 2.9% of the Alexandrian readings in these manuscripts and 0.1% of the Byzantine ones. 96 of these 398 changes come from hands dated by the 7th century or earlier, 52 of them from one corrector of 04 (about the 6th century), all toward the Byzantine text. The other hands are undated or worked in the workshop that made the book. More than half of the 340 come from 04, 2193, 1582 and 2561. The balance is the reverse in 01 (7% of its Alexandrian readings changed to Byzantine, 13% of its Byzantine ones to Alexandrian).",
   "**Prologue (1:1–18).** The manuscript groups differ less here than in any other stretch of 18 verses, also when the length of the verses and the number of surviving copies are taken into account.",
   "**A few places carry most of it.** Half of all disagreement between groups sits in 713 of 10,548 places (7%). At 41% of them every manuscript has the same words, spelling aside.",
-  "**Chapters.** Two manuscripts from different groups differ at 5.7 places per 100 words. With 21 chapters compared at once, none lies clearly above it and chapter 3 lies clearly below it. Chapters 9 and 19 score highest, which comparing so many chapters can produce by chance. Chapter 1 stands at 4.6 with the Prologue and at 5.8 without it.",
+  "**Chapters.** Two manuscripts from different groups differ at 5.6 places per 100 words. With 21 chapters compared at once, none lies clearly above it and chapter 3 lies clearly below it. Chapters 9 and 19 score highest, which comparing so many chapters can produce by chance. Chapter 1 stands at 4.6 with the Prologue and at 5.8 without it.",
   "**John 5:4 and age.** 13 manuscripts leave out the angel at the pool. Half of the dated ones were copied by the 5th century; for the 132 that have the verse the middle date falls in the 11th."
  ],
  "more_findings": [

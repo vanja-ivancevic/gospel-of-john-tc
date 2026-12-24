@@ -155,6 +155,9 @@ function unitCard(v, u, wits, s) {
     <span class="kind ${u.kind}">${kindOf(u)} <button class="linkish" type="button" data-copy="${u.id}" aria-label="Copy this place as text">copy</button></span></header>
     ${note}${lead}${same}${u.r.filter(r => !hide || !lone.includes(r)).map(draw).join("")}${hide ? `<details class="lone"><summary>${lone.length} readings found in one later manuscript each</summary>${lone.map(draw).join("")}</details>` : ""}${lessons}${gone}${sbl}</section>`;
 }
+/** A mistake of the published collation that this site puts right. */
+const correctedBox = (x, wits, s) => `<aside class="note"><strong>A mistake in the collation, corrected here</strong><p>${esc(x.text)}</p>
+  <details><summary>Which ones</summary>${x.first.length ? `<div>Manuscripts: ${witnessList(x.first, wits, s.early_until, 99)}</div>` : ""}${x.later.length ? `<div>Correctors in: ${witnessList(x.later, wits, s.early_until, 99)}</div>` : ""}</details></aside>`;
 const noteBox = n => `<aside class="note"><strong>${esc(n.title)}</strong><p>${esc(n.text)}</p></aside>`;
 
 function asText(c, v, u, wits) {
@@ -163,7 +166,7 @@ function asText(c, v, u, wits) {
     if (keeps(r)) return `phrase not changed as a whole, ${r.exact} of ${r.n} with exactly these words: ${w}`;
     return `${r.t || (r.base && !u.lemma ? "—" : "om.")}${r.base ? " (base)" : ""}: ${w || `${r.n} manuscripts`}`;
   });
-  return `${ref(c, v.v)} ${u.lemma || "add."} ] ${lines.join("; ")}\nCollation: Parker, Morrill and Schmid, An Apparatus of the Greek Manuscripts for the ECM of John (IGNTP, version 1.0, 2016).\n${location.origin}${location.pathname}${verseHref(c, v.v, u.id)}`;
+  return `${ref(c, v.v)} ${u.lemma || "add."} ] ${lines.join("; ")}\nCollation: Parker, Morrill and Schmid, An Apparatus of the Greek Manuscripts for the ECM of John (IGNTP, version 1.0, 2016)${v.corrected?.some(x => x.unit === u.id) ? ", corrected here from the IGNTP transcriptions" : ""}.\n${location.origin}${location.pathname}${verseHref(c, v.v, u.id)}`;
 }
 
 /** Copies with 7:53–8:11 at another place. */
@@ -224,6 +227,7 @@ export async function verse(c, n, q) {
   ${noted.length ? `<p>Well-known question here: ${noted.map(x => `<a href="${verseHref(c, n, x.units[0].split("/")[1])}">${esc(x.title)}</a>`).join(", ")}</p>` : ""}
   ${omitBanner(v, m, wits, s)}
   ${(v.notes ?? []).filter(x => !x.units.length).map(noteBox).join("")}
+  ${(v.corrected ?? []).map(x => correctedBox(x, wits, s)).join("")}
   <div class="facts">
     <div><b>${m.split} <span class="small quiet">of ${m.places}</span></b><span>places with variation where the groups read differently</span></div>
     ${v.omit ? "" : `<div><b>${m.text}</b><span>manuscripts have this verse, ${m.early} of them copied by ${s.early_until}${early.length ? `: ${early.map(g => wit(g)).join(" ")}` : ""}${lost.length ? `. Page lost: ${lost.map(g => wit(g)).join(" ")}` : ""}</span></div>`}

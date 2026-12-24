@@ -1,10 +1,10 @@
 # What does disagreement between manuscripts follow?
 
-- **Parallels in other gospels.** Verses that Eusebius's tables pair with another gospel (230 of 879) show 1.01 more places of disagreement per 100 words than comparable verses (95% interval +0.41 to +1.62, p = 0.003; gospel mean 5.65). This clears the declared threshold (q = 0.007 over 8 tests, limit 0.05).
-- **How firm that estimate is.** Comparing verses only within their chapter changes it little (+0.83), 95% interval +0.09 to +1.60; leaving out the Passion chapters changes it little (+1.13); coding whole shared episodes instead changes it little (+1.06), 95% interval +0.14 to +2.01. Sliding the whole pattern of parallels along the gospel gives an estimate at least this far from zero at 1 of 879 positions, the actual one included (p = 0.001). Shared wording cannot be separated from narrative genre or church reading in these data.
-- **Prologue (1:1–18).** Disagreement between groups: 4.52 fewer places per 100 words than coverage, length, lectionary use and parallels predict. No other 18-verse stretch of John scores as low (862 positions, p = 0.001). This clears the declared threshold (q = 0.005 over 8 tests, limit 0.05).
-- **Farewell discourse and chapter 21.** Chapters 13–17 show 0.37 fewer places per 100 words than comparable verses (95% interval -1.50 to +0.63, p = 0.454, q = 0.727). Chapter 21: 0.19 fewer places per 100 words than coverage, length, lectionary use and parallels predict. 722 of the 855 stretches of 25 verses lie at least as far from their expected value (p = 0.844, q = 0.965).
-- **Inside the groups.** The same model for two manuscripts of one group gives parallels +0.54 (q = 0.007), chapters 13–17 +0.01 (q = 0.974), the Prologue -2.14 (q = 0.005), chapter 21 -0.35 (q = 0.756). The same terms clear the threshold for variation between and inside groups.
+- **Parallels in other gospels.** Verses that Eusebius's tables pair with another gospel (230 of 879) show 1.00 more places of disagreement per 100 words than comparable verses (95% interval +0.40 to +1.61, p = 0.003; gospel mean 5.65). This clears the declared threshold (q = 0.007 over 8 tests, limit 0.05).
+- **How firm that estimate is.** Comparing verses only within their chapter changes it little (+0.81), 95% interval +0.08 to +1.59; leaving out the Passion chapters changes it little (+1.12); coding whole shared episodes instead changes it little (+1.04), 95% interval +0.14 to +1.98. Sliding the whole pattern of parallels along the gospel gives an estimate at least this far from zero at 1 of 879 positions, the actual one included (p = 0.001). Shared wording cannot be separated from narrative genre or church reading in these data.
+- **Prologue (1:1–18).** Disagreement between groups: 4.51 fewer places per 100 words than coverage, length, lectionary use and parallels predict. No other 18-verse stretch of John scores as low (862 positions, p = 0.001). This clears the declared threshold (q = 0.005 over 8 tests, limit 0.05).
+- **Farewell discourse and chapter 21.** Chapters 13–17 show 0.37 fewer places per 100 words than comparable verses (95% interval -1.50 to +0.63, p = 0.461, q = 0.738). Chapter 21: 0.19 fewer places per 100 words than coverage, length, lectionary use and parallels predict. 726 of the 855 stretches of 25 verses lie at least as far from their expected value (p = 0.849, q = 0.965).
+- **Inside the groups.** The same model for two manuscripts of one group gives parallels +0.54 (q = 0.007), chapters 13–17 +0.01 (q = 0.965), the Prologue -2.14 (q = 0.005), chapter 21 -0.35 (q = 0.763). The same terms clear the threshold for variation between and inside groups.
 - **What the model leaves open.** It accounts for 11% of the variance between verses. If the same places of disagreement fell on verses at random, the variance between verses would be about 90% as large (an approximation), so little is open to any verse-level model.
 
 ## Method
@@ -19,23 +19,23 @@ Parallels span 20 chapters. The coding follows Eusebius's canon tables, the para
 
 ## Disagreement between groups
 
-Mean 5.65 places per 100 words. R² = 0.107 (adjusted 0.099; controls alone 0.070). If the same places of disagreement fell on verses at random, the variance between verses would be about 90% as large (an approximation), so little is open to any verse-level model.
+Mean 5.65 places per 100 words. R² = 0.107 (adjusted 0.099; controls alone 0.071). If the same places of disagreement fell on verses at random, the variance between verses would be about 90% as large (an approximation), so little is open to any verse-level model.
 
 | term | estimate | 95% interval | p (cluster t, 20 df) | p (test) | q |
 |--|--|--|--|--|--|
 | continuous-text manuscripts | -0.23 | -0.84 to +0.38 | 0.436 | control | control |
-| lectionaries | -0.27 | -0.59 to +0.06 | 0.106 | control | control |
+| lectionaries | -0.27 | -0.59 to +0.06 | 0.105 | control | control |
 | verse length | -0.38 | -0.58 to -0.18 | <0.001 | control | control |
 | groups present | -0.65 | -1.21 to -0.10 | 0.022 | control | control |
-| Parallel in another gospel | +1.01 | +0.41 to +1.62 | 0.002 | 0.003 | 0.007 |
-| Farewell discourse (13–17) | -0.37 | -1.50 to +0.63 | 0.369 | 0.454 | 0.727 |
-| Prologue (1:1–18) | -4.62 | n/a | n/a | 0.001 | 0.005 |
-| Chapter 21 | -0.61 | n/a | n/a | 0.844 | 0.965 |
+| Parallel in another gospel | +1.00 | +0.40 to +1.61 | 0.002 | 0.003 | 0.007 |
+| Farewell discourse (13–17) | -0.37 | -1.50 to +0.63 | 0.375 | 0.461 | 0.738 |
+| Prologue (1:1–18) | -4.61 | n/a | n/a | 0.001 | 0.005 |
+| Chapter 21 | -0.60 | n/a | n/a | 0.849 | 0.965 |
 
 Controls are per standard deviation. The test is the placement test for the Prologue and chapter 21 and the wild cluster bootstrap for the other focal terms. Cluster columns read n/a where a term varies in fewer than 3 chapters. For the Prologue and chapter 21 the estimate in the table compares them with verses outside every named section; the placement test below compares them with all other verses, so its estimates differ slightly.
 
-- Prologue (1:1–18): 4.52 fewer places per 100 words than coverage, length, lectionary use and parallels predict. No other 18-verse stretch of John scores as low (862 positions, p = 0.001). Raw rate 1.91; lowest separate stretch from 19:40 (-2.06).
-- Chapter 21: 0.19 fewer places per 100 words than coverage, length, lectionary use and parallels predict. 722 of the 855 stretches of 25 verses lie at least as far from their expected value (p = 0.844). Raw rate 5.54; lowest separate stretch from 1:1 (-3.11).
+- Prologue (1:1–18): 4.51 fewer places per 100 words than coverage, length, lectionary use and parallels predict. No other 18-verse stretch of John scores as low (862 positions, p = 0.001). Raw rate 1.91; lowest separate stretch from 19:40 (-2.06).
+- Chapter 21: 0.19 fewer places per 100 words than coverage, length, lectionary use and parallels predict. 726 of the 855 stretches of 25 verses lie at least as far from their expected value (p = 0.849). Raw rate 5.54; lowest separate stretch from 1:1 (-3.10).
 
 ## Disagreement inside groups
 
@@ -44,18 +44,18 @@ Mean 3.18 places per 100 words. R² = 0.125 (adjusted 0.117; controls alone 0.09
 | term | estimate | 95% interval | p (cluster t, 20 df) | p (test) | q |
 |--|--|--|--|--|--|
 | continuous-text manuscripts | -0.23 | -0.51 to +0.04 | 0.094 | control | control |
-| lectionaries | -0.09 | -0.29 to +0.11 | 0.338 | control | control |
+| lectionaries | -0.09 | -0.29 to +0.10 | 0.337 | control | control |
 | verse length | -0.19 | -0.29 to -0.09 | <0.001 | control | control |
 | groups present | -0.39 | -0.74 to -0.04 | 0.032 | control | control |
-| Parallel in another gospel | +0.54 | +0.22 to +0.88 | 0.002 | 0.004 | 0.007 |
-| Farewell discourse (13–17) | +0.01 | -0.46 to +0.39 | 0.972 | 0.974 | 0.974 |
+| Parallel in another gospel | +0.54 | +0.21 to +0.88 | 0.002 | 0.004 | 0.007 |
+| Farewell discourse (13–17) | +0.01 | -0.46 to +0.39 | 0.963 | 0.965 | 0.965 |
 | Prologue (1:1–18) | -2.14 | n/a | n/a | 0.001 | 0.005 |
-| Chapter 21 | -0.35 | n/a | n/a | 0.567 | 0.756 |
+| Chapter 21 | -0.35 | n/a | n/a | 0.572 | 0.763 |
 
 Controls are per standard deviation. The test is the placement test for the Prologue and chapter 21 and the wild cluster bootstrap for the other focal terms. Cluster columns read n/a where a term varies in fewer than 3 chapters. For the Prologue and chapter 21 the estimate in the table compares them with verses outside every named section; the placement test below compares them with all other verses, so its estimates differ slightly.
 
 - Prologue (1:1–18): 2.12 fewer places per 100 words than coverage, length, lectionary use and parallels predict. No other 18-verse stretch of John scores as low (862 positions, p = 0.001). Raw rate 1.46; lowest separate stretch from 2:25 (-1.32).
-- Chapter 21: 0.28 fewer places per 100 words than coverage, length, lectionary use and parallels predict. 485 of the 855 stretches of 25 verses lie at least as far from their expected value (p = 0.567). Raw rate 3.26; lowest separate stretch from 1:1 (-1.58).
+- Chapter 21: 0.28 fewer places per 100 words than coverage, length, lectionary use and parallels predict. 489 of the 855 stretches of 25 verses lie at least as far from their expected value (p = 0.572). Raw rate 3.26; lowest separate stretch from 1:1 (-1.58).
 
 ## Parallels in other gospels: other defensible choices
 
@@ -63,14 +63,14 @@ Outcome: disagreement between groups. Chapters that mix parallel and other verse
 
 | model | verses | parallel | mixed chapters | estimate | 95% interval | p |
 |--|--|--|--|--|--|--|
-| main model | 879 | 230 | 20 | +1.01 | +0.41 to +1.62 | 0.003 |
-| within chapters (chapter fixed effects) | 879 | 230 | 20 | +0.83 | +0.09 to +1.60 | 0.032 |
-| without chapters 18–19 | 797 | 188 | 18 | +1.13 | +0.48 to +1.79 | 0.003 |
-| with a term for the Passion (18–19) | 879 | 230 | 20 | +0.91 | +0.27 to +1.56 | 0.009 |
-| without 7:53–8:11 and 5:4 | 866 | 229 | 20 | +1.09 | +0.51 to +1.66 | 0.002 |
-| longer variants (overlays) left out | 879 | 230 | 20 | +1.02 | +0.41 to +1.64 | 0.003 |
-| every verse weighted equally | 879 | 230 | 20 | +1.00 | +0.41 to +1.63 | 0.002 |
-| parallels coded as whole episodes | 879 | 165 | 6 | +1.06 | +0.14 to +2.01 | 0.025 |
+| main model | 879 | 230 | 20 | +1.00 | +0.40 to +1.61 | 0.003 |
+| within chapters (chapter fixed effects) | 879 | 230 | 20 | +0.81 | +0.08 to +1.59 | 0.033 |
+| without chapters 18–19 | 797 | 188 | 18 | +1.12 | +0.47 to +1.79 | 0.003 |
+| with a term for the Passion (18–19) | 879 | 230 | 20 | +0.90 | +0.26 to +1.55 | 0.010 |
+| without 7:53–8:11 and 5:4 | 866 | 229 | 20 | +1.08 | +0.50 to +1.66 | 0.002 |
+| longer variants (overlays) left out | 879 | 230 | 20 | +1.01 | +0.40 to +1.63 | 0.003 |
+| every verse weighted equally | 879 | 230 | 20 | +0.99 | +0.39 to +1.63 | 0.003 |
+| parallels coded as whole episodes | 879 | 165 | 6 | +1.04 | +0.14 to +1.98 | 0.025 |
 
 Sliding the whole pattern of parallels along the gospel gives an estimate at least this far from zero at 1 of 879 positions, the actual one included (p = 0.001). Controls and sections stay in place.
 

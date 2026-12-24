@@ -1,7 +1,9 @@
 # Downloads
 
 All tables are UTF-8 CSV, derived from the IGNTP/INTF collation of John (version 1.0, 2016; CC BY-NC
-2.5) with changes: see the Method page. Cite the collation as well as this site. Licence: CC BY-NC 4.0.
+2.5) with changes: see the Method page. Manuscripts that the collation lists under a reading they do not
+have, by its own project's transcriptions, are moved to the right one; the verse pages concerned say so, and
+`data/curated/source_corrections.json` in the repository lists them. Cite the collation as well as this site. Licence: CC BY-NC 4.0.
 
 Spreadsheet programs turn `01` into 1 and `10-12` into a date. Import the file with every column as text,
 or use the column `siglum` (`GA 01`).

@@ -48,7 +48,8 @@ a group is left out, and the counts match the source files.
 
 - The editors of the collation left out most ordinary Byzantine copies (Houghton et al. 2020), so the
   tradition as a whole is more uniform than these numbers suggest.
-- The collation is version 1.0 of 2016. Its editors are revising it.
+- The collation is version 1.0 of 2016. Its editors are revising it. Manuscripts it lists under a reading
+  their transcriptions do not have are moved; `data/curated/source_corrections.json` lists them.
 - Few copies are older than the fifth century. Dates are mostly palaeographic and good to a
   century, and some are disputed by more (P66, P75). They belong to the copy. Its text can be older.
 - Manuscripts copied from each other are not independent evidence.

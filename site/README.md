@@ -42,7 +42,8 @@ another place, `early` `early_omit` the same for early ones,
 `omit_by` per group [leave out, have], `thin` why the evidence is thin, `short` too short to rank.
 
 **chapters/N.json** per verse: `slots` the base text as [words, index of its place or null], `present`
-witnesses with text, `omit` witnesses that leave the verse out, `latin`, `notes`, and `units`:
+witnesses with text, `omit` witnesses that leave the verse out, `latin`, `notes`, `corrected` manuscripts moved
+from a reading they do not have (`first` hands, `later` ones), and `units`:
 `id` first-last address, `lemma` printed text ('' where it has nothing), `kind`, `n` manuscripts, `d`
 disagreement, `over` a longer stretch lying over other places, `gone` present but unusable here, `lessons`
 witnesses that have the passage more than once with different readings (mostly lectionaries), `lead`

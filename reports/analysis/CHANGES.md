@@ -28,7 +28,7 @@ chance; the control is every stretch of the same length in the same verse.
 
 ## Words where the groups differ
 
-The base text has 15,669 words. 2,126 (13.6%) stand in a place where the leading readings of the groups differ, 741 (4.7%) where the difference goes beyond word order, small words and the form of a word. A further 828 (5.3%) stand where a group has no clear leading reading. Every word of such a place is counted, also those the readings share. At 138 more places some groups add words between two words of the base text; these have no share in the count.
+The base text has 15,669 words. 2,125 (13.6%) stand in a place where the leading readings of the groups differ, 740 (4.7%) where the difference goes beyond word order, small words and the form of a word. A further 828 (5.3%) stand where a group has no clear leading reading. Every word of such a place is counted, also those the readings share. At 138 more places some groups add words between two words of the base text; these have no share in the count.
 
 ## Omissions and similar endings
 

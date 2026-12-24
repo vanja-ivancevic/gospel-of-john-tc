@@ -7,9 +7,9 @@ Written by `john_tc.pipeline` from the raw collation. This is a study of how the
 - **How much is in dispute.** For 81 of every 100 words, all the manuscript groups have the same leading reading. At 14 the groups lead with different readings, and at 5 a group is itself divided. At 5 in 100 the groups differ by more than word order, small words or the form of a word.
 - **Slips of the eye.** 30% of omissions of four to eight words sit between similar word endings or beginnings, against 8% expected for a stretch of the same length in the same verse (n = 401, p = 0.0001). That fits copying slips; it cannot rule out deliberate shortening at any one place.
 - **Corrections run toward the Byzantine text.** Hands other than the copyist’s exchanged the leading Alexandrian reading for the Byzantine one 340 times and the reverse 58 times. That is 2.9% of the Alexandrian readings in these manuscripts and 0.1% of the Byzantine ones. 96 of these 398 changes come from hands dated by the 7th century or earlier, 52 of them from one corrector of 04 (about the 6th century), all toward the Byzantine text. The other hands are undated or worked in the workshop that made the book. More than half of the 340 come from 04, 2193, 1582 and 2561. The balance is the reverse in 01 (7% of its Alexandrian readings changed to Byzantine, 13% of its Byzantine ones to Alexandrian).
-- **Prologue (1:1–18).** Disagreement between groups: 4.52 fewer places per 100 words than coverage, length, lectionary use and parallels predict. No other 18-verse stretch of John scores as low (862 positions, p = 0.001). This clears the declared threshold (q = 0.005 over 8 tests, limit 0.05).
+- **Prologue (1:1–18).** Disagreement between groups: 4.51 fewer places per 100 words than coverage, length, lectionary use and parallels predict. No other 18-verse stretch of John scores as low (862 positions, p = 0.001). This clears the declared threshold (q = 0.005 over 8 tests, limit 0.05).
 - **A few places carry most of it.** Half of all disagreement between groups sits in 713 of 10,548 places (7%). At 41% of them every manuscript has the same words, spelling aside.
-- **Chapters.** Two manuscripts from different groups differ at 5.7 places per 100 words. With 21 chapters compared at once, none lies clearly above it and chapter 3 lies clearly below it. Chapters 9 and 19 score highest, which comparing so many chapters can produce by chance. Chapter 1 stands at 4.6 with the Prologue and at 5.8 without it.
+- **Chapters.** Two manuscripts from different groups differ at 5.6 places per 100 words. With 21 chapters compared at once, none lies clearly above it and chapter 3 lies clearly below it. Chapters 9 and 19 score highest, which comparing so many chapters can produce by chance. Chapter 1 stands at 4.6 with the Prologue and at 5.8 without it.
 - **John 5:4 and age.** 13 manuscripts leave out the angel at the pool. Half of the dated ones were copied by the 5th century; for the 132 that have the verse the middle date falls in the 11th.
 
 ## The material
@@ -17,6 +17,8 @@ Written by `john_tc.pipeline` from the raw collation. This is a study of how the
 The initial collation for the *Editio Critica Maior* of John (IGNTP/INTF, version 1.0, 2016; revision in progress) covers 214 manuscripts: 31 papyri, 54 majuscules, 99 minuscules and 30 lectionaries. 22 sets of later replacement leaves are counted as witnesses of their own, which gives 236. For the minuscules the editors compared test passages in chapters 1–10 and the text of chapter 18, and took 85% agreement with the majority text as the cut-off (Houghton et al. 2020). Papyri, majuscules and lectionaries are included as well. Ordinary Byzantine copies are under-represented, so the tradition as a whole is more uniform than these numbers suggest.
 
 The collation compares them at 10,947 places with 1,428,137 citations. 6,274 places show variation beyond spelling. Each manuscript counts with its first hand; corrections, damaged readings and the formulas that open church lessons are kept and shown, and enter no score.
+
+At 6:15 the published collation cites 44 hands for φευγει. Their IGNTP transcriptions all have ανεχωρησε, so they are counted under ανεχωρησεν. The list is in `data/curated/source_corrections.json`.
 
 ## Disagreement by chapter
 
@@ -29,7 +31,7 @@ The collation compares them at 10,947 places with 1,428,137 citations. 6,274 pla
 | 3 | 3.98 | 3.13–4.88 | 2.03 | 3.17 | 32 | 21 (16–21) |
 | 4 | 5.26 | 4.42–6.15 | 2.70 | 3.97 | 59 | 13 (6–19) |
 | 5 | 4.90 | 3.98–5.81 | 2.78 | 4.19 | 43 | 15 (9–21) |
-| 6 | 6.17 | 5.36–7.01 | 3.24 | 5.21 | 92 | 7 (2–12) |
+| 6 | 6.13 | 5.34–6.94 | 3.22 | 5.18 | 91 | 7 (2–12) |
 | 7 | 5.69 | 4.66–6.77 | 3.35 | 4.46 | 55 | 9 (3–17) |
 | 8 | 6.50 | 5.39–7.74 | 3.92 | 5.49 | 62 | 4 (1–12) |
 | 9 | 6.92 | 5.86–7.97 | 3.53 | 5.22 | 56 | 2 (1–8) |
@@ -42,7 +44,7 @@ The collation compares them at 10,947 places with 1,428,137 citations. 6,274 pla
 | 16 | 5.14 | 4.32–6.01 | 3.17 | 3.39 | 30 | 14 (7–19) |
 | 17 | 4.62 | 3.62–5.72 | 3.06 | 3.04 | 19 | 18 (9–21) |
 | 18 | 5.68 | 4.86–6.61 | 3.14 | 4.12 | 51 | 10 (4–16) |
-| 19 | 7.12 | 5.99–8.27 | 3.88 | 5.05 | 69 | 1 (1–8) |
+| 19 | 7.12 | 5.99–8.27 | 3.88 | 5.05 | 69 | 1 (1–7) |
 | 20 | 4.73 | 3.66–6.01 | 3.18 | 2.85 | 32 | 17 (7–21) |
 | 21 | 5.54 | 4.37–6.66 | 3.26 | 3.37 | 32 | 11 (4–19) |
 
@@ -103,11 +105,11 @@ Details: [CHANGES.md](analysis/CHANGES.md).
 
 ## What goes with disagreement
 
-- **Parallels in other gospels.** Verses that Eusebius's tables pair with another gospel (230 of 879) show 1.01 more places of disagreement per 100 words than comparable verses (95% interval +0.41 to +1.62, p = 0.003; gospel mean 5.65). This clears the declared threshold (q = 0.007 over 8 tests, limit 0.05).
-- **How firm that estimate is.** Comparing verses only within their chapter changes it little (+0.83), 95% interval +0.09 to +1.60; leaving out the Passion chapters changes it little (+1.13); coding whole shared episodes instead changes it little (+1.06), 95% interval +0.14 to +2.01. Sliding the whole pattern of parallels along the gospel gives an estimate at least this far from zero at 1 of 879 positions, the actual one included (p = 0.001). Shared wording cannot be separated from narrative genre or church reading in these data.
-- **Prologue (1:1–18).** Disagreement between groups: 4.52 fewer places per 100 words than coverage, length, lectionary use and parallels predict. No other 18-verse stretch of John scores as low (862 positions, p = 0.001). This clears the declared threshold (q = 0.005 over 8 tests, limit 0.05).
-- **Farewell discourse and chapter 21.** Chapters 13–17 show 0.37 fewer places per 100 words than comparable verses (95% interval -1.50 to +0.63, p = 0.454, q = 0.727). Chapter 21: 0.19 fewer places per 100 words than coverage, length, lectionary use and parallels predict. 722 of the 855 stretches of 25 verses lie at least as far from their expected value (p = 0.844, q = 0.965).
-- **Inside the groups.** The same model for two manuscripts of one group gives parallels +0.54 (q = 0.007), chapters 13–17 +0.01 (q = 0.974), the Prologue -2.14 (q = 0.005), chapter 21 -0.35 (q = 0.756). The same terms clear the threshold for variation between and inside groups.
+- **Parallels in other gospels.** Verses that Eusebius's tables pair with another gospel (230 of 879) show 1.00 more places of disagreement per 100 words than comparable verses (95% interval +0.40 to +1.61, p = 0.003; gospel mean 5.65). This clears the declared threshold (q = 0.007 over 8 tests, limit 0.05).
+- **How firm that estimate is.** Comparing verses only within their chapter changes it little (+0.81), 95% interval +0.08 to +1.59; leaving out the Passion chapters changes it little (+1.12); coding whole shared episodes instead changes it little (+1.04), 95% interval +0.14 to +1.98. Sliding the whole pattern of parallels along the gospel gives an estimate at least this far from zero at 1 of 879 positions, the actual one included (p = 0.001). Shared wording cannot be separated from narrative genre or church reading in these data.
+- **Prologue (1:1–18).** Disagreement between groups: 4.51 fewer places per 100 words than coverage, length, lectionary use and parallels predict. No other 18-verse stretch of John scores as low (862 positions, p = 0.001). This clears the declared threshold (q = 0.005 over 8 tests, limit 0.05).
+- **Farewell discourse and chapter 21.** Chapters 13–17 show 0.37 fewer places per 100 words than comparable verses (95% interval -1.50 to +0.63, p = 0.461, q = 0.738). Chapter 21: 0.19 fewer places per 100 words than coverage, length, lectionary use and parallels predict. 726 of the 855 stretches of 25 verses lie at least as far from their expected value (p = 0.849, q = 0.965).
+- **Inside the groups.** The same model for two manuscripts of one group gives parallels +0.54 (q = 0.007), chapters 13–17 +0.01 (q = 0.965), the Prologue -2.14 (q = 0.005), chapter 21 -0.35 (q = 0.763). The same terms clear the threshold for variation between and inside groups.
 - **What the model leaves open.** It accounts for 11% of the variance between verses. If the same places of disagreement fell on verses at random, the variance between verses would be about 90% as large (an approximation), so little is open to any verse-level model.
 
 Details: [CONFOUNDS.md](analysis/CONFOUNDS.md).
@@ -117,8 +119,8 @@ Details: [CONFOUNDS.md](analysis/CONFOUNDS.md).
 - All checks on the groups pass. 117 manuscripts vote in a group.
 - Exact clade in resampled trees: Family 1 (13 members) 98%; Family 13 (10 members) 100% of 100 verse resamples.
 - Mean silhouette of the voting groups: Alexandrian 0.38, Byzantine 0.35, Family 1 0.48, Family 13 0.61. Median adjusted Rand index against the published labels: 0.75.
-- After 8:38, the agreement of 01 with 03, relative to the other early witnesses, rises (+11.4 points, 95% interval +5.5 to +17.4).
-- After 8:38, the agreement of 01 with 05, relative to the other early witnesses, shows no clear change (-3.8 points, 95% interval -10.2 to +2.5).
+- After 8:38, the agreement of 01 with 03, relative to the other early witnesses, rises (+11.6 points, 95% interval +5.7 to +17.5).
+- After 8:38, the agreement of 01 with 05, relative to the other early witnesses, shows no clear change (-4.0 points, 95% interval -10.4 to +2.3).
 - Negative control: with 40% of the readings redrawn at random within their place (15% altered), the checks fail, as they should.
 
 Details: [VALIDATION.md](genealogy/VALIDATION.md).
@@ -153,7 +155,7 @@ Details: [STYLOMETRY.md](analysis/STYLOMETRY.md).
 | The groups test fails on scrambled data | With 40% of the readings redrawn at random, the same checks reject the groups. |
 | The maps hold when a choice is changed | Lowest rank correlation 0.87 over 11 rebuilt versions; the limit is 0.8. |
 | The counts match the source files | 6 of 6 checks on the store hold. |
-| The words shown as written agree with the collation, or the page says why not | Of 85,519 words in 7 manuscripts, 394 differ. Each has its reason. |
+| The words shown as written agree with the collation, or the page says why not | Of 85,519 words in 7 manuscripts, 393 differ. Each has its reason. |
 
 ## Limits
 
