@@ -114,7 +114,7 @@ def run() -> None:
     from john_tc.ingest.apparatus import fingerprint
     from john_tc.metrics import phylogeny
     from john_tc.site.export_data import export
-    from john_tc.validate import robustness, uncollated
+    from john_tc.validate import early_copies, robustness, uncollated
 
     results = analyse(build_store())
     checks = gates(results)
@@ -127,7 +127,8 @@ def run() -> None:
     results["store"] = fingerprint()
     results["findings"], results["more_findings"] = report.for_readers(results)
     results["uncollated"] = uncollated.for_readers(
-        results["robustness"]["uncollated"], min(robustness.with_uncollated(results["robustness"])))
+        results["robustness"]["uncollated"], min(robustness.with_uncollated(results["robustness"]))) + " " + early_copies.for_readers(
+        results["robustness"]["early_copies"])
     results["median_agreement"] = results["genealogy"]["median_agreement"]
     _step("tree and distance files", phylogeny.build)
     _step("reports", lambda: report.write_all(results))

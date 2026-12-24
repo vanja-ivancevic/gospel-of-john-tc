@@ -45,6 +45,7 @@ Reports and the site compute nothing themselves.
 | `analysis/confounds.py` | regression and placement tests (parallels, sections) |
 | `analysis/stylometry.py` | register, and how far it depends on the manuscript |
 | `validate/` | gates: known passages and store counts, groups, robustness of the maps |
+| `ingest/cntr.py`, `validate/early_copies.py` | P134 and 0323, which the collation lacks, from another project’s files; only in ROBUSTNESS.md |
 | `validate/written.py`, `site/written.py` | those words against the collation; the files of “As written in” |
 | `validate/uncollated.py` | transcribed majuscules the collation does not cite, lined up with its places; only for `robustness.py`, never in a published count |
 | `report.py`, `site/export_data.py`, `pipeline.py` | writing and order of work |

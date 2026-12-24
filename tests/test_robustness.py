@@ -73,6 +73,7 @@ def test_added_manuscripts_stay_out_of_everything_published(r, db):
     assert list(u["manuscripts"].ga) == load_config()["uncollated"]["manuscripts"]
     assert u["trusted"] is (max(u["error_varies"], u["error_fragments"]) <= load_config()["uncollated"]["max_error"])
     assert all(x["n_varies"] > 1000 for x in u["errors"])          # each control tests the program at many places
+    assert not cited & set(r["early_copies"]["copies"].ga)
     row = r["maps"][r["maps"].kind == "uncollated"].iloc[0]
     assert rb.with_uncollated(r) == (row.spearman_chapter, row.spearman_verse)
 

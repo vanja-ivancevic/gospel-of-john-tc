@@ -7,6 +7,7 @@ paths:
   ecm_negative: data/raw/ecm/negative   # only divergent witnesses; a cross-check in the tests
   byzantine: data/raw/Byzantine_john_transcriptions   # membership of the IGNTP Byzantine set
   transcriptions: data/raw/IGNTP_greek_john_transcriptions   # full texts: "As written in", pages, a cross-check
+  cntr: data/raw/cntr                     # two early copies the collation does not have
   latin: data/raw/Latin_john_transcriptions
   morphgnt: data/raw/morphgnt           # SBLGNT with word classes and dictionary forms
   collation_db: data/derived/collation.duckdb         # gitignored, rebuilt by the pipeline
@@ -115,6 +116,8 @@ uncollated:
   # Majuscules with an IGNTP transcription that the collation does not cite. validate/uncollated.py reads their
   # first hands at the places of the collation, only to test the maps (validate/robustness.py).
   manuscripts: ["09", "013", "021", "030", "031", "034", "036", "039", "047", "0101", "0105", "0286", "0306"]
+  # Early copies with a transcription by the CNTR (data/raw/cntr). validate/early_copies.py reads them.
+  early: ["P134", "0323"]
   # Copies the collation does cite, read the same way: how often does the result differ from their citations?
   controls: ["07", "011", "017", "028", "045"]
   # The same for scraps and damaged leaves, since some of the added copies are such.

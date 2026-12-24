@@ -54,7 +54,7 @@ Own readings are those that fit none in the collation. Open places have lost let
 
 | manuscript | verses | places read | own readings | open | words outside | group | Byzantine side |
 |--|--:|--:|--:|--:|--:|--|--:|
-| 09 | 474 | 5,006 | 13 | 104 | 5 | Byz | 98% of 251 |
+| 09 | 473 | 5,003 | 13 | 107 | 5 | Byz | 98% of 251 |
 | 013 | 816 | 9,071 | 16 | 63 | 4 | Byz | 98% of 430 |
 | 021 | 879 | 9,799 | 18 | 28 | 16 | Byz | 91% of 470 |
 | 030 | 878 | 9,846 | 19 | 9 | 3 | Byz | 93% of 476 |
@@ -81,6 +81,47 @@ The rank correlation with the published map is 1.0000 over chapters and 0.9998 o
 The reach of this test is small. Each group keeps one weight, so 9 more voting copies can move only the Byzantine side. The test says nothing about lost or untranscribed copies of another kind.
 
 With the added copies in the consensus, the profile test would place 0233, 0290 and 1253 under another label. Their published labels were kept here.
+
+## Early copies the collation does not have
+
+The collation does not have P134 and 0323. Their transcription comes from the Center for New Testament Restoration (Alan Bunning, CC BY-SA 4.0). Only words with letters left on the page are read. Words that the transcription supplies count as lost.
+
+| manuscript | century in the Liste | verses | places read | own readings | open | places where groups are told apart |
+|--|--|--:|--:|--:|--:|--:|
+| P134 | III/IV | 3 | 9 | 0 | 27 | 1 |
+| 0323 | IV/V | 13 | 94 | 0 | 35 | 7 |
+
+No copy among them has enough text to be placed in a group, and only copies in a group count towards the maps. Adding them leaves the disagreement between and within groups as it was.
+
+They have none of the verses that are flagged because 3 or fewer early copies have them.
+
+### Which side they take
+
+Places where the clear leading readings of the groups differ, and how often each copy has the leading reading of a group. The numbers are too small to call a copy a member of any group.
+
+| manuscript | Family 1 | Family 13 | Byzantine | Alexandrian |
+|--|--:|--:|--:|--:|
+| P134 | 0 of 1 | 0 of 1 | 0 of 1 | 1 of 1 |
+| 0323 | 4 of 9 | 6 of 11 | 8 of 11 | 6 of 10 |
+
+The places themselves, with those where the groups agree against the printed text:
+
+| manuscript | verse | words | groups that lead with it | copies in the collation with it |
+|--|--|--|--|--:|
+| P134 | 1:51 | without απ αρτι | Alexandrian | 11 of 140 |
+| 0323 | 7:8 | ταυτην | Family 13, Byzantine | 81 of 142 |
+| 0323 | 7:8 | ουπω | Family 1, Family 13, Byzantine, Alexandrian | 101 of 119 |
+| 0323 | 7:8 | ο εμος καιρος | Family 13, Alexandrian | 45 of 143 |
+| 0323 | 7:9 | ειπων αυτοις | Family 13, Byzantine | 100 of 143 |
+| 0323 | 7:15 | γραμματα […] | Family 13, Byzantine, Alexandrian | 121 of 144 |
+| 0323 | 9:17 | τι συ λεγεις | Alexandrian | 9 of 146 |
+| 0323 | 9:17 | ηνεωξεν | Family 13 | 25 of 146 |
+| 0323 | 9:18 | οτι τυφλος ην και ανεβλεψεν | Family 1, Family 13, Byzantine | 126 of 146 |
+| 0323 | 9:18 | αυτου του αναβλεψαντος | Family 13, Byzantine, Alexandrian | 122 of 147 |
+| 0323 | 9:20 | δε | Byzantine | 62 of 146 |
+| 0323 | 9:20 | αυτοις οι γονεις αυτου και ειπαν | Family 1, Byzantine | 100 of 147 |
+| 0323 | 9:22 | συνετεθειντο | Family 1, Byzantine, Alexandrian | 107 of 142 |
+| 0323 | 9:23 | οι γονεις αυτου […] | Family 1, Byzantine, Alexandrian | 119 of 142 |
 
 ## Evidence flag
 

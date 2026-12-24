@@ -231,6 +231,8 @@ def judge(own: list[Own], place: Place, reading: Reading, a: int, b: int, fits: 
     if all(w.legible == "*" for w in span) and (span or any(w.legible == "*" for w in beside)):
         return found("lac")
     left = "".join(w.legible for w in span)
+    if len(span) < len(reading.words):                  # words of the reading can stand in a gap beside these
+        left = "*" * (a > 0 and _gap(own[a - 1])) + left + "*" * (b < len(own) and _gap(own[b]))
     if "*" in left:
         others = {r.group for r in place.readings if r.words and _compatible(left, "".join(r.words))}
         if not fits or others - {reading.group}:
@@ -244,14 +246,16 @@ def judge(own: list[Own], place: Place, reading: Reading, a: int, b: int, fits: 
     return found("text", reading.group, reading.id)
 
 
-def align(con, ga: str, hide_own: bool = False, known: frozenset[str] | None = None) -> tuple[list[Found], int]:
-    """(what the manuscript has at each place, words between places)."""
+def align(con, ga: str, hide_own: bool = False, known: frozenset[str] | None = None, passages: dict | None = None
+          ) -> tuple[list[Found], int]:
+    """(what the manuscript has at each place, words between places). `passages`: its verses, if they are not
+    those of the IGNTP."""
     known = known or vocabulary(con)
     units, found, outside = places(con, ga if hide_own else None), [], 0
-    for verse, passages in sorted(read(ga).items()):
-        if len(passages) != 1:
+    for verse, copies in sorted((passages or read(ga)).items()):
+        if len(copies) != 1:
             raise ValueError(f"{ga} copies {verse[0]}:{verse[1]} twice, and there is no rule for that")
-        own = words_of(passages[0]["t"])
+        own = words_of(copies[0]["t"])
         path, more = thread(own, units[verse], known)
         found += [judge(own, *step) for step in path]
         outside += more

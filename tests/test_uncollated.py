@@ -67,6 +67,11 @@ def test_nothing_is_said_beside_a_gap():
     assert got["4-4"] == got["10-10"] == ("text", "base")
 
 
+def test_the_rest_of_a_reading_can_stand_in_the_gap_beside_its_words():
+    got, _ = _read(["ο", dict(g="words lost"), "αυτω", "παντα"])
+    assert got["6-8"] == ("ambiguous", None)
+
+
 def test_a_longer_variant_beats_several_short_ones():
     places = [_place(2, 2, "α", ("b", "")), _place(2, 4, "α β", ("c", ""), overlay=True), _place(4, 4, "β", ("b", "")),
               _place(6, 6, "γαμοσ")]

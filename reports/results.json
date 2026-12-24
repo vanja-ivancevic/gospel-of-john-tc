@@ -2496,7 +2496,7 @@
   }
  ],
  "median_agreement": 0.608363,
- "store": "6154ec9da8b2fe74",
+ "store": "ff1cb601076bf3df",
  "findings": [
   "**Slips of the eye.** 30% of omissions of four to eight words fall between two similar word endings or beginnings. Chance alone would give 8%. That fits copying slips; it cannot rule out deliberate shortening at any one place.",
   "**Corrections run toward the Byzantine text.** Hands other than the copyist’s exchanged the leading Alexandrian reading for the Byzantine one 341 times and the reverse 58 times. That is 2.9% of the Alexandrian readings in these manuscripts and 0.1% of the Byzantine ones. 96 of these 399 changes come from hands dated by the 7th century or earlier, 52 of them from one corrector of 04 (about the 6th century), all toward the Byzantine text. The other hands are undated or worked in the workshop that made the book. More than half of the 341 come from 04, 2193, 1582 and 2561. The balance is the reverse in 01 (7% of its Alexandrian readings changed to Byzantine, 13% of its Byzantine ones to Alexandrian).",
@@ -2513,5 +2513,5 @@
   "**Modern editions.** NA28 and the SBL edition print different words at 53 of 5,517 places with variation compared. At such places two groups differ 49% of the time, elsewhere 15%.",
   "**Other choices, same map?** The map was rebuilt 12 times with a group left out or a threshold moved. The order of chapters and verses stays close to the one shown."
  ],
- "uncollated": "The same project transcribed 13 more majuscules that the collation does not cite: 09, 013, 021, 030, 031, 034, 036, 039, 047, 0101, 0105, 0286 and 0306. No other number on this site includes them. To test the results, a program read them at the places of the collation and added them. The test described under “The groups” puts 9 in the Byzantine group and 4 in no group. With them the map hardly changes. On 5 manuscripts that the collation does cite, the program differed from it at 0.2% of the places with variation."
+ "uncollated": "The same project transcribed 13 more majuscules that the collation does not cite: 09, 013, 021, 030, 031, 034, 036, 039, 047, 0101, 0105, 0286 and 0306. No other number on this site includes them. To test the results, a program read them at the places of the collation and added them. The test described under “The groups” puts 9 in the Byzantine group and 4 in no group. With them the map hardly changes. On 5 manuscripts that the collation does cite, the program differed from it at 0.2% of the places with variation. P134 and 0323 were read the same way, from the transcriptions of the Center for New Testament Restoration. They are too short to be placed in a group, and the map stays as it is."
 }

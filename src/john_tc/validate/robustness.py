@@ -27,7 +27,7 @@ from john_tc.config import load_config
 from john_tc.ingest.transcriptions import books
 from john_tc.metrics.diversity import unit_table
 from john_tc.metrics.families import assign_families, write_votes
-from john_tc.validate import uncollated
+from john_tc.validate import early_copies, uncollated
 
 
 def _store(db_path: Path | None) -> Path:
@@ -101,7 +101,7 @@ def flag_stability(db_path: Path | None = None) -> pd.DataFrame:
 
 
 def run(db_path: Path | None = None) -> dict:
-    """Keys: uncollated (see uncollated.run and .effect), maps (perturbation, spearman_chapter, spearman_verse), n_ranked, min_spearman, weakest,
+    """Keys: uncollated (see uncollated.run and .effect), early_copies (see early_copies.run), maps (perturbation, spearman_chapter, spearman_verse), n_ranked, min_spearman, weakest,
     threshold, all_robust, voting_lectionaries, lectionaries, n_flagged, n_group_flags (flagged because
     a voting group is missing), flags (early_date, max_early, flagged, kept, baseline)."""
     cfg, db = load_config(), _store(db_path)
@@ -137,6 +137,7 @@ def run(db_path: Path | None = None) -> dict:
         larger = unit_table(Path(tmp) / "added.duckdb")
         added["effect"] = uncollated.effect(published, larger, words)
         compare("uncollated", f"{len(added['manuscripts'])} majuscules added that the collation leaves out", larger)
+        early = early_copies.run(db, Path(tmp) / "early.duckdb", published, words)
     # Fully cited units never overlap one another, so all of them count once overlays are gone.
     compare("overlays", "longer variants (overlays) left out",
             published[~published.is_overlay].assign(counted=True))
@@ -151,7 +152,7 @@ def run(db_path: Path | None = None) -> dict:
                                     WHERE base_ga LIKE 'L%'""").fetchone()
     n_group = con.execute("SELECT count(*) FROM metrics_verse WHERE thin_groups").fetchone()[0]
     con.close()
-    return {"uncollated": added, "maps": table, "n_ranked": len(ranked), "min_spearman": float(low.min()),
+    return {"uncollated": added, "early_copies": early, "maps": table, "n_ranked": len(ranked), "min_spearman": float(low.min()),
             "weakest": table.perturbation[low.idxmin()], "threshold": limit,
             "voting_lectionaries": int(n_vote), "lectionaries": int(n_lect),
             "all_robust": bool(low.min() >= limit), "flags": flags,
@@ -208,6 +209,7 @@ def write_report(result: dict | None = None, path: Path | None = None) -> Path:
          "Dropping a group changes the question as well as the data, since the measure averages over "
          "pairs of groups.", "",
          *uncollated.report_lines(r["uncollated"], with_uncollated(r)),
+         *early_copies.report_lines(r["early_copies"]),
          "## Evidence flag", "",
          "A verse is flagged when few early manuscripts have it or a voting group is missing. The "
          f"published rule counts manuscripts dated to {load_config()['dashboard']['early_witness_max_date']} "

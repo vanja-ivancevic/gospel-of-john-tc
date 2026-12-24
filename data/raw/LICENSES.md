@@ -12,6 +12,7 @@ right when the store is built, from `data/curated/source_corrections.json`.
 | `coptic_transcriptions_john/` | Transcriptions of Coptic manuscripts; not used | IGNTP | CC BY 4.0 | file headers |
 | `Byzantine_john_transcriptions/` | Transcriptions for the Byzantine collation | IGNTP | CC BY-NC-SA, version not stated | file headers |
 | `Family1_greek_john_transcriptions/` | Transcriptions of Family 1; not used | IGNTP | CC BY-NC-SA, version not stated | file headers |
+| `cntr/` | Transcriptions of P134 and 0323, two early copies the collation does not have. Only `validate/early_copies.py` reads them | Alan Bunning, Center for New Testament Restoration | CC BY-SA 4.0 | `cntr/SOURCE.md` |
 | `morphgnt/` | SBLGNT text with word classes and dictionary forms | SBLGNT: Society of Biblical Literature and Logos; MorphGNT: J. K. Tauber | word classes CC BY-SA 3.0; text under the SBLGNT licence, since given as CC BY 4.0 by its publisher | `morphgnt/SOURCE.txt` |
 | `ntvmr/liste.csv` | Manuscript dates | INTF Münster, *Kurzgefasste Liste* | not stated in the file | |
 | `igntp/` | Index of links to transcriptions | compiled for this project | as this repository | |
