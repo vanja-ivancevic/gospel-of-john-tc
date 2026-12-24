@@ -7,6 +7,7 @@ import pytest
 from lxml import etree
 
 from john_tc.config import load_config
+from john_tc.ingest import source_corrections
 from john_tc.ingest.apparatus import (
     classify_reading, fits_with_damage, parse_apparatus_file, parse_verse_id)
 
@@ -77,13 +78,16 @@ def test_damage_that_fits_the_base_is_not_a_variant():
 # ---- the store against the source, read with separate code ----
 
 def test_store_has_every_unit_reading_and_citation(store):
-    n = [0, 0, 0]
+    """A source correction can empty a reading, which then goes, or add the absence of a word."""
+    n, fixes = [0, 0, 0], source_corrections.load()
     for f in load_config().path("ecm_positive").glob("*.xml"):
         for app in etree.parse(str(f)).iter(T + "app"):
             rdgs = app.findall(T + "rdg")
             n[0] += 1
             n[1] += len(rdgs)
             n[2] += sum(len(set(r.get("wit", "").split()) - {"basetext"}) for r in rdgs)
+            if c := fixes.get(f"{app.get('n')}/{app.get('from')}-{app.get('to')}"):
+                n[1] += bool(c.get("new")) - any(set(r.get("wit").split()) == set(c["witnesses"]) for r in rdgs)
     got = store.execute("""SELECT (SELECT count(*) FROM units), (SELECT count(*) FROM readings),
                                   (SELECT count(*) FROM attestation)""").fetchone()
     assert list(got) == n

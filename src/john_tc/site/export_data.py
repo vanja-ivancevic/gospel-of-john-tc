@@ -243,7 +243,7 @@ def _exact(con, chapter: int) -> dict[str, int]:
         LEFT JOIN kept k USING (app_id, base_ga) GROUP BY 1 ORDER BY 1""", [chapter]).fetchall())
 
 
-def _corrected(glosses: dict) -> dict[str, list[dict]]:
+def _corrected(glosses: dict, lemmas: dict[str, str]) -> dict[str, list[dict]]:
     """verse -> what was changed there against the published collation, in words, and the copies moved."""
     out: dict[str, list[dict]] = {}
     for app_id, c in source_corrections.load().items():
@@ -255,11 +255,18 @@ def _corrected(glosses: dict) -> dict[str, list[dict]]:
             f"{len(first)} manuscripts" if len(first) > 1 else first[0] if first else "",
             f"the correctors of {len(later)}{' others' if first else ''}" if len(later) > 1 else
             f"the corrector of {later[0]}" if later else "") if x)
-        one = len(hands) == 1
-        text = (f"The published collation lists {who} under {named(c['from'], c['from'])}. "
-                + ("The transcription by the same project has " if one else "The transcriptions by the same project have ")
-                + named(c["written"], c["to"]) + ("" if one else ", in both of them" if len(hands) == 2 else ", in every one of them")
-                + f". This site counts {'it' if one else 'them'} under {c['to']}.")
+        one, absent = len(hands) == 1, source_corrections.NO_WORD
+        source = f"The transcription{'' if one else 's'} by the same project ha{'s' if one else 've'} "
+        each = "" if one else ", in both of them" if len(hands) == 2 else ", in every one of them"
+        if c["from"] == absent:
+            said = (f"without {named(c['to'], c['to'])}", f"the word: {c['written']}{each}", f"with {c['to']}")
+        elif c["to"] == absent:
+            said = (f"under {named(c['from'], c['from'])} in place of {lemmas[app_id]}",
+                    f"{c['written']}, without {lemmas[app_id]}{each}", f"without {lemmas[app_id]}")
+        else:
+            said = f"under {named(c['from'], c['from'])}", named(c["written"], c["to"]) + each, f"under {c['to']}"
+        text = (f"The published collation lists {who} {said[0]}. {source}{said[1]}. "
+                f"This site counts {'it' if one else 'them'} {said[2]}.")
         out.setdefault(app_id.split("/")[0], []).append(
             dict(unit=app_id.split("/")[1], text=text, first=first, later=later))
     return out
@@ -308,7 +315,7 @@ def chapter_detail(con, chapter: int, english: dict, latin: dict, accents: dict,
     for n in _json("data/curated/notes.json")["notes"]:
         notes.setdefault(verse_id(n["verse"]), []).append(
             {k: n[k] for k in ("title", "text", "units")})
-    corrected = _corrected(glosses)
+    corrected = _corrected(glosses, dict(con.execute("SELECT app_id, lemma_text FROM units").fetchall()))
     by_app = {k: g for k, g in readings.groupby("app_id")}
 
     verses = []

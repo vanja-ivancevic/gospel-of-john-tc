@@ -197,10 +197,10 @@ def _table(head: list[str], rows: list[list]) -> list[str]:
 
 def _corrected() -> list[str]:
     """Where the store departs from the published collation."""
-    out = []
+    out, say = [], lambda word: "no word" if word == source_corrections.NO_WORD else word       # noqa: E731
     for app_id, x in source_corrections.load().items():
         chapter, verse = source_corrections.reference(app_id)
-        out.append(f"- {chapter}:{verse}: {', '.join(x['witnesses'])} from {x['from']} to {x['to']}. The transcriptions "
+        out.append(f"- {chapter}:{verse}: {', '.join(x['witnesses'])} from {say(x['from'])} to {say(x['to'])}. The transcriptions "
                    f"have {x['written']}.")
     return ["The published collation cites some hands for a reading that their IGNTP transcriptions do not have. They "
             "are counted under the one they do have:", "", *out, ""] if out else []

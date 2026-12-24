@@ -15,7 +15,7 @@ export async function method(q) {
 
   ${h2("material")}
   <p>The basis is the initial collation for the <i>Editio Critica Maior</i> of John by D. C. Parker, B. Morrill and U. Schmid for the International Greek New Testament Project (version 1.0, 2016). The editors have a revision in progress and have not published an initial text for John. The collation cites ${c.manuscripts} manuscripts, ${c.witnesses} witnesses when later replacement leaves are counted apart: ${n(c.citations)} citations at ${n(c.units_main)} places.</p>
-  ${s.corrected.length ? `<p>At ${s.corrected.length === 1 ? "one place" : `${s.corrected.length} places`} the collation lists manuscripts under a reading that the project’s own transcriptions do not have: ${s.corrected.map(x => `<a href="#/john/${x.c}/${x.v}">${x.c}:${x.v}</a> (${plural(x.n, "manuscript")})`).join(", ")}. They are counted here under the reading they do have, and the verse page says so.</p>` : ""}
+  ${s.corrected.length ? `<p>At ${s.corrected.length === 1 ? "one place" : `${s.corrected.length} places`} the collation lists manuscripts under a reading that the project’s own transcriptions do not have: ${s.corrected.filter((x, i, all) => all.findIndex(y => y.c === x.c && y.v === x.v) === i).map(x => `<a href="#/john/${x.c}/${x.v}">${x.c}:${x.v}</a> (${plural(x.n, "manuscript")})`).join(", ")}. They are counted here under the reading they do have, and the verse page says so.</p>` : ""}
   <p>${esc(s.selection)}</p>
   <p>The printed text is the base text of the collation: NA28, with the addition of 5:3b–4, which NA28 gives only in its apparatus. Accents come from the SBL Greek New Testament where both have the same word. Variant readings have none, as in the collation.</p>
 

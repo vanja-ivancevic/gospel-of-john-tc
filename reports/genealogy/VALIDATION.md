@@ -172,9 +172,9 @@ The definition of a contested place and of a measured pair. Both families are ex
 | 90% | 50 | 1188 | 171 | yes | yes |
 | 90% | 100 | 1188 | 166 | yes | yes |
 | 90% | 200 | 1188 | 155 | yes | yes |
-| 95% | 50 | 1835 | 176 | yes | yes |
-| 95% | 100 | 1835 | 169 | yes | yes |
-| 95% | 200 | 1835 | 160 | yes | yes |
+| 95% | 50 | 1836 | 176 | yes | yes |
+| 95% | 100 | 1836 | 169 | yes | yes |
+| 95% | 200 | 1836 | 160 | yes | yes |
 
 ## 7. Codex Sinaiticus before and after 8:38
 

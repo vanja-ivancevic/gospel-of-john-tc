@@ -2,9 +2,9 @@
  "corpus": {
   "units_main": 10947,
   "units_scored": 10548,
-  "units_varying": 6274,
+  "units_varying": 6273,
   "units_overlay": 1073,
-  "readings": 29915,
+  "readings": 29912,
   "citations": 1428137,
   "observations": 1355698,
   "witnesses": 236,
@@ -19,23 +19,23 @@
   "lectionaries": 30
  },
  "disagreement": {
-  "between": 5.64666,
-  "within": 3.17458,
-  "all": 4.23717,
-  "within_share": 0.562205,
+  "between": 5.64659,
+  "within": 3.17411,
+  "all": 4.23707,
+  "within_share": 0.562129,
   "n_units": 10548,
-  "n_unanimous": 4274,
+  "n_unanimous": 4275,
   "kinds": {
-   "none": 4274,
-   "minor": 2656,
+   "none": 4275,
+   "minor": 2653,
    "single": 2278,
    "split": 1000,
-   "divided": 326,
+   "divided": 328,
    "edition": 14
   },
   "half_units": 713,
   "half_share": 0.0733388,
-  "mean_departure": 0.0768072,
+  "mean_departure": 0.0768066,
   "above": [],
   "below": [
    3
@@ -56,25 +56,25 @@
   "omitted_verses": 298
  },
  "changes": {
-  "readings": 11928,
-  "single": 0.540158,
+  "readings": 11926,
+  "single": 0.540164,
   "classes": {
-   "order": 0.0797284,
-   "article": 0.0704225,
-   "connective": 0.127599,
-   "pronoun": 0.120892,
-   "small": 0.0238934,
-   "form": 0.119551,
-   "word": 0.0901241,
-   "added": 0.0844232,
-   "omitted": 0.157193,
-   "rewritten": 0.126174
+   "order": 0.0797417,
+   "article": 0.0705182,
+   "connective": 0.127453,
+   "pronoun": 0.120912,
+   "small": 0.0238135,
+   "form": 0.119571,
+   "word": 0.0901392,
+   "added": 0.0844374,
+   "omitted": 0.15722,
+   "rewritten": 0.126195
   },
   "dispute": {
    "words": 15669,
-   "divided_words": 828,
-   "divided_share": 0.0528432,
-   "same_share": 0.811539,
+   "divided_words": 829,
+   "divided_share": 0.052907,
+   "same_share": 0.811475,
    "added_units": 138,
    "split_units": 1000,
    "split_words": 2125,
@@ -2223,10 +2223,10 @@
   }
  },
  "editions": {
-  "compared": 5518,
+  "compared": 5517,
   "differ": 53,
   "at_differences": 0.487332,
-  "elsewhere": 0.151251,
+  "elsewhere": 0.151277,
   "p": 9.999e-05
  },
  "five_four": {
@@ -2491,7 +2491,7 @@
   }
  ],
  "median_agreement": 0.608363,
- "store": "1f91af521558d842",
+ "store": "d03dcb87fa19cf8c",
  "findings": [
   "**Slips of the eye.** 30% of omissions of four to eight words fall between two similar word endings or beginnings. Chance alone would give 8%. That fits copying slips; it cannot rule out deliberate shortening at any one place.",
   "**Corrections run toward the Byzantine text.** Hands other than the copyist’s exchanged the leading Alexandrian reading for the Byzantine one 341 times and the reverse 58 times. That is 2.9% of the Alexandrian readings in these manuscripts and 0.1% of the Byzantine ones. 96 of these 399 changes come from hands dated by the 7th century or earlier, 52 of them from one corrector of 04 (about the 6th century), all toward the Byzantine text. The other hands are undated or worked in the workshop that made the book. More than half of the 341 come from 04, 2193, 1582 and 2561. The balance is the reverse in 01 (7% of its Alexandrian readings changed to Byzantine, 13% of its Byzantine ones to Alexandrian).",
@@ -2505,7 +2505,7 @@
   "**The woman taken in adultery.** 12 manuscripts that have 7:53–8:11 have it at another place: 9 after Luke 21:38, 2 after John 21:25, 1 after John 7:36.",
   "**Parallels in other gospels.** Verses with a parallel in another gospel have about 1 more place of disagreement per 100 words than comparable verses. Copyists may have been drawn to the wording they knew from the other gospel; storytelling and church reading could have the same effect, and these data cannot tell them apart.",
   "**Farewell discourse and chapter 21.** For chapters 13–17 and chapter 21 the comparison finds no measurable difference from the rest of the Gospel. A small one cannot be ruled out.",
-  "**Modern editions.** NA28 and the SBL edition print different words at 53 of 5,518 places with variation compared. At such places two groups differ 49% of the time, elsewhere 15%.",
+  "**Modern editions.** NA28 and the SBL edition print different words at 53 of 5,517 places with variation compared. At such places two groups differ 49% of the time, elsewhere 15%.",
   "**Other choices, same map?** The map was rebuilt 11 times with a group left out or a threshold moved. The order of chapters and verses stays close to the one shown."
  ]
 }

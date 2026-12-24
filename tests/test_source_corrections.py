@@ -52,7 +52,8 @@ def test_the_store_differs_from_the_files_only_by_the_moves(corrections, publish
             got.setdefault(text, set()).add(raw)
         want = {k: set(v) for k, v in published[app_id].items()}
         want[c["from"]] -= set(c["witnesses"])
-        want[c["to"]] |= set(c["witnesses"])
+        assert (c["to"] not in want) == bool(c.get("new"))
+        want.setdefault(c["to"], set()).update(sc.arrivals(c))
         assert got == {k: v for k, v in want.items() if v}
 
 
@@ -66,6 +67,28 @@ def test_a_siglum_that_is_not_there_stops_the_build():
         sc.move("x", readings, fix)
     with pytest.raises(ValueError, match="not in the collation"):
         sc.move("x", readings, fix | {"from": "γ"})
+
+
+def test_the_absence_of_a_word_needs_its_neighbours():
+    text = [" ειπεν ουν ισ τω πετρω "]
+    assert sc._borne_out({"from": "om", "to": "ουν", "written": "ειπεν ουν"}, text)
+    assert not sc._borne_out({"from": "om", "to": "ουν", "written": "ουν"}, text)
+    assert not sc._borne_out({"from": "om", "to": "ουν", "written": "τω πετρω"}, text)
+    assert sc._borne_out({"from": "ουν", "to": "om", "written": "ουν ις"}, text)
+    assert not sc._borne_out({"from": "ουν", "to": "om", "written": "ουν ο ις"}, text)
+
+
+def test_only_an_absence_can_be_added_and_an_empty_reading_goes():
+    app = etree.Element(T + "app")
+    rdg = lambda n, text, wit, **k: etree.SubElement(app, T + "rdg", n=n, wit=wit, **k)          # noqa: E731
+    rows = [("ο", rdg("a", "ο", "01 basetext")), ("ουν", rdg("b", "ουν", "P66V 109")),
+            ("lac", rdg("zz", "lac", "0290", type="lac"))]
+    fix = {"from": "ουν", "to": "om", "new": True, "witnesses": ["P66V", "109"]}
+    with pytest.raises(ValueError, match="new absence"):
+        sc.move("x", rows, fix | {"to": "και"})
+    sc.move("x", rows, fix)
+    assert [(r.get("n"), r.get("type"), r.get("wit")) for r in app] == [
+        ("a", None, "01 basetext"), ("c", "om", "P66V 109"), ("zz", "lac", "0290")]
 
 
 def test_every_correction_is_said_on_both_pages(corrections):

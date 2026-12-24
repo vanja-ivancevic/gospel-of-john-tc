@@ -1,5 +1,5 @@
 {
-  "about": "Places where the published collation lists manuscripts under a reading that their IGNTP transcriptions do not have. `witnesses` (sigla as the collation prints them) move from the reading `from` to the reading `to`; `written` is what the transcriptions give for each of these hands, sometimes in another spelling than `to`. The files in data/raw stay as published. The build stops if a siglum is not where this file says, or if a transcription does not have the word. Each verse page says what was changed.",
+  "about": "Places where the published collation lists manuscripts under a reading that their IGNTP transcriptions do not have. `witnesses` (sigla as the collation prints them) move from the reading `from` to the reading `to`; `written` is what the transcriptions give for each of these hands, sometimes in another spelling than `to`. The files in data/raw stay as published. The build stops if a siglum is not where this file says, or if a transcription does not have the words. `om` is the absence of a word, and `written` then gives the words around the place. `new` marks a reading the collation does not list there. `as` gives a siglum the mark V, for damaged letters, that it has in the collation where the word is cited. Each verse page says what was changed.",
   "corrections": [
     {"unit": "B04K6V15/26-26", "from": "φευγει", "to": "ανεχωρησεν", "written": "ανεχωρησε",
      "witnesses": [
@@ -12,9 +12,17 @@
      "witnesses": ["05r", "032r", "828r"]},
     {"unit": "B04K11V2/31-31", "from": "ταις κεφαλης", "to": "της κεφαλης", "written": "της κεφαλης",
      "witnesses": ["038r", "382r", "1093r", "1230r", "2223r", "2790r", "L253-S4W6D7r"]},
+    {"unit": "B04K12V39/10-10", "from": "πιστευειν", "to": "πιστευσαι", "written": "πιστευσαι",
+     "witnesses": ["138"]},
+    {"unit": "B04K14V13/2-2", "from": "om", "to": "και", "written": "και ο τι αν", "witnesses": ["0141"]},
+    {"unit": "B04K18V11/4-4", "from": "om", "to": "ουν", "written": "ειπεν ουν", "witnesses": ["P66", "109"],
+     "as": {"P66": "P66V"}},
+    {"unit": "B04K18V11/6-6", "from": "ουν", "to": "om", "new": true, "written": "ειπεν ουν ις τω πετρω",
+     "witnesses": ["P66V", "109"]},
     {"unit": "B04K19V11/10-10", "from": "ειχες", "to": "εχεις", "written": "εχις",
      "witnesses": ["01r"]},
     {"unit": "B04K21V4/2-8", "from": "πρωιας δε ηδη γενομενης", "to": "πρωιας δε ηδη γινομενης",
-     "written": "πρωιας δε ηδη γεινομενης", "witnesses": ["02r", "03r"]}
+     "written": "πρωιας δε ηδη γεινομενης", "witnesses": ["02r", "03r"]},
+    {"unit": "B04K21V12/3-3", "from": "om", "to": "ουν", "written": "λεγει ουν αυτοις", "witnesses": ["138"]}
   ]
 }

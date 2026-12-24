@@ -16,15 +16,20 @@ Written by `john_tc.pipeline` from the raw collation. This is a study of how the
 
 The initial collation for the *Editio Critica Maior* of John (IGNTP/INTF, version 1.0, 2016; revision in progress) covers 214 manuscripts: 31 papyri, 54 majuscules, 99 minuscules and 30 lectionaries. 22 sets of later replacement leaves are counted as witnesses of their own, which gives 236. For the minuscules the editors compared test passages in chapters 1–10 and the text of chapter 18, and took 85% agreement with the majority text as the cut-off (Houghton et al. 2020). Papyri, majuscules and lectionaries are included as well. Ordinary Byzantine copies are under-represented, so the tradition as a whole is more uniform than these numbers suggest.
 
-The collation compares them at 10,947 places with 1,428,137 citations. 6,274 places show variation beyond spelling. Each manuscript counts with its first hand; corrections, damaged readings and the formulas that open church lessons are kept and shown, and enter no score.
+The collation compares them at 10,947 places with 1,428,137 citations. 6,273 places show variation beyond spelling. Each manuscript counts with its first hand; corrections, damaged readings and the formulas that open church lessons are kept and shown, and enter no score.
 
 The published collation cites some hands for a reading that their IGNTP transcriptions do not have. They are counted under the one they do have:
 
 - 6:15: 03r, 022r, 1r, 18r, 35r, 109r, 118r, 138r, 157r, 209r, 226Cr, 249r, 295Cr, 333r, 357r, 377r, 397r, 430r, 565r, 597r, 807r, 884r, 892r, 992r, 994r, 1093r, 1230r, 1242r, 1321r, 1561r, 1571Sr, 1582r, 1654r, 1788r, 2106r, 2193Cr, 2411r, 2575r, 2615r, 2713r, 2766r, 2768r, 2786r, 2886r from φευγει to ανεχωρησεν. The transcriptions have ανεχωρησε.
 - 6:17: 05r, 032r, 828r from εμβαντων to εμβαντες. The transcriptions have ενβαντες.
 - 11:2: 038r, 382r, 1093r, 1230r, 2223r, 2790r, L253-S4W6D7r from ταις κεφαλης to της κεφαλης. The transcriptions have της κεφαλης.
+- 12:39: 138 from πιστευειν to πιστευσαι. The transcriptions have πιστευσαι.
+- 14:13: 0141 from no word to και. The transcriptions have και ο τι αν.
+- 18:11: P66, 109 from no word to ουν. The transcriptions have ειπεν ουν.
+- 18:11: P66V, 109 from ουν to no word. The transcriptions have ειπεν ουν ις τω πετρω.
 - 19:11: 01r from ειχες to εχεις. The transcriptions have εχις.
 - 21:4: 02r, 03r from πρωιας δε ηδη γενομενης to πρωιας δε ηδη γινομενης. The transcriptions have πρωιας δε ηδη γεινομενης.
+- 21:12: 138 from no word to ουν. The transcriptions have λεγει ουν αυτοις.
 
 ## Disagreement by chapter
 
@@ -49,10 +54,10 @@ The published collation cites some hands for a reading that their IGNTP transcri
 | 15 | 4.79 | 3.79–5.80 | 2.96 | 2.94 | 25 | 16 (9–21) |
 | 16 | 5.14 | 4.32–6.01 | 3.17 | 3.39 | 30 | 14 (7–19) |
 | 17 | 4.62 | 3.62–5.72 | 3.06 | 3.04 | 19 | 18 (9–21) |
-| 18 | 5.68 | 4.86–6.61 | 3.14 | 4.12 | 51 | 10 (4–16) |
+| 18 | 5.66 | 4.85–6.59 | 3.13 | 4.12 | 51 | 10 (4–16) |
 | 19 | 7.12 | 6.00–8.29 | 3.88 | 5.05 | 69 | 1 (1–7) |
 | 20 | 4.73 | 3.66–6.01 | 3.18 | 2.85 | 32 | 17 (7–21) |
-| 21 | 5.55 | 4.38–6.68 | 3.26 | 3.37 | 32 | 11 (4–19) |
+| 21 | 5.56 | 4.39–6.68 | 3.26 | 3.37 | 32 | 11 (3–19) |
 
 Gospel: between 5.65, within 3.17, all 4.24. Differences among chapters exceed what a random allocation of verses gives (p = 0.0004).
 
@@ -105,17 +110,17 @@ Outside 7:53–8:11:
 - **How much is in dispute.** For 81 of every 100 words, all the manuscript groups have the same leading reading. At 14 the groups lead with different readings, and at 5 a group is itself divided. At 5 in 100 the groups differ by more than word order, small words or the form of a word.
 - **What scribes changed.** The commonest differences from the printed text are words left out (16%), connectives (13%), rewritten phrases (13%). 54% of all divergent readings stand in a single manuscript.
 - **Slips of the eye.** 30% of omissions of four to eight words sit between similar word endings or beginnings, against 8% expected for a stretch of the same length in the same verse (n = 401, p = 0.0001). That fits copying slips; it cannot rule out deliberate shortening at any one place.
-- **Modern editions.** NA28 and the SBL edition print different words at 53 of 5,518 places with variation compared. There the manuscripts disagree more than usual: the chance that two groups differ is 49% there and 15% elsewhere (p = 0.0001).
+- **Modern editions.** NA28 and the SBL edition print different words at 53 of 5,517 places with variation compared. There the manuscripts disagree more than usual: the chance that two groups differ is 49% there and 15% elsewhere (p = 0.0001).
 
 Details: [CHANGES.md](analysis/CHANGES.md).
 
 ## What goes with disagreement
 
-- **Parallels in other gospels.** Verses that Eusebius's tables pair with another gospel (230 of 879) show 1.00 more places of disagreement per 100 words than comparable verses (95% interval +0.40 to +1.61, p = 0.003; gospel mean 5.65). This clears the declared threshold (q = 0.007 over 8 tests, limit 0.05).
-- **How firm that estimate is.** Comparing verses only within their chapter changes it little (+0.81), 95% interval +0.07 to +1.59; leaving out the Passion chapters changes it little (+1.11); coding whole shared episodes instead changes it little (+1.04), 95% interval +0.14 to +1.97. Sliding the whole pattern of parallels along the gospel gives an estimate at least this far from zero at 1 of 879 positions, the actual one included (p = 0.001). Shared wording cannot be separated from narrative genre or church reading in these data.
+- **Parallels in other gospels.** Verses that Eusebius's tables pair with another gospel (230 of 879) show 0.99 more places of disagreement per 100 words than comparable verses (95% interval +0.39 to +1.61, p = 0.003; gospel mean 5.65). This clears the declared threshold (q = 0.007 over 8 tests, limit 0.05).
+- **How firm that estimate is.** Comparing verses only within their chapter changes it little (+0.81), 95% interval +0.07 to +1.59; leaving out the Passion chapters changes it little (+1.11); coding whole shared episodes instead changes it little (+1.04), 95% interval +0.13 to +1.97. Sliding the whole pattern of parallels along the gospel gives an estimate at least this far from zero at 1 of 879 positions, the actual one included (p = 0.001). Shared wording cannot be separated from narrative genre or church reading in these data.
 - **Prologue (1:1–18).** Disagreement between groups: 4.51 fewer places per 100 words than coverage, length, lectionary use and parallels predict. No other 18-verse stretch of John scores as low (862 positions, p = 0.001). This clears the declared threshold (q = 0.005 over 8 tests, limit 0.05).
-- **Farewell discourse and chapter 21.** Chapters 13–17 show 0.37 fewer places per 100 words than comparable verses (95% interval -1.51 to +0.64, p = 0.462, q = 0.739). Chapter 21: 0.18 fewer places per 100 words than coverage, length, lectionary use and parallels predict. 733 of the 855 stretches of 25 verses lie at least as far from their expected value (p = 0.857, q = 0.965).
-- **Inside the groups.** The same model for two manuscripts of one group gives parallels +0.53 (q = 0.007), chapters 13–17 +0.01 (q = 0.965), the Prologue -2.13 (q = 0.005), chapter 21 -0.35 (q = 0.742). The same terms clear the threshold for variation between and inside groups.
+- **Farewell discourse and chapter 21.** Chapters 13–17 show 0.37 fewer places per 100 words than comparable verses (95% interval -1.50 to +0.64, p = 0.464, q = 0.742). Chapter 21: 0.17 fewer places per 100 words than coverage, length, lectionary use and parallels predict. 738 of the 855 stretches of 25 verses lie at least as far from their expected value (p = 0.863, q = 0.959).
+- **Inside the groups.** The same model for two manuscripts of one group gives parallels +0.53 (q = 0.007), chapters 13–17 +0.01 (q = 0.959), the Prologue -2.13 (q = 0.005), chapter 21 -0.35 (q = 0.755). The same terms clear the threshold for variation between and inside groups.
 - **What the model leaves open.** It accounts for 11% of the variance between verses. If the same places of disagreement fell on verses at random, the variance between verses would be about 90% as large (an approximation), so little is open to any verse-level model.
 
 Details: [CONFOUNDS.md](analysis/CONFOUNDS.md).

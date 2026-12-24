@@ -126,6 +126,7 @@ def parse_apparatus_file(path: Path, corrections: dict[str, dict] | None = None
         rdgs = app.findall("t:rdg", NS)
         if fix := (corrections or {}).get(app_id):
             source_corrections.move(app_id, [(_reading_text(r), r) for r in rdgs], fix)
+            rdgs = app.findall("t:rdg", NS)
         base = [r for r in rdgs if _BASETEXT_TOKEN in (r.get("wit") or "").split()]
         if app_type == "main" and len(base) != 1:
             raise ValueError(f"{app_id}: expected one reading citing 'basetext', found {len(base)}")

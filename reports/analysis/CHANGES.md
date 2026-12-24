@@ -11,24 +11,24 @@ chance; the control is every stretch of the same length in the same verse.
 
 ## Readings that differ from the printed text
 
-11,928 readings with first-hand support; spelling is left out.
+11,926 readings with first-hand support; spelling is left out.
 
 | Change | Share |
 |---|---|
 | words left out | 15.7% |
-| connectives | 12.8% |
+| connectives | 12.7% |
 | rewritten phrases | 12.6% |
 | pronouns | 12.1% |
 | form of a word | 12.0% |
 | another word | 9.0% |
 | words added | 8.4% |
 | word order | 8.0% |
-| articles | 7.0% |
+| articles | 7.1% |
 | small words | 2.4% |
 
 ## Words where the groups differ
 
-The base text has 15,669 words. 2,125 (13.6%) stand in a place where the leading readings of the groups differ, 740 (4.7%) where the difference goes beyond word order, small words and the form of a word. A further 828 (5.3%) stand where a group has no clear leading reading. Every word of such a place is counted, also those the readings share. At 138 more places some groups add words between two words of the base text; these have no share in the count.
+The base text has 15,669 words. 2,125 (13.6%) stand in a place where the leading readings of the groups differ, 740 (4.7%) where the difference goes beyond word order, small words and the form of a word. A further 829 (5.3%) stand where a group has no clear leading reading. Every word of such a place is counted, also those the readings share. At 138 more places some groups add words between two words of the base text; these have no share in the count.
 
 ## Omissions and similar endings
 
