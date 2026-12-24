@@ -548,7 +548,7 @@ def summary(con, verses: list[dict], witnesses: list[dict], results: dict, gloss
         corrected=[dict(zip("cv", source_corrections.reference(a)), u=a.split("/")[1], n=len(c["witnesses"]))
                    for a, c in source_corrections.load().items()],
         median_agreement=results["median_agreement"], findings=results["findings"], more_findings=results["more_findings"],
-        **{k: _json("data/curated/literature.json")[k] for k in ("selection", "dates")}, divided_below=m["divided_below"],
+        **{k: _json("data/curated/literature.json")[k] for k in ("selection", "not_covered", "dates")}, uncollated=results["uncollated"], divided_below=m["divided_below"],
         translation="World English Bible (public domain)")
 
 

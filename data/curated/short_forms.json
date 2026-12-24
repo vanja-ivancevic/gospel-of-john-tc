@@ -1,5 +1,5 @@
 {
- "about": "Short forms in the seven manuscripts of the section 'As written in', with the words they stand for. The transcriptions mark a form as short and do not spell it out. Compiled for this project by an AI model (Claude); validate/written.py checks each use against the word the collation has at the place. Numbers give their value and the words the collation has for them.",
+ "about": "Short forms in the seven manuscripts of the section 'As written in', with the words they stand for. The transcriptions mark a form as short and do not spell it out. Compiled for this project by an AI model (Claude); validate/written.py checks each use against the word the collation has at the place. Numbers give their value and the words the collation has for them. more_nomSac: further forms, only in manuscripts that validate/uncollated.py lines up with the collation; a list gives the words a form can stand for.",
  "nomSac": {
   "θς": "θεος",
   "θυ": "θεου",
@@ -58,6 +58,40 @@
   "στρου": "σταυρου",
   "στρω": "σταυρω",
   "στρθη": "σταυρωθη"
+ },
+ "more_nomSac": {
+  "μηρ": "μητηρ",
+  "μρς": "μητρος",
+  "μρος": "μητρος",
+  "μρι": "μητρι",
+  "ουνον": "ουρανον",
+  "ουνω": "ουρανω",
+  "ουνων": "ουρανων",
+  "ουου": "ουρανου",
+  "επουνια": "επουρανια",
+  "σρια": "σωτηρια",
+  "σωρια": "σωτηρια",
+  "σηρ": "σωτηρ",
+  "πρων": "πατερων",
+  "περς": "πατερες",
+  "πτρι": "πατρι",
+  "υιου": "υιου",
+  "υιω": "υιω",
+  "ξς": "χριστος",
+  "ανων": "ανθρωπων",
+  "ιω": [
+   "ιωαννης",
+   "ιωαννην"
+  ],
+  "στρωσον": "σταυρωσον",
+  "στρωσω": "σταυρωσω",
+  "στρωσαι": "σταυρωσαι",
+  "στρωθη": "σταυρωθη",
+  "εστρωθη": "εσταυρωθη",
+  "εσρωθη": "εσταυρωθη",
+  "εστρωσαν": "εσταυρωσαν",
+  "συστρωθεντος": "συσταυρωθεντος",
+  "συνστρωθεντος": "συνσταυρωθεντος"
  },
  "num": {
   "β": {

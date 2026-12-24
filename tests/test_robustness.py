@@ -40,7 +40,7 @@ def test_every_perturbation_is_reported(r):
     others = [t for t in cfg["stats"]["byz_thresholds"] if t != cfg["families"]["byz_min"]]
     assert m.kind.value_counts().to_dict() == {
         "group": len(cfg["metrics"]["voting_groups"]), "threshold": len(others),
-        "lectionaries": 1, "overlays": 1, "letters": 1, "commentaries": 1}
+        "lectionaries": 1, "overlays": 1, "letters": 1, "commentaries": 1, "uncollated": 1}
     rho = m[["spearman_chapter", "spearman_verse"]].to_numpy()
     assert np.isfinite(rho).all() and (np.abs(rho) <= 1 + 1e-9).all()
 
@@ -62,6 +62,19 @@ def test_flags_at_the_published_rule(r, db):
     assert base.kept.iloc[0] == 1.0 and f.kept.between(0, 1).all()
     for _, g in f.groupby("early_date"):         # a laxer count limit never flags fewer verses
         assert g.sort_values("max_early").flagged.is_monotonic_increasing
+
+
+def test_added_manuscripts_stay_out_of_everything_published(r, db):
+    con = duckdb.connect(str(db), read_only=True)
+    cited = {x[0] for x in con.execute("SELECT DISTINCT parent_ga FROM attestation").fetchall()}
+    con.close()
+    u = r["uncollated"]
+    assert not cited & set(u["manuscripts"].ga)
+    assert list(u["manuscripts"].ga) == load_config()["uncollated"]["manuscripts"]
+    assert u["trusted"] is (max(u["error_varies"], u["error_fragments"]) <= load_config()["uncollated"]["max_error"])
+    assert all(x["n_varies"] > 1000 for x in u["errors"])          # each control tests the program at many places
+    row = r["maps"][r["maps"].kind == "uncollated"].iloc[0]
+    assert rb.with_uncollated(r) == (row.spearman_chapter, row.spearman_verse)
 
 
 def test_report_follows_the_verdict(r, tmp_path):

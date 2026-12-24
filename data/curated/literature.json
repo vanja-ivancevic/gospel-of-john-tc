@@ -2,12 +2,15 @@
   "about": "Figures quoted from publications, kept apart from everything this project computes.",
   "pericope_adulterae": "Across the whole tradition Maurice Robinson counts 1,495 continuous-text manuscripts with all or part of the passage (cited in Knust and Wasserman 2020, n. 38).",
   "selection": "For the minuscules the editors compared test passages in chapters 1–10 and the text of chapter 18, and took 85% agreement with the majority text as the cut-off (Houghton et al. 2020). Papyri, majuscules and lectionaries are included as well. Ordinary Byzantine copies are under-represented, so the tradition as a whole is more uniform than these numbers suggest.",
+  "not_covered": "Among the papyri registered up to P141, P134 (John 1:49–2:1) is the only one of John that is missing. It was published in 2018, after the collation. 0323, four leaves from the 4th or 5th century with parts of John 7 and 9, received its number in 2014 and is missing too. The IGNTP editors left five majuscules out of their edition and gave the reasons: 0250 is not a continuous copy, and 0314, a scrap from about the 6th century, may not be one. 0273 and 0287 could not be read well enough. The whereabouts of 0258, a 4th-century scrap, are unknown, and one side of it can no longer be checked. A 6th-century Greek John lies under the Arabic writing of Sinai, Arabic NF M 8. Seeing its images takes a login, and no edition was found for this site.",
+  "not_covered_sources": "P134: Smith 2018; the list of registered papyri as given at en.wikipedia.org/wiki/List_of_New_Testament_papyri. 0323: Guignard, capitula.hypotheses.org/42 (2014), and Guignard 2015. The five majuscules: IGNTP edition of the majuscules of John, introduction to the transcriptions (web.archive.org/web/20240812181710/https://itseeweb.cal.bham.ac.uk/iohannes/majuscule/transcriptions.html); dates of 0258 and 0314: en.wikipedia.org/wiki/List_of_New_Testament_uncials. Arabic NF M 8: Sinai Manuscripts Data Portal, layer s1tw6c; login: library.ucla.edu/collections/ucla-library-digital-collections. All opened 2026-12-24. The register of the INTF could not be reached that day; the copy in data/raw/ntvmr lists a P142 without contents.",
   "dates": "Few scribes wrote down the year. Most dates come from the handwriting, and good ones are still ranges of fifty or a hundred years. Some are disputed: P66 and P75 were long given to about 200, and Orsini (2019) and Nongbri (2014, 2016) place them later. A date tells when a copy was made. The text it carries can be older.",
   "references": [
     "Cameron, A. C., Gelbach, J. B. and Miller, D. L. 2008. Bootstrap-Based Improvements for Inference with Clustered Errors. Review of Economics and Statistics 90: 414–427.",
     "Eder, M. 2015. Does size matter? Authorship attribution, small samples, big problem. Digital Scholarship in the Humanities 30(2): 167–182.",
     "Edmondson, A. C. 2019. An Analysis of the Coherence-Based Genealogical Method Using Phylogenetics. PhD thesis, University of Birmingham.",
     "Fee, G. D. 1968. Codex Sinaiticus in the Gospel of John. New Testament Studies 15: 23–44.",
+    "Guignard, C. 2015. 0323: A Forgotten 4th or 5th Century Greek Fragment of the Gospel of John in the Syrus Sinaiticus. Novum Testamentum 57: 311–319.",
     "Houghton, H. A. G., Parker, D. C., Robinson, P. and Wachtel, K. 2020. The Editio Critica Maior of the Greek New Testament: Twenty Years of Digital Collaboration. Early Christianity 11: 97–117.",
     "INTF. Kurzgefasste Liste, through the New Testament Virtual Manuscript Room.",
     "Knust, J. and Wasserman, T. 2020. The Pericope of the Adulteress (John 7:53–8:11): A New Chapter in Its Textual Transmission. Svensk Exegetisk Årsbok 85: 22–55.",
@@ -19,6 +22,7 @@
     "Orsini, P. and Clarysse, W. 2012. Early New Testament Manuscripts and Their Dates: A Critique of Theological Palaeography. Ephemerides Theologicae Lovanienses 88: 443–474.",
     "Parker, D. C., Morrill, B. and Schmid, U. 2016. An Apparatus of the Greek Manuscripts for the Editio Critica Maior of the Gospel of John. Version 1.0. https://epapers.bham.ac.uk/id/eprint/3277/",
     "Perrin, J. D. 2018. Family 13 in Saint John’s Gospel. NTTSD 58. Brill.",
+    "Smith, G. 2018. The Willoughby Papyrus: A New Fragment of John 1:49–2:1 (P134) and an Unidentified Christian Text. Journal of Biblical Literature 137: 935–958.",
     "Thorpe, J. C. 2002. Multivariate Statistical Analysis for Manuscript Classification. TC 7.",
     "Wasserman, T. and Gurry, P. J. 2017. A New Approach to Textual Criticism: An Introduction to the Coherence-Based Genealogical Method. SBL Press.",
     "Welsby, A. S. 2014. A Textual Study of Family 1 in the Gospel of John. ANTF 45. De Gruyter."

@@ -138,8 +138,9 @@ Details: [VALIDATION.md](genealogy/VALIDATION.md).
 
 ## Other choices, same map?
 
-- **The maps hold under other choices.** Across 11 rebuilt versions the lowest rank correlation with the published chapter or verse map is 0.87 (without Alexandrian); the declared limit is 0.8.
+- **The maps hold under other choices.** Across 12 rebuilt versions the lowest rank correlation with the published chapter or verse map is 0.87 (without Alexandrian); the declared limit is 0.8.
 - **One group left out.** Chapter correlations run from 0.87 to 0.99, verse correlations from 0.88 to 0.98.
+- **Manuscripts the collation does not cite.** With 13 transcribed majuscules added (9 in the Byzantine group and 4 in no group), the map hardly changes (lower rank correlation 0.9998). Disagreement between groups goes from 5.65 to 5.63 per 100 words. The alignment behind this differs from the collation at 0.16% of the places with variation, measured on 5 cited manuscripts.
 - **Evidence flag.** 13 verses are flagged as thinly attested, 13 of them because a voting group is missing, which no date or count limit changes. Moving the early date between 400 and 600 CE and the count limit between 2 and 4 keeps 100% of those flags. The number flagged runs from 13 to 368, highest with a date of 400 and a limit of 4.
 
 Details: [ROBUSTNESS.md](analysis/ROBUSTNESS.md).
@@ -164,7 +165,8 @@ Details: [STYLOMETRY.md](analysis/STYLOMETRY.md).
 | John 5:4 is among the verses most often left out | Number 17 of 879; it must be among the first 25. |
 | Family 1 and Family 13 come out of the data as published | Each is an exact branch in 98% and 100% of 100 resampled trees. |
 | The groups test fails on scrambled data | With 40% of the readings redrawn at random, the same checks reject the groups. |
-| The maps hold when a choice is changed | Lowest rank correlation 0.87 over 11 rebuilt versions; the limit is 0.8. |
+| The maps hold when a choice is changed | Lowest rank correlation 0.87 over 12 rebuilt versions; the limit is 0.8. |
+| Added manuscripts are read as the collation reads its own | On 5 manuscripts that the collation cites, the program differs at 0.16% of the places with variation, on 25 fragments at 0.7%; the limit is 2%. |
 | The counts match the source files | 6 of 6 checks on the store hold. |
 | The words shown as written agree with the collation, or the page says why not | Of 85,519 words in 7 manuscripts, 389 differ. Each has its reason. |
 
@@ -175,6 +177,7 @@ Details: [STYLOMETRY.md](analysis/STYLOMETRY.md).
 - Copies made from one another are not independent evidence. p-values that treat them as separate describe a contrast and overstate the evidence for it.
 - Agreement between manuscripts shows likeness. It does not show which was copied from which (Thorpe 2002; Wasserman and Gurry 2017).
 - Greek only, apart from a table of verses that Latin Gospel manuscripts lack. Coptic, Syriac and patristic evidence is not used.
+- Not every manuscript is covered. Among the papyri registered up to P141, P134 (John 1:49–2:1) is the only one of John that is missing. It was published in 2018, after the collation. 0323, four leaves from the 4th or 5th century with parts of John 7 and 9, received its number in 2014 and is missing too. The IGNTP editors left five majuscules out of their edition and gave the reasons: 0250 is not a continuous copy, and 0314, a scrap from about the 6th century, may not be one. 0273 and 0287 could not be read well enough. The whereabouts of 0258, a 4th-century scrap, are unknown, and one side of it can no longer be checked. A 6th-century Greek John lies under the Arabic writing of Sinai, Arabic NF M 8. Seeing its images takes a login, and no edition was found for this site.
 - The work has not been peer reviewed.
 
 ## References
@@ -183,6 +186,7 @@ Details: [STYLOMETRY.md](analysis/STYLOMETRY.md).
 - Eder, M. 2015. Does size matter? Authorship attribution, small samples, big problem. Digital Scholarship in the Humanities 30(2): 167–182.
 - Edmondson, A. C. 2019. An Analysis of the Coherence-Based Genealogical Method Using Phylogenetics. PhD thesis, University of Birmingham.
 - Fee, G. D. 1968. Codex Sinaiticus in the Gospel of John. New Testament Studies 15: 23–44.
+- Guignard, C. 2015. 0323: A Forgotten 4th or 5th Century Greek Fragment of the Gospel of John in the Syrus Sinaiticus. Novum Testamentum 57: 311–319.
 - Houghton, H. A. G., Parker, D. C., Robinson, P. and Wachtel, K. 2020. The Editio Critica Maior of the Greek New Testament: Twenty Years of Digital Collaboration. Early Christianity 11: 97–117.
 - INTF. Kurzgefasste Liste, through the New Testament Virtual Manuscript Room.
 - Knust, J. and Wasserman, T. 2020. The Pericope of the Adulteress (John 7:53–8:11): A New Chapter in Its Textual Transmission. Svensk Exegetisk Årsbok 85: 22–55.
@@ -194,6 +198,7 @@ Details: [STYLOMETRY.md](analysis/STYLOMETRY.md).
 - Orsini, P. and Clarysse, W. 2012. Early New Testament Manuscripts and Their Dates: A Critique of Theological Palaeography. Ephemerides Theologicae Lovanienses 88: 443–474.
 - Parker, D. C., Morrill, B. and Schmid, U. 2016. An Apparatus of the Greek Manuscripts for the Editio Critica Maior of the Gospel of John. Version 1.0. https://epapers.bham.ac.uk/id/eprint/3277/
 - Perrin, J. D. 2018. Family 13 in Saint John’s Gospel. NTTSD 58. Brill.
+- Smith, G. 2018. The Willoughby Papyrus: A New Fragment of John 1:49–2:1 (P134) and an Unidentified Christian Text. Journal of Biblical Literature 137: 935–958.
 - Thorpe, J. C. 2002. Multivariate Statistical Analysis for Manuscript Classification. TC 7.
 - Wasserman, T. and Gurry, P. J. 2017. A New Approach to Textual Criticism: An Introduction to the Coherence-Based Genealogical Method. SBL Press.
 - Welsby, A. S. 2014. A Textual Study of Family 1 in the Gospel of John. ANTF 45. De Gruyter.

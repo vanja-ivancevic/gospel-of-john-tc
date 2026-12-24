@@ -111,6 +111,32 @@ stats:
   flag_early_dates: [400, 450, 500, 550, 600]  # alternatives to dashboard.early_witness_max_date
   flag_max_early: [2, 3, 4]                    # alternatives to dashboard.thin_max_early
 
+uncollated:
+  # Majuscules with an IGNTP transcription that the collation does not cite. validate/uncollated.py reads their
+  # first hands at the places of the collation, only to test the maps (validate/robustness.py).
+  manuscripts: ["09", "013", "021", "030", "031", "034", "036", "039", "047", "0101", "0105", "0286", "0306"]
+  # Copies the collation does cite, read the same way: how often does the result differ from their citations?
+  controls: ["07", "011", "017", "028", "045"]
+  # The same for scraps and damaged leaves, since some of the added copies are such.
+  fragments: ["024", "026", "029", "060", "068", "078", "086", "087", "091", "0127", "0145", "0210", "0216", "0217", "0218",
+              "0234", "0238", "0256", "0260", "0264", "0268", "0299", "0301", "0302", "0309"]
+  # Share of the places with variation where the two may differ, taken over all controls, and over all fragments. Above it the check fails.
+  # The rules below were set on other manuscripts (022, 033, 037, 041, 044, 054, 063, 065, 0109, 0162, 0211, 33, 892).
+  max_error: 0.02
+  nearly_the_same: 0.99     # rank correlation from which a map is said to hardly change
+  # Another word with this similarity to the nearest reading counts as that reading miswritten: the collation
+  # does so too (τον μνημειον), and a real variant is mostly among the readings already.
+  taken_as_slip: 0.6
+  # Costs of one step when a verse is threaded through the readings of its places. The cheapest way wins.
+  costs:
+    departure: 1            # a reading other than the base: one long variant beats several short ones
+    joined: 2               # one word written as two, or two as one
+    sound: [5, 9]           # validation.regularised: the word sounds the same (the first for the same letters)...
+    lost: 10                # ...or is damaged and fits, or stands in a gap
+    slip: 20                # ...or shows a listed slip
+    different: [60, 160]    # another word: the first for the most similar letters, the second for none in common
+    word: 100               # a word that only the manuscript or only the reading has
+
 genealogy:
   min_units: 200            # drop witnesses attested at fewer than this many units
   min_extant: 30            # a unit is "informative" only if >= this many witnesses are extant

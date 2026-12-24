@@ -212,8 +212,9 @@ def _pick(units: pd.DataFrame, readings: pd.DataFrame, attest: pd.DataFrame) -> 
     a = attest[attest.hand.eq("firsthand")].merge(
         r[["app_id", "reading_id", "status", "reading_group"]], on=["app_id", "reading_id"])
     a["grp"] = a.reading_group.where(a.status.eq("text"), "~" + a.status)
+    a["clear"] = (~a.videtur.astype(bool)).astype(int)
     g = (a.groupby(["app_id", "base_ga", "grp"], as_index=False)
-           .agg(n=("reading_id", "size"), sure=("videtur", lambda s: int((~s).sum())),
+           .agg(n=("reading_id", "size"), sure=("clear", "sum"),
                 reading_id=("reading_id", "min")))
     g["scorable"] = ~g.grp.str.startswith("~")
     # Any clear reading outranks a damaged or framing one; then most citations; then fewest videtur.
@@ -305,6 +306,33 @@ def _check(units: pd.DataFrame, readings: pd.DataFrame, attest: pd.DataFrame,
         raise ValueError(f"overlay units without base support: {bad.app_id.head().tolist()}")
 
 
+def assemble(units: pd.DataFrame, readings: pd.DataFrame, attest: pd.DataFrame
+             ) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """(units, pick, implied_base, scored, verse_omission) from the citations: what every measure rests on."""
+    pick = _pick(units, readings, attest)
+    implied, overlay = _implied_base(units, readings, attest, pick)
+    units = units.assign(is_overlay=overlay)
+
+    s = pick[pick.status.eq("text")][["app_id", "base_ga", "reading_group"]].assign(implied=False)
+    # An overlay whose only deviations are damage or lesson frames has nothing left to compare.
+    live = set(s.loc[s.reading_group.ne("base"), "app_id"])
+    imp = implied[implied.app_id.isin(live)].assign(reading_group="base", implied=True)
+    dead = set(units.loc[units.is_overlay, "app_id"]) - live
+    scored = pd.concat([s[~s.app_id.isin(dead)], imp], ignore_index=True)
+    scored = scored.sort_values(["app_id", "base_ga"]).reset_index(drop=True)
+    omission = _verse_omission(units, readings, attest, pick)
+
+    n_scored = scored.groupby("app_id").base_ga.size()
+    n_grp = scored.groupby("app_id").reading_group.nunique()
+    n_cited = (pick[pick.status.eq("text")].groupby("app_id").reading_id.nunique())
+    units["n_scored"] = units.app_id.map(n_scored).fillna(0).astype(int)
+    units["varies"] = units.app_id.map(n_grp).fillna(0).astype(int) >= 2
+    units["spelling_varies"] = units.app_id.map(n_cited).fillna(0).astype(int) >= 2
+    units = units.astype({"app_from": "Int64", "app_to": "Int64"})     # lac rows carry no address
+    _check(units, readings, attest, scored)
+    return units, pick, implied, scored, omission
+
+
 def fingerprint(db_path: Path | None = None) -> str:
     """Hash of every table in the store, of config.yaml and of the source corrections. Results carry it, so
     that figures from one store are never published beside data from another. The order of rows plays no part."""
@@ -347,26 +375,7 @@ def build_db(db_path: Path | None = None) -> Path:
     framed = _mark_lesson_boundaries(units, readings, attest, cfg["witness"]["lesson_formulas"])
     readings.loc[framed, "status"] = "lesson_frame"
     readings.loc[framed, "reading_group"] = None
-    pick = _pick(units, readings, attest)
-    implied, units["is_overlay"] = _implied_base(units, readings, attest, pick)
-
-    s = pick[pick.status.eq("text")][["app_id", "base_ga", "reading_group"]].assign(implied=False)
-    # An overlay whose only deviations are damage or lesson frames has nothing left to compare.
-    live = set(s.loc[s.reading_group.ne("base"), "app_id"])
-    imp = implied[implied.app_id.isin(live)].assign(reading_group="base", implied=True)
-    dead = set(units.loc[units.is_overlay, "app_id"]) - live
-    scored = pd.concat([s[~s.app_id.isin(dead)], imp], ignore_index=True)
-    scored = scored.sort_values(["app_id", "base_ga"]).reset_index(drop=True)
-    omission = _verse_omission(units, readings, attest, pick)  # noqa: F841 — used in SQL below
-
-    n_scored = scored.groupby("app_id").base_ga.size()
-    n_grp = scored.groupby("app_id").reading_group.nunique()
-    n_cited = (pick[pick.status.eq("text")].groupby("app_id").reading_id.nunique())
-    units["n_scored"] = units.app_id.map(n_scored).fillna(0).astype(int)
-    units["varies"] = units.app_id.map(n_grp).fillna(0).astype(int) >= 2
-    units["spelling_varies"] = units.app_id.map(n_cited).fillna(0).astype(int) >= 2
-    units = units.astype({"app_from": "Int64", "app_to": "Int64"})     # lac rows carry no address
-    _check(units, readings, attest, scored)
+    units, pick, implied, scored, omission = assemble(units, readings, attest)
 
     if db_path.exists():
         db_path.unlink()

@@ -71,6 +71,7 @@ def gates(results: dict) -> list[dict]:
     failed = [n for n, ok in g["gates"].items() if not ok]
     words, open_ = written.total(results["written"]), written.unexplained(results["written"])
     store, j54, maps = k["metric_checks"], k["john_5_4"], results["robustness"]
+    added = maps["uncollated"]
     return [
         dict(name="John 7:53–8:11 is the passage most often left out", passed=bool(pa["passed"]),
              result=f"Its {pa['n_passage']} verses are the {pa['worst_rank']} most omitted of "
@@ -94,6 +95,10 @@ def gates(results: dict) -> list[dict]:
         dict(name="The maps hold when a choice is changed", passed=bool(maps["all_robust"]),
              result=f"Lowest rank correlation {maps['min_spearman']:.2f} over {len(maps['maps'])} rebuilt "
                     f"versions; the limit is {maps['threshold']}."),
+        dict(name="Added manuscripts are read as the collation reads its own", passed=bool(added["trusted"]),
+             result=f"On {len(added['errors'])} manuscripts that the collation cites, the program differs at "
+                    f"{added['error_varies']:.2%} of the places with variation, on {len(added['fragments'])} fragments at "
+                    f"{added['error_fragments']:.1%}; the limit is {added['max_error']:.0%}."),
         dict(name="The counts match the source files", passed=all(c["passed"] for c in store.values()),
              result=f"{sum(c['passed'] for c in store.values())} of {len(store)} checks on the store hold."),
         dict(name="The words shown as written agree with the collation, or the page says why not",
@@ -109,6 +114,7 @@ def run() -> None:
     from john_tc.ingest.apparatus import fingerprint
     from john_tc.metrics import phylogeny
     from john_tc.site.export_data import export
+    from john_tc.validate import robustness, uncollated
 
     results = analyse(build_store())
     checks = gates(results)
@@ -120,6 +126,8 @@ def run() -> None:
     results["checks"] = checks
     results["store"] = fingerprint()
     results["findings"], results["more_findings"] = report.for_readers(results)
+    results["uncollated"] = uncollated.for_readers(
+        results["robustness"]["uncollated"], min(robustness.with_uncollated(results["robustness"])))
     results["median_agreement"] = results["genealogy"]["median_agreement"]
     _step("tree and distance files", phylogeny.build)
     _step("reports", lambda: report.write_all(results))
@@ -133,7 +141,7 @@ def write_results(results: dict) -> dict:
     from john_tc.config import load_config
 
     keys = ("corpus", "disagreement", "changes", "corrections", "editions", "five_four", "elsewhere", "elsewhere_by_verse", "checks",
-            "median_agreement", "store", "findings", "more_findings")
+            "median_agreement", "store", "findings", "more_findings", "uncollated")
     out = json.loads(json.dumps({k: results[k] for k in keys}, default=float))
     path: Path = load_config().path("reports") / "results.json"
     path.write_text(json.dumps(_rounded(out), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")

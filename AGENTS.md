@@ -46,6 +46,7 @@ Reports and the site compute nothing themselves.
 | `analysis/stylometry.py` | register, and how far it depends on the manuscript |
 | `validate/` | gates: known passages and store counts, groups, robustness of the maps |
 | `validate/written.py`, `site/written.py` | those words against the collation; the files of “As written in” |
+| `validate/uncollated.py` | transcribed majuscules the collation does not cite, lined up with its places; only for `robustness.py`, never in a published count |
 | `report.py`, `site/export_data.py`, `pipeline.py` | writing and order of work |
 
 ## How the store reads the apparatus (get these right)

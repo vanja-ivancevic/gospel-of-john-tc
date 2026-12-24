@@ -9,6 +9,7 @@ rank correlation (Spearman), over 21 chapters and over the verses long enough to
   overlays left out              the longer variants whose base support is implied
   damaged letters left out       readings the collation marks as probable only (videtur)
   commentaries left out          books where explanation stands between the text
+  uncollated majuscules added    transcribed copies that the collation leaves out (validate/uncollated.py)
 
 `all_robust` states that every one of these correlations reaches stats.robust_min_spearman.
 The evidence flag is checked separately: how many flagged verses keep the flag when its two cut-offs
@@ -26,6 +27,7 @@ from john_tc.config import load_config
 from john_tc.ingest.transcriptions import books
 from john_tc.metrics.diversity import unit_table
 from john_tc.metrics.families import assign_families, write_votes
+from john_tc.validate import uncollated
 
 
 def _store(db_path: Path | None) -> Path:
@@ -99,7 +101,7 @@ def flag_stability(db_path: Path | None = None) -> pd.DataFrame:
 
 
 def run(db_path: Path | None = None) -> dict:
-    """Keys: maps (perturbation, spearman_chapter, spearman_verse), n_ranked, min_spearman, weakest,
+    """Keys: uncollated (see uncollated.run and .effect), maps (perturbation, spearman_chapter, spearman_verse), n_ranked, min_spearman, weakest,
     threshold, all_robust, voting_lectionaries, lectionaries, n_flagged, n_group_flags (flagged because
     a voting group is missing), flags (early_date, max_early, flagged, kept, baseline)."""
     cfg, db = load_config(), _store(db_path)
@@ -131,6 +133,10 @@ def run(db_path: Path | None = None) -> dict:
             n = int((fam.votes.astype(bool) & (fam.family == "Byz")).sum())
             compare("threshold", f"Byzantine from {t:.0%} agreement ({n} manuscripts)",
                     unit_table(variant_store(db, Path(tmp) / f"byz{t}.duckdb", families=fam)))
+        added = uncollated.run(db, Path(tmp) / "added.duckdb")
+        larger = unit_table(Path(tmp) / "added.duckdb")
+        added["effect"] = uncollated.effect(published, larger, words)
+        compare("uncollated", f"{len(added['manuscripts'])} majuscules added that the collation leaves out", larger)
     # Fully cited units never overlap one another, so all of them count once overlays are gone.
     compare("overlays", "longer variants (overlays) left out",
             published[~published.is_overlay].assign(counted=True))
@@ -145,12 +151,18 @@ def run(db_path: Path | None = None) -> dict:
                                     WHERE base_ga LIKE 'L%'""").fetchone()
     n_group = con.execute("SELECT count(*) FROM metrics_verse WHERE thin_groups").fetchone()[0]
     con.close()
-    return {"maps": table, "n_ranked": len(ranked), "min_spearman": float(low.min()),
+    return {"uncollated": added, "maps": table, "n_ranked": len(ranked), "min_spearman": float(low.min()),
             "weakest": table.perturbation[low.idxmin()], "threshold": limit,
             "voting_lectionaries": int(n_vote), "lectionaries": int(n_lect),
             "all_robust": bool(low.min() >= limit), "flags": flags,
             "n_flagged": int(flags.loc[flags.baseline, "flagged"].iloc[0]),
             "n_group_flags": int(n_group)}
+
+
+def with_uncollated(r: dict) -> tuple[float, float]:
+    """Rank correlation over chapters and over verses once the uncollated majuscules are added."""
+    row = r["maps"][r["maps"].kind == "uncollated"].iloc[0]
+    return float(row.spearman_chapter), float(row.spearman_verse)
 
 
 def summary_lines(r: dict) -> list[str]:
@@ -167,6 +179,7 @@ def summary_lines(r: dict) -> list[str]:
         f"**One group left out.** Chapter correlations run from {g.spearman_chapter.min():.2f} to "
         f"{g.spearman_chapter.max():.2f}, verse correlations from {g.spearman_verse.min():.2f} to "
         f"{g.spearman_verse.max():.2f}.",
+        uncollated.summary_line(r["uncollated"], min(with_uncollated(r))),
         f"**Evidence flag.** {r['n_flagged']} verses are flagged as thinly attested, "
         f"{r['n_group_flags']} of them because a voting group is missing, which no date or count limit "
         f"changes. Moving the early date between {f.early_date.min()} and {f.early_date.max()} CE and the "
@@ -194,6 +207,7 @@ def write_report(result: dict | None = None, path: Path | None = None) -> Path:
          "The others cast no vote in this measure.", "",
          "Dropping a group changes the question as well as the data, since the measure averages over "
          "pairs of groups.", "",
+         *uncollated.report_lines(r["uncollated"], with_uncollated(r)),
          "## Evidence flag", "",
          "A verse is flagged when few early manuscripts have it or a voting group is missing. The "
          f"published rule counts manuscripts dated to {load_config()['dashboard']['early_witness_max_date']} "

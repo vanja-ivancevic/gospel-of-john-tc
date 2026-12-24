@@ -290,6 +290,7 @@ def build_report(r: dict, path: Path | None = None, db_path: Path | None = None)
         "(Thorpe 2002; Wasserman and Gurry 2017).",
         "- Greek only, apart from a table of verses that Latin Gospel manuscripts lack. Coptic, Syriac and "
         "patristic evidence is not used.",
+        f"- Not every manuscript is covered. {lit['not_covered']}",
         "- The work has not been peer reviewed.",
         "", "## References", "", *(f"- {x}" for x in lit["references"]), "",
     ]

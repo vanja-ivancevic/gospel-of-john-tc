@@ -18,7 +18,7 @@ def project_root() -> Path:
 
 
 # Sections every config.yaml must define; a missing one should fail at load, not deep in a stage.
-_REQUIRED_SECTIONS = ("seed", "paths", "corpus", "witness", "metrics", "changes", "validation", "stats",
+_REQUIRED_SECTIONS = ("seed", "paths", "corpus", "witness", "metrics", "changes", "validation", "uncollated", "stats",
                       "genealogy", "families", "stylometry", "synoptic_ranges", "dashboard")
 
 
